@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>랜드리치 (LandRich) - 세계 정복 전략</title>
+  <title>LandRich - Global Strategy</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -26,22 +26,22 @@
     }
     #login-gate.hidden { display: none; }
     .login-card {
-      width: 100%; max-width: 360px;
+      width: 100%; max-width: 370px;
       background: rgba(15, 23, 42, 0.96);
       border: 1.5px solid #3b82f6;
       border-radius: 18px;
-      padding: 28px 22px;
+      padding: 26px 22px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.75);
     }
     .login-logo h1 { font-size: 25px; font-weight: 900; color: #38bdf8; }
-    .login-logo p { font-size: 12.5px; color: #94a3b8; margin-top: 6px; margin-bottom: 22px; line-height: 1.5; }
+    .login-logo p { font-size: 12.5px; color: #94a3b8; margin-top: 6px; margin-bottom: 18px; line-height: 1.5; }
     #google-btn-wrap { display: flex; justify-content: center; min-height: 44px; }
     .l-msg { margin-top: 14px; font-size: 12px; color: #f87171; min-height: 16px; }
 
     /* 상단 상태바 */
     #topbar {
-      position: absolute; top: 12px; left: 52px; right: 12px; z-index: 1000;
+      position: absolute; top: 12px; left: 52px; right: 62px; z-index: 1000;
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none;
     }
     .top-card {
@@ -49,28 +49,52 @@
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 12.5px;
+      padding: 6px 10px;
+      font-size: 12px;
       backdrop-filter: blur(8px);
-      display: flex; align-items: center; gap: 7px;
+      display: flex; align-items: center; gap: 6px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
     .top-card strong { color: #38bdf8; }
     .btn-mini {
       background: #2563eb; color: #fff; border: none; border-radius: 6px;
-      padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
       white-space: nowrap;
     }
     .btn-mini.gold { background: #d97706; }
     .btn-mini.teal { background: #0d9488; }
+    .btn-mini.purple { background: #7c3aed; }
     .btn-mini.gray { background: #475569; }
     .btn-mini:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 우측 상단 톱니바퀴 설정 버튼 */
+    #gear-btn {
+      position: absolute; top: 12px; right: 12px; z-index: 1050;
+      width: 40px; height: 40px; border-radius: 11px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid #475569;
+      color: #f8fafc; font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      transition: transform 0.2s;
+    }
+    #gear-btn:hover { transform: rotate(35deg); border-color: #38bdf8; }
 
     #conn-status {
       width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; display: inline-block;
     }
     #conn-status.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
     #conn-status.offline { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+
+    #start-banner {
+      position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 1040;
+      background: linear-gradient(90deg, #1d4ed8, #0284c7);
+      border: 1.5px solid #93c5fd;
+      color: #fff; padding: 8px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 800;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+      white-space: nowrap;
+    }
+    #start-banner.hidden { display: none; }
 
     /* 국가 이름 라벨 */
     .country-label {
@@ -93,7 +117,7 @@
 
     /* 우측 정보 패널 */
     #panel {
-      width: 370px; max-width: 100vw;
+      width: 375px; max-width: 100vw;
       background: #1e293b; border-left: 1px solid #334155;
       display: flex; flex-direction: column; z-index: 1100;
       transition: transform 0.25s ease;
@@ -125,6 +149,7 @@
       font-size: 13px; font-weight: 700; cursor: pointer;
     }
     button.action:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-start { background: linear-gradient(90deg, #16a34a, #059669); color: #fff; font-size: 13.5px; }
     .btn-claim { background: #2563eb; color: #fff; }
     .btn-challenge { background: #dc2626; color: #fff; }
     .btn-travel { background: #0d9488; color: #fff; }
@@ -154,15 +179,34 @@
     .modal-bg.open { display: flex; }
     .modal-box {
       background: #1e293b; border: 1px solid #475569; border-radius: 14px;
-      width: 100%; max-width: 420px; padding: 18px; max-height: 82dvh; overflow-y: auto;
+      width: 100%; max-width: 430px; padding: 18px; max-height: 85dvh; overflow-y: auto;
     }
     .modal-box h3 { font-size: 16px; margin-bottom: 12px; color: #38bdf8; }
-    .form-row { margin-bottom: 10px; }
+    .form-row { margin-bottom: 12px; }
     .form-row label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
     .form-row select, .form-row input {
       width: 100%; padding: 8px 10px; border-radius: 8px;
       border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px;
     }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; background: #0f172a; border: 1px solid #334155;
+      border-radius: 9px; margin-bottom: 8px; font-size: 13px; font-weight: 700;
+    }
+    .toggle-btn {
+      padding: 5px 14px; border-radius: 999px; border: none; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .toggle-btn.on { background: #22c55e; color: #052e16; }
+    .toggle-btn.off { background: #475569; color: #cbd5e1; }
+
+    .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .shop-card {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px; text-align: center;
+    }
+    .shop-card .c-amt { font-size: 16px; font-weight: 900; color: #facc15; }
+    .shop-card .u-amt { font-size: 12px; color: #4ade80; margin: 4px 0 8px; font-weight: 700; }
+
     .ch-item {
       background: #0f172a; border: 1px solid #334155; border-radius: 8px;
       padding: 10px; margin-bottom: 8px; font-size: 12px;
@@ -171,12 +215,28 @@
 </head>
 <body>
 
-<!-- Google 계정 전용 로그인 게이트 -->
+<!-- Google 로그인 게이트 -->
 <div id="login-gate">
   <div class="login-card">
     <div class="login-logo">
-      <h1>🌍 랜드리치 (LandRich)</h1>
-      <p>실제 Google 계정으로 로그인하여<br>전 세계 공유 월드에 입장하세요.</p>
+      <h1>🌍 LandRich</h1>
+      <p id="txt-login-desc">실제 Google 계정으로 로그인하여<br>전 세계 공유 월드에 입장하세요.</p>
+    </div>
+    <div style="margin-bottom:14px;">
+      <select id="login-lang-select" onchange="changeLanguage(this.value)" style="padding:6px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:12px;">
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="pt">🇧🇷 Português</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="hi">🇮🇳 हिन्दी</option>
+        <option value="vi">🇻🇳 Tiếng Việt</option>
+      </select>
     </div>
     <div id="google-btn-wrap"></div>
     <div class="l-msg" id="auth-msg"></div>
@@ -186,26 +246,34 @@
 <div id="app">
   <div id="map"></div>
 
+  <!-- 우측 상단 톱니바퀴 설정 버튼 -->
+  <button id="gear-btn" onclick="openSettingsModal()" title="Settings">⚙️</button>
+
+  <div id="start-banner" class="hidden">
+    🚩 <span id="txt-start-banner">처음 오셨군요! 지도에서 초록색 중립 국가를 눌러 시작 본국을 선택하세요</span>
+  </div>
+
   <div id="topbar">
     <div class="top-card">
-      <span id="conn-status" title="서버 연결 상태"></span>
-      <span>🌍 <strong>랜드리치</strong></span>
-      <span id="user-badge" style="cursor:pointer;text-decoration:underline" onclick="openCharModal()">캐릭터설정</span>
-      <button class="btn-mini gray" onclick="logoutUser()">로그아웃</button>
+      <span id="conn-status"></span>
+      <span>🌍 <strong id="txt-title">랜드리치</strong></span>
+      <span id="user-badge" style="cursor:pointer;text-decoration:underline" onclick="openCharModal()">...</span>
     </div>
     <div class="top-card">
-      <button class="btn-mini teal" onclick="goToMyLocation()">📍 내위치</button>
-      <button class="btn-mini" onclick="zoomWorld()">🌐 세계전도</button>
+      <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
+      <button class="btn-mini" onclick="zoomWorld()" id="btn-world">🌐 세계전도</button>
+      <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
     </div>
     <div class="top-card">
-      <span>🪙 코인: <strong id="coin-display">0</strong> <small style="color:#94a3b8">($<span id="usd-display">0</span>)</small></span>
+      <span>🪙 <strong id="coin-display">0</strong> <small style="color:#94a3b8">($<span id="usd-display">0</span>)</small></span>
     </div>
     <div class="top-card">
-      <span>🚩 영토: <strong id="owned-display">0</strong>개국</span>
-      <button class="btn-mini gold" id="btn-daily" onclick="claimDailyIncome()" disabled>일일수익 +0</button>
+      <span>🚩 <strong id="owned-display">0</strong></span>
+      <span style="color:#4ade80;font-weight:800;" title="실시간 생산 누적 달러">💵 $<span id="prod-usd-display">0.00</span></span>
+      <button class="btn-mini gold" id="btn-daily" onclick="claimDailyIncome()" disabled>+$444 → 1🪙</button>
     </div>
     <div class="top-card">
-      <button class="btn-mini" onclick="openChallengeModal()">🎲 12:00 대결현황</button>
+      <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list">🎲 12:00 대결</button>
     </div>
   </div>
 
@@ -218,41 +286,132 @@
   </div>
 
   <div id="legend">
-    <div class="legend-item"><div class="legend-color" style="background:#2563eb"></div><span>내 국가 (파랑)</span></div>
-    <div class="legend-item"><div class="legend-color" style="background:#ea580c"></div><span>상대 국가 (주황/빨강)</span></div>
-    <div class="legend-item"><div class="legend-color" style="background:#16a34a"></div><span>중립 국가 (초록)</span></div>
-    <div class="legend-item"><div class="legend-color" style="background:#475569"></div><span>미개방 지역</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#2563eb"></div><span id="lg-mine">내 국가 (파랑)</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#ea580c"></div><span id="lg-enemy">상대 국가 (주황)</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#16a34a"></div><span id="lg-neutral">중립 국가 (초록)</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#475569"></div><span id="lg-unavail">미개방 지역</span></div>
+  </div>
+</div>
+
+<!-- ⚙️ 우측 상단 설정 모달 (효과음, 배경음, 언어 선택, 로그아웃) -->
+<div class="modal-bg" id="settings-modal">
+  <div class="modal-box">
+    <h3 id="txt-settings-title">⚙️ 게임 환경 설정</h3>
+
+    <div class="toggle-row">
+      <span id="txt-sfx-label">🔊 효과음 (SFX)</span>
+      <button class="toggle-btn on" id="btn-sfx-toggle" onclick="toggleSfx()">ON</button>
+    </div>
+
+    <div class="toggle-row">
+      <span id="txt-bgm-label">🎵 배경음 (BGM)</span>
+      <button class="toggle-btn off" id="btn-bgm-toggle" onclick="toggleBgm()">OFF</button>
+    </div>
+
+    <div class="form-row" style="margin-top:12px;">
+      <label id="txt-lang-label">🌐 언어 선택 (Global Language)</label>
+      <select id="settings-lang-select" onchange="changeLanguage(this.value)">
+        <option value="ko">🇰🇷 한국어 (Korean)</option>
+        <option value="en">🇺🇸 English (영어)</option>
+        <option value="ja">🇯🇵 日本語 (일본어)</option>
+        <option value="zh">🇨🇳 中文 (중국어)</option>
+        <option value="es">🇪🇸 Español (스페인어)</option>
+        <option value="fr">🇫🇷 Français (프랑스어)</option>
+        <option value="de">🇩🇪 Deutsch (독일어)</option>
+        <option value="pt">🇧🇷 Português (포르투갈어)</option>
+        <option value="ru">🇷🇺 Русский (러시아어)</option>
+        <option value="ar">🇸🇦 العربية (아랍어)</option>
+        <option value="hi">🇮🇳 हिन्दी (힌디어)</option>
+        <option value="vi">🇻🇳 Tiếng Việt (베트남어)</option>
+      </select>
+    </div>
+
+    <!-- 전 세계 기타 언어 자동 번역기 (Google Translate) -->
+    <div class="form-row">
+      <label id="txt-auto-tr-label">🌍 기타 전 세계 언어 자동 번역 (130+개국)</label>
+      <div id="google_translate_element"></div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="action btn-secondary" style="flex:1;background:#991b1b;" onclick="logoutUser()" id="btn-logout">로그아웃</button>
+      <button class="action btn-claim" style="flex:1" onclick="closeModal('settings-modal')" id="btn-close-set">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🛒 상점 모달 (1 코인 = $444 기준) -->
+<div class="modal-bg" id="shop-modal">
+  <div class="modal-box">
+    <h3 id="txt-shop-title">🛒 글로벌 코인 상점 (1 코인 = $444)</h3>
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;font-size:12.5px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="color:#94a3b8;">보유 코인 가치:</span>
+        <strong style="color:#38bdf8;"><span id="shop-my-coins">0</span> 코인 ($<span id="shop-my-usd">0</span>)</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="color:#94a3b8;">지금까지 생산된 달러:</span>
+        <strong style="color:#4ade80;">$<span id="shop-prod-usd">0.00</span></strong>
+      </div>
+      <button class="action btn-claim" style="width:100%;padding:9px;" onclick="claimDailyIncome()" id="btn-shop-claim">
+        💵 생산된 달러($444 단위) 코인으로 정산받기
+      </button>
+    </div>
+
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="c-amt">+1 🪙</div>
+        <div class="u-amt">$444</div>
+        <button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(1)">충전하기</button>
+      </div>
+      <div class="shop-card">
+        <div class="c-amt">+10 🪙</div>
+        <div class="u-amt">$4,440</div>
+        <button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(10)">충전하기</button>
+      </div>
+      <div class="shop-card">
+        <div class="c-amt">+50 🪙</div>
+        <div class="u-amt">$22,200</div>
+        <button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(50)">충전하기</button>
+      </div>
+      <div class="shop-card">
+        <div class="c-amt">+100 🪙</div>
+        <div class="u-amt">$44,400</div>
+        <button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(100)">충전하기</button>
+      </div>
+    </div>
+
+    <button class="action btn-secondary" style="width:100%;margin-top:12px;" onclick="closeModal('shop-modal')">닫기</button>
   </div>
 </div>
 
 <!-- 캐릭터 설정 모달 -->
 <div class="modal-bg" id="char-modal">
   <div class="modal-box">
-    <h3>👤 캐릭터 & 프로필 설정</h3>
+    <h3>👤 Profile</h3>
     <div class="form-row">
-      <label>표시 아이디 (기본: 구글 아이디)</label>
-      <input type="text" id="inp-nick" maxlength="20" placeholder="표시 아이디" />
+      <label>ID</label>
+      <input type="text" id="inp-nick" maxlength="20" />
     </div>
     <div class="form-row">
-      <label>성별</label>
+      <label>Gender</label>
       <select id="inp-gender">
-        <option value="male">남자</option>
-        <option value="female">여자</option>
+        <option value="male">Male / 남자</option>
+        <option value="female">Female / 여자</option>
       </select>
     </div>
     <div class="form-row">
-      <label>연령대</label>
+      <label>Age</label>
       <select id="inp-age">
-        <option value="child">아이</option>
-        <option value="student">학생</option>
-        <option value="young">젊은성인</option>
-        <option value="adult" selected>성인</option>
-        <option value="senior">노인</option>
+        <option value="child">Child</option>
+        <option value="student">Student</option>
+        <option value="young">Young</option>
+        <option value="adult" selected>Adult</option>
+        <option value="senior">Senior</option>
       </select>
     </div>
     <div style="display:flex; gap:8px; margin-top:14px;">
-      <button class="action btn-claim" style="flex:1" onclick="saveCharacter()">저장</button>
-      <button class="action btn-secondary" onclick="closeModal('char-modal')">닫기</button>
+      <button class="action btn-claim" style="flex:1" onclick="saveCharacter()">Save</button>
+      <button class="action btn-secondary" onclick="closeModal('char-modal')">Close</button>
     </div>
   </div>
 </div>
@@ -261,66 +420,260 @@
 <div class="modal-bg" id="ch-modal">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0">🎲 매일 12:00 주사위 대결</h3>
-      <button class="btn-mini gold" onclick="resolveNowTest()">즉시 정산(테스트)</button>
+      <h3 style="margin:0">🎲 12:00 Dice Battles</h3>
+      <button class="btn-mini gold" onclick="resolveNowTest()">Resolve Now</button>
     </div>
-    <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">
-      양쪽 주사위 2개 합산으로 승패가 결정되며, 무승부 시 다음 날 12:00로 연기됩니다.
-    </p>
     <div id="ch-list"></div>
-    <button class="action btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal('ch-modal')">닫기</button>
+    <button class="action btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal('ch-modal')">Close</button>
   </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
   const GOOGLE_CLIENT_ID = '77867521267-dk5opv8e2n1t8ul9a2tffb8b294htsmq.apps.googleusercontent.com';
-
   const SERVER_ORIGIN = 'https://02826k.duckdns.org';
   const API = SERVER_ORIGIN + '/api/landrich';
   const TOKEN_KEY = 'landrich_google_token';
   const COIN_USD = 444;
   const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
 
-  const NAME_TO_ISO3 = {
-    'South Korea': 'KOR', 'Korea, Republic of': 'KOR',
-    'North Korea': 'PRK', 'Dem. Rep. Korea': 'PRK', "Korea, Democratic People's Republic of": 'PRK',
-    'Japan': 'JPN', 'China': 'CHN', 'Taiwan': 'TWN', 'Mongolia': 'MNG',
-    'Vietnam': 'VNM', 'Thailand': 'THA', 'Indonesia': 'IDN', 'Philippines': 'PHL',
-    'Malaysia': 'MYS', 'Myanmar': 'MMR', 'Cambodia': 'KHM', 'Laos': 'LAO',
-    'India': 'IND', 'Pakistan': 'PAK', 'Bangladesh': 'BGD', 'Nepal': 'NPL', 'Sri Lanka': 'LKA',
-    'Kazakhstan': 'KAZ', 'Uzbekistan': 'UZB', 'Turkmenistan': 'TKM', 'Kyrgyzstan': 'KGZ',
-    'Tajikistan': 'TJK', 'Afghanistan': 'AFG',
-    'Saudi Arabia': 'SAU', 'United Arab Emirates': 'ARE', 'Turkey': 'TUR', 'Iran': 'IRN',
-    'Iraq': 'IRQ', 'Israel': 'ISR', 'Jordan': 'JOR', 'Syria': 'SYR', 'Oman': 'OMN',
-    'Yemen': 'YEM', 'Kuwait': 'KWT', 'Qatar': 'QAT',
-    'United States of America': 'USA', 'United States': 'USA', 'Canada': 'CAN', 'Mexico': 'MEX',
-    'Cuba': 'CUB', 'Guatemala': 'GTM', 'Panama': 'PAN', 'Costa Rica': 'CRI',
-    'Brazil': 'BRA', 'Argentina': 'ARG', 'Chile': 'CHL', 'Peru': 'PER', 'Colombia': 'COL',
-    'Venezuela': 'VEN', 'Ecuador': 'ECU', 'Bolivia': 'BOL', 'Paraguay': 'PRY', 'Uruguay': 'URY',
-    'United Kingdom': 'GBR', 'Ireland': 'IRL', 'France': 'FRA', 'Germany': 'DEU',
-    'Italy': 'ITA', 'Spain': 'ESP', 'Portugal': 'PRT', 'Netherlands': 'NLD', 'Belgium': 'BEL',
-    'Switzerland': 'CHE', 'Austria': 'AUT', 'Poland': 'POL', 'Czech Republic': 'CZE', 'Czechia': 'CZE',
-    'Hungary': 'HUN', 'Romania': 'ROU', 'Greece': 'GRC', 'Sweden': 'SWE', 'Norway': 'NOR',
-    'Finland': 'FIN', 'Denmark': 'DNK', 'Iceland': 'ISL', 'Ukraine': 'UKR', 'Belarus': 'BLR',
-    'Russia': 'RUS', 'Russian Federation': 'RUS',
-    'Egypt': 'EGY', 'Morocco': 'MAR', 'Algeria': 'DZA', 'Tunisia': 'TUN', 'Libya': 'LBY',
-    'South Africa': 'ZAF', 'Nigeria': 'NGA', 'Ghana': 'GHA', 'Kenya': 'KEN',
-    'Ethiopia': 'ETH', 'Tanzania': 'TZA', 'United Republic of Tanzania': 'TZA',
-    'Democratic Republic of the Congo': 'COD', 'Angola': 'AGO', 'Namibia': 'NAM', 'Madagascar': 'MDG',
-    'Australia': 'AUS', 'New Zealand': 'NZL', 'Papua New Guinea': 'PNG'
+  // ISO3 -> ISO2 변환 (전 세계 국가명 자동 다국어 번역용)
+  const ISO3_TO_ISO2 = {
+    KOR:'KR',PRK:'KP',JPN:'JP',CHN:'CN',TWN:'TW',MNG:'MN',VNM:'VN',THA:'TH',IDN:'ID',PHL:'PH',
+    MYS:'MY',MMR:'MM',KHM:'KH',LAO:'LA',IND:'IN',PAK:'PK',BGD:'BD',NPL:'NP',LKA:'LK',KAZ:'KZ',
+    UZB:'UZ',TKM:'TM',KGZ:'KG',TJK:'TJ',AFG:'AF',SAU:'SA',ARE:'AE',TUR:'TR',IRN:'IR',IRQ:'IQ',
+    ISR:'IL',JOR:'JO',SYR:'SY',OMN:'OM',YEM:'YE',KWT:'KW',QAT:'QA',USA:'US',CAN:'CA',MEX:'MX',
+    CUB:'CU',GTM:'GT',PAN:'PA',CRI:'CR',BRA:'BR',ARG:'AR',CHL:'CL',PER:'PE',COL:'CO',VEN:'VE',
+    ECU:'EC',BOL:'BO',PRY:'PY',URY:'UY',GBR:'GB',IRL:'IE',FRA:'FR',DEU:'DE',ITA:'IT',ESP:'ES',
+    PRT:'PT',NLD:'NL',BEL:'BE',CHE:'CH',AUT:'AT',POL:'PL',CZE:'CZ',HUN:'HU',ROU:'RO',GRC:'GR',
+    SWE:'SE',NOR:'NO',FIN:'FI',DNK:'DK',ISL:'IS',UKR:'UA',BLR:'BY',RUS:'RU',EGY:'EG',MAR:'MA',
+    DZA:'DZ',TUN:'TN',LBY:'LY',ZAF:'ZA',NGA:'NG',GHA:'GH',KEN:'KE',ETH:'ET',TZA:'TZ',COD:'CD',
+    AGO:'AO',NAM:'NA',MDG:'MG',AUS:'AU',NZL:'NZ',PNG:'PG'
   };
 
-  let map = null;
-  let geoJsonLayer = null;
-  let worldGeoData = null;
-  let labelMarkers = [];
-  let countries = [];
-  let countryMap = {};
-  let polygonCenters = {};
-  let me = null;
-  let selectedId = null;
-  let syncTimer = null;
+  // 주요 12개국어 UI 사전
+  const I18N = {
+    ko: {
+      title:'랜드리치', myLoc:'📍 내위치', world:'🌐 세계전도', shop:'🛒 상점', duel:'🎲 12:00 대결',
+      startBanner:'처음 오셨군요! 지도에서 초록색 중립 국가를 눌러 시작 본국을 선택하세요',
+      lgMine:'내 국가 (파랑)', lgEnemy:'상대 국가 (주황)', lgNeutral:'중립 국가 (초록)', lgUnavail:'미개방 지역',
+      settings:'⚙️ 게임 환경 설정', sfx:'🔊 효과음 (SFX)', bgm:'🎵 배경음 (BGM)', lang:'🌐 언어 선택',
+      shopTitle:'🛒 글로벌 코인 상점 (1 코인 = $444)', logout:'로그아웃', close:'닫기',
+      status:'점령 상태', price:'국가 시세', income:'일일 예상 수익', duelBet:'현재 대결 배팅 코인',
+      adj:'육지 인접국', travel:'✈️ 이 국가로 이동하기', here:'📍 현재 체류 중',
+      startBtn:'🚩 이 국가를 시작 본국으로 선택 (무료 건국)',
+      claimBtn:'🏳️ 인접 중립 국가 점령하기', adjOnly:'🚫 육지 국경이 붙어있는 바로 옆 나라만 점령 가능',
+      myLand:'👑 내가 통치 중인 국가', duelBtn:'🎲 12:00 주사위 정복 대결 신청'
+    },
+    en: {
+      title:'LandRich', myLoc:'📍 My Loc', world:'🌐 World', shop:'🛒 Shop', duel:'🎲 12:00 Duel',
+      startBanner:'Welcome! Click any green neutral country on the map to establish your homeland.',
+      lgMine:'My Country (Blue)', lgEnemy:'Enemy Country (Orange)', lgNeutral:'Neutral (Green)', lgUnavail:'Unopened',
+      settings:'⚙️ Game Settings', sfx:'🔊 Sound Effects (SFX)', bgm:'🎵 Background Music (BGM)', lang:'🌐 Language',
+      shopTitle:'🛒 Global Coin Shop (1 Coin = $444)', logout:'Logout', close:'Close',
+      status:'Status', price:'Country Value', income:'Est. Daily Income', duelBet:'Accumulated Duel Bet',
+      adj:'Land Neighbors', travel:'✈️ Travel Here', here:'📍 Currently Here',
+      startBtn:'🚩 Set as Starting Homeland (Free)',
+      claimBtn:'🏳️ Conquer Adjacent Neutral Country', adjOnly:'🚫 Only land-bordering neutral countries can be claimed',
+      myLand:'👑 Under Your Rule', duelBtn:'🎲 Challenge to 12:00 Dice Battle'
+    },
+    ja: {
+      title:'ランドリッチ', myLoc:'📍 現在地', world:'🌐 世界地図', shop:'🛒 ショップ', duel:'🎲 12:00 決闘',
+      startBanner:'ようこそ！地図上の緑色の中立国をクリックして最初の本国を選択してください。',
+      lgMine:'自国 (青)', lgEnemy:'他国 (オレンジ)', lgNeutral:'中立国 (緑)', lgUnavail:'未開放地域',
+      settings:'⚙️ ゲーム設定', sfx:'🔊 効果音 (SFX)', bgm:'🎵 BGM (音楽)', lang:'🌐 言語選択',
+      shopTitle:'🛒 グローバルショップ (1コイン = $444)', logout:'ログアウト', close:'閉じる',
+      status:'占領状態', price:'国家価格', income:'1日予想収益', duelBet:'現在の決闘ベットコイン',
+      adj:'陸地隣接国', travel:'✈️ この国へ移動', here:'📍 現在滞在中',
+      startBtn:'🚩 この国を開始本国に選択 (無料建国)',
+      claimBtn:'🏳️ 隣接する中立国を占領する', adjOnly:'🚫 陸地国境が接する隣国のみ占領可能',
+      myLand:'👑 統治中の国家', duelBtn:'🎲 12:00 サイコロ征服決闘を申請'
+    },
+    zh: {
+      title:'领土大亨', myLoc:'📍 我的位置', world:'🌐 世界地图', shop:'🛒 商店', duel:'🎲 12:00 对决',
+      startBanner:'欢迎！请点击地图上绿色的中立国家作为您的初始本国。',
+      lgMine:'我的国家 (蓝)', lgEnemy:'敌对国家 (橙)', lgNeutral:'中立国家 (绿)', lgUnavail:'未开放地区',
+      settings:'⚙️ 游戏设置', sfx:'🔊 音效 (SFX)', bgm:'🎵 背景音乐 (BGM)', lang:'🌐 语言选择',
+      shopTitle:'🛒 全球金币商店 (1金币 = $444)', logout:'退出登录', close:'关闭',
+      status:'占领状态', price:'国家价格', income:'每日预计收益', duelBet:'累计对决赌注金币',
+      adj:'陆地邻国', travel:'✈️ 前往该国', here:'📍 当前停留',
+      startBtn:'🚩 选为初始本国 (免费建国)',
+      claimBtn:'🏳️ 占领相邻中立国家', adjOnly:'🚫 只能占领陆地接壤的相邻中立国',
+      myLand:'👑 我统治的国家', duelBtn:'🎲 申请 12:00 骰子征服对决'
+    },
+    es: {
+      title:'LandRich', myLoc:'📍 Mi Ubicación', world:'🌐 Mundo', shop:'🛒 Tienda', duel:'🎲 Duelo 12:00',
+      startBanner:'¡Bienvenido! Elige un país neutral verde en el mapa como tu nación inicial.',
+      lgMine:'Mi País (Azul)', lgEnemy:'Enemigo (Naranja)', lgNeutral:'Neutral (Verde)', lgUnavail:'Cerrado',
+      settings:'⚙️ Configuración', sfx:'🔊 Efectos (SFX)', bgm:'🎵 Música (BGM)', lang:'🌐 Idioma',
+      shopTitle:'🛒 Tienda Global (1 Moneda = $444)', logout:'Cerrar sesión', close:'Cerrar',
+      status:'Estado', price:'Valor', income:'Ingreso Diario Est.', duelBet:'Apuesta Acumulada',
+      adj:'Fronteras', travel:'✈️ Viajar aquí', here:'📍 Estás aquí',
+      startBtn:'🚩 Elegir como País Inicial (Gratis)',
+      claimBtn:'🏳️ Conquistar País Vecino', adjOnly:'🚫 Solo países con frontera terrestre',
+      myLand:'👑 Bajo tu mando', duelBtn:'🎲 Desafiar Duelo de Dados 12:00'
+    }
+  };
+
+  let curLang = localStorage.getItem('landrich_lang') || (navigator.language || 'ko').slice(0, 2);
+  if (!['ko','en','ja','zh','es','fr','de','pt','ru','ar','hi','vi'].includes(curLang)) curLang = 'en';
+
+  function t(key) {
+    const pack = I18N[curLang] || I18N.en;
+    return pack[key] || I18N.en[key] || key;
+  }
+
+  // 국가 이름을 현재 선택 언어로 자동 번역
+  let regionNames = null;
+  function getLocalizedCountryName(iso3, fallbackKo) {
+    if (curLang === 'ko') return fallbackKo;
+    try {
+      if (!regionNames || regionNames.lang !== curLang) {
+        regionNames = { lang: curLang, dn: new Intl.DisplayNames([curLang], { type: 'region' }) };
+      }
+      const iso2 = ISO3_TO_ISO2[iso3];
+      if (iso2) return regionNames.dn.of(iso2) || fallbackKo;
+    } catch (e) {}
+    return fallbackKo;
+  }
+
+  // Web Audio 기반 효과음(SFX) & 배경음(BGM) 엔진
+  let sfxOn = localStorage.getItem('landrich_sfx') !== 'false';
+  let bgmOn = false;
+  let audioCtx = null;
+  let bgmInterval = null;
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playSfx(type = 'click') {
+    if (!sfxOn) return;
+    try {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      if (type === 'coin') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1320, now + 0.08);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSfx() {
+    sfxOn = !sfxOn;
+    localStorage.setItem('landrich_sfx', sfxOn);
+    updateAudioButtons();
+    if (sfxOn) playSfx('click');
+  }
+
+  function toggleBgm() {
+    bgmOn = !bgmOn;
+    updateAudioButtons();
+    if (bgmOn) {
+      ensureAudio();
+      const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
+      let step = 0;
+      const playStep = () => {
+        if (!bgmOn) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[step % notes.length];
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.7);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.72);
+        step++;
+      };
+      playStep();
+      bgmInterval = setInterval(playStep, 750);
+    } else if (bgmInterval) {
+      clearInterval(bgmInterval);
+      bgmInterval = null;
+    }
+  }
+
+  function updateAudioButtons() {
+    const sBtn = document.getElementById('btn-sfx-toggle');
+    sBtn.textContent = sfxOn ? 'ON' : 'OFF';
+    sBtn.className = 'toggle-btn ' + (sfxOn ? 'on' : 'off');
+
+    const bBtn = document.getElementById('btn-bgm-toggle');
+    bBtn.textContent = bgmOn ? 'ON' : 'OFF';
+    bBtn.className = 'toggle-btn ' + (bgmOn ? 'on' : 'off');
+  }
+
+  function changeLanguage(lang) {
+    curLang = lang;
+    localStorage.setItem('landrich_lang', lang);
+    document.getElementById('login-lang-select').value = lang;
+    document.getElementById('settings-lang-select').value = lang;
+    applyTranslations();
+    renderCountryLabels();
+    if (selectedId) selectCountry(selectedId);
+  }
+
+  function applyTranslations() {
+    document.getElementById('txt-title').textContent = t('title');
+    document.getElementById('btn-my-loc').textContent = t('myLoc');
+    document.getElementById('btn-world').textContent = t('world');
+    document.getElementById('btn-shop').textContent = t('shop');
+    document.getElementById('btn-duel-list').textContent = t('duel');
+    document.getElementById('txt-start-banner').textContent = t('startBanner');
+    document.getElementById('lg-mine').textContent = t('lgMine');
+    document.getElementById('lg-enemy').textContent = t('lgEnemy');
+    document.getElementById('lg-neutral').textContent = t('lgNeutral');
+    document.getElementById('lg-unavail').textContent = t('lgUnavail');
+    document.getElementById('txt-settings-title').textContent = t('settings');
+    document.getElementById('txt-sfx-label').textContent = t('sfx');
+    document.getElementById('txt-bgm-label').textContent = t('bgm');
+    document.getElementById('txt-lang-label').textContent = t('lang');
+    document.getElementById('txt-shop-title').textContent = t('shopTitle');
+    document.getElementById('btn-logout').textContent = t('logout');
+    document.getElementById('btn-close-set').textContent = t('close');
+  }
+
+  const NAME_TO_ISO3 = {
+    'South Korea':'KOR','Korea, Republic of':'KOR','North Korea':'PRK','Dem. Rep. Korea':'PRK',
+    'Japan':'JPN','China':'CHN','Taiwan':'TWN','Mongolia':'MNG','Vietnam':'VNM','Thailand':'THA',
+    'Indonesia':'IDN','Philippines':'PHL','Malaysia':'MYS','Myanmar':'MMR','Cambodia':'KHM','Laos':'LAO',
+    'India':'IND','Pakistan':'PAK','Bangladesh':'BGD','Nepal':'NPL','Sri Lanka':'LKA','Kazakhstan':'KAZ',
+    'Uzbekistan':'UZB','Turkmenistan':'TKM','Kyrgyzstan':'KGZ','Tajikistan':'TJK','Afghanistan':'AFG',
+    'Saudi Arabia':'SAU','United Arab Emirates':'ARE','Turkey':'TUR','Iran':'IRN','Iraq':'IRQ',
+    'Israel':'ISR','Jordan':'JOR','Syria':'SYR','Oman':'OMN','Yemen':'YEM','Kuwait':'KWT','Qatar':'QAT',
+    'United States of America':'USA','United States':'USA','Canada':'CAN','Mexico':'MEX','Cuba':'CUB',
+    'Guatemala':'GTM','Panama':'PAN','Costa Rica':'CRI','Brazil':'BRA','Argentina':'ARG','Chile':'CHL',
+    'Peru':'PER','Colombia':'COL','Venezuela':'VEN','Ecuador':'ECU','Bolivia':'BOL','Paraguay':'PRY',
+    'Uruguay':'URY','United Kingdom':'GBR','Ireland':'IRL','France':'FRA','Germany':'DEU','Italy':'ITA',
+    'Spain':'ESP','Portugal':'PRT','Netherlands':'NLD','Belgium':'BEL','Switzerland':'CHE','Austria':'AUT',
+    'Poland':'POL','Czech Republic':'CZE','Czechia':'CZE','Hungary':'HUN','Romania':'ROU','Greece':'GRC',
+    'Sweden':'SWE','Norway':'NOR','Finland':'FIN','Denmark':'DNK','Iceland':'ISL','Ukraine':'UKR',
+    'Belarus':'BLR','Russia':'RUS','Russian Federation':'RUS','Egypt':'EGY','Morocco':'MAR','Algeria':'DZA',
+    'Tunisia':'TUN','Libya':'LBY','South Africa':'ZAF','Nigeria':'NGA','Ghana':'GHA','Kenya':'KEN',
+    'Ethiopia':'ETH','Tanzania':'TZA','United Republic of Tanzania':'TZA',
+    'Democratic Republic of the Congo':'COD','Angola':'AGO','Namibia':'NAM','Madagascar':'MDG',
+    'Australia':'AUS','New Zealand':'NZL','Papua New Guinea':'PNG'
+  };
+
+  let map = null, geoJsonLayer = null, worldGeoData = null;
+  let labelMarkers = [], countries = [], countryMap = {}, polygonCenters = {};
+  let me = null, needsStartCountry = false, selectedId = null, syncTimer = null;
+  let liveUsdBase = 0, liveDailyUsd = 0, liveSyncTime = Date.now(), liveTicker = null;
 
   function formatDisplayId(str) {
     return String(str ?? '').replace(/@gmail\.com$/i, '').split('@')[0];
@@ -328,22 +681,13 @@
 
   function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, m => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[m]));
   }
 
-  function getToken() {
-    return localStorage.getItem(TOKEN_KEY) || '';
-  }
-
-  function setToken(t) {
-    localStorage.setItem(TOKEN_KEY, t);
-  }
-
-  function clearToken() {
-    localStorage.removeItem(TOKEN_KEY);
-  }
-
+  function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+  function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
+  function clearToken() { localStorage.removeItem(TOKEN_KEY); }
   function authHeaders() {
     const token = getToken();
     const h = { 'Content-Type': 'application/json' };
@@ -351,10 +695,9 @@
     return h;
   }
 
-  // Google Sign-In 콜백 처리
   async function handleGoogleCredential(response) {
     const msgEl = document.getElementById('auth-msg');
-    msgEl.textContent = '구글 계정 확인 중...';
+    msgEl.textContent = '...';
     try {
       const res = await fetch(API + '/auth/google', {
         method: 'POST',
@@ -363,14 +706,15 @@
       });
       const data = await res.json();
       if (!res.ok || !data.ok || !data.token) {
-        msgEl.textContent = data.error || '구글 로그인에 실패했습니다.';
+        msgEl.textContent = data.error || 'Login failed';
         return;
       }
       setToken(data.token);
       document.getElementById('login-gate').classList.add('hidden');
+      playSfx('coin');
       await startGameWorld();
     } catch (e) {
-      msgEl.textContent = '서버와 연결할 수 없습니다.';
+      msgEl.textContent = 'Server connection error';
     }
   }
 
@@ -379,10 +723,7 @@
       setTimeout(renderGoogleButton, 250);
       return;
     }
-    google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: handleGoogleCredential
-    });
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
     google.accounts.id.renderButton(
       document.getElementById('google-btn-wrap'),
       { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', width: 260 }
@@ -390,7 +731,6 @@
   }
 
   function logoutUser() {
-    if (!confirm('로그아웃하시겠습니까?')) return;
     clearToken();
     if (syncTimer) clearInterval(syncTimer);
     location.reload();
@@ -413,28 +753,18 @@
   async function initMapOnce() {
     if (map) return;
     map = L.map('map', {
-      center: [36, 127],
-      zoom: 3,
-      minZoom: 2,
-      maxZoom: 4,
-      worldCopyJump: true,
-      maxBounds: [[-80, -Infinity], [85, Infinity]],
-      maxBoundsViscosity: 1.0
+      center: [36, 127], zoom: 3, minZoom: 2, maxZoom: 4,
+      worldCopyJump: true, maxBounds: [[-80, -Infinity], [85, Infinity]], maxBoundsViscosity: 1.0
     });
-
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
-      attribution: '&copy; Esri',
-      maxZoom: 8
+      attribution: '&copy; Esri', maxZoom: 8
     }).addTo(map);
-
     map.on('zoomend', renderCountryLabels);
 
     try {
       const geoRes = await fetch(WORLD_GEOJSON_URL);
       worldGeoData = await geoRes.json();
-    } catch (e) {
-      console.error('국경선 데이터 로드 실패:', e);
-    }
+    } catch (e) {}
   }
 
   async function startGameWorld() {
@@ -447,21 +777,36 @@
       return;
     }
     if (syncTimer) clearInterval(syncTimer);
-    syncTimer = setInterval(() => {
-      refreshAll();
-    }, 10000);
+    syncTimer = setInterval(refreshAll, 10000);
+
+    if (liveTicker) clearInterval(liveTicker);
+    liveTicker = setInterval(updateLiveUsdTicker, 1000);
   }
 
-  function zoomWorld() {
-    if (map) map.flyTo([25, 20], 2, { duration: 0.9 });
+  // 초 단위로 지금까지 생산된 달러($) 실시간 표시 업데이트
+  function updateLiveUsdTicker() {
+    const elapsedDays = (Date.now() - liveSyncTime) / (24 * 3600 * 1000);
+    const currentUsd = liveUsdBase + (liveDailyUsd * Math.max(0, elapsedDays));
+    document.getElementById('prod-usd-display').textContent = currentUsd.toFixed(2);
+    const shopProd = document.getElementById('shop-prod-usd');
+    if (shopProd) shopProd.textContent = currentUsd.toFixed(2);
+
+    const claimableCoins = Math.floor(currentUsd / COIN_USD);
+    const btnDaily = document.getElementById('btn-daily');
+    btnDaily.textContent = claimableCoins >= 1
+      ? `+$${(claimableCoins * COIN_USD).toLocaleString()} → +${claimableCoins}🪙`
+      : `$${liveDailyUsd.toLocaleString()}/day`;
+    btnDaily.disabled = claimableCoins < 1;
   }
 
+  function zoomWorld() { playSfx('click'); if (map) map.flyTo([25, 20], 2, { duration: 0.9 }); }
   function goToMyLocation() {
+    playSfx('click');
     if (!map) return;
     const curId = (me && me.current_city_id) || 'KOR';
     const target = countryMap[curId] || countryMap['KOR'];
-    const centerPos = polygonCenters[curId] || (target && target.lat != null ? [target.lat, target.lng] : [36.5, 127.8]);
-    map.flyTo(centerPos, 4, { duration: 0.9 });
+    const pos = polygonCenters[curId] || (target ? [target.lat, target.lng] : [36.5, 127.8]);
+    map.flyTo(pos, 4, { duration: 0.9 });
     if (target) selectCountry(target.city_id);
   }
 
@@ -483,18 +828,20 @@
     const data = await res.json();
     if (!data.ok) return false;
     me = data.user;
+    needsStartCountry = Boolean(data.needsStartCountry);
+    document.getElementById('start-banner').classList.toggle('hidden', !needsStartCountry);
 
     const cleanId = formatDisplayId(me.nickname);
-    const ageLabels = { child: '아이', student: '학생', young: '청년', adult: '성인', senior: '노인' };
     const genderIcon = me.gender === 'female' ? '👩' : '👨';
-    document.getElementById('user-badge').textContent = `${genderIcon} ${cleanId} (${ageLabels[me.age_group] || '성인'})`;
+    document.getElementById('user-badge').textContent = `${genderIcon} ${cleanId}`;
     document.getElementById('coin-display').textContent = Number(me.coins || 0).toLocaleString();
     document.getElementById('usd-display').textContent = (Number(me.coins || 0) * COIN_USD).toLocaleString();
     document.getElementById('owned-display').textContent = data.ownedCount || 0;
 
-    const btnDaily = document.getElementById('btn-daily');
-    btnDaily.textContent = data.canClaimDaily ? `일일수익 +${data.totalDailyIncome}` : `일일예상 +${data.totalDailyIncome}`;
-    btnDaily.disabled = !data.canClaimDaily;
+    liveUsdBase = Number(data.producedUsd || 0);
+    liveDailyUsd = Number(data.totalDailyUsd || 0);
+    liveSyncTime = Date.now();
+    updateLiveUsdTicker();
     return true;
   }
 
@@ -507,11 +854,8 @@
     countryMap = {};
     countries.forEach(c => { countryMap[c.city_id] = c; });
 
-    if (!geoJsonLayer) {
-      renderWorldPolygons();
-    } else {
-      geoJsonLayer.setStyle(getCountryStyle);
-    }
+    if (!geoJsonLayer) renderWorldPolygons();
+    else geoJsonLayer.setStyle(getCountryStyle);
     renderCountryLabels();
     return true;
   }
@@ -520,10 +864,7 @@
     const iso3 = resolveIso3(feature);
     const c = iso3 ? countryMap[iso3] : null;
     const isSelected = selectedId && selectedId === iso3;
-
-    if (!c) {
-      return { fillColor: '#334155', fillOpacity: 0.25, color: '#94a3b8', weight: 0.7 };
-    }
+    if (!c) return { fillColor: '#334155', fillOpacity: 0.25, color: '#94a3b8', weight: 0.7 };
 
     let fillColor = '#16a34a';
     if (c.is_mine) fillColor = '#2563eb';
@@ -541,27 +882,20 @@
     if (!worldGeoData) return;
     if (geoJsonLayer) map.removeLayer(geoJsonLayer);
     polygonCenters = {};
-
-    const USE_DB_CENTER = new Set(['RUS', 'USA', 'FRA', 'NOR', 'GBR', 'NLD', 'DNK', 'IDN', 'PHL', 'JPN', 'CAN', 'CHL']);
+    const USE_DB_CENTER = new Set(['RUS','USA','FRA','NOR','GBR','NLD','DNK','IDN','PHL','JPN','CAN','CHL']);
 
     geoJsonLayer = L.geoJSON(worldGeoData, {
       style: getCountryStyle,
       onEachFeature: (feature, layer) => {
         const iso3 = resolveIso3(feature);
         if (!iso3 || !countryMap[iso3]) return;
-
         if (!USE_DB_CENTER.has(iso3) && layer.getBounds) {
           const center = layer.getBounds().getCenter();
           if (center) polygonCenters[iso3] = [center.lat, center.lng];
         }
-
-        layer.on('click', () => selectCountry(iso3));
-        layer.on('mouseover', () => {
-          if (selectedId !== iso3) layer.setStyle({ fillOpacity: 0.75, weight: 2 });
-        });
-        layer.on('mouseout', () => {
-          geoJsonLayer.resetStyle(layer);
-        });
+        layer.on('click', () => { playSfx('click'); selectCountry(iso3); });
+        layer.on('mouseover', () => { if (selectedId !== iso3) layer.setStyle({ fillOpacity: 0.75, weight: 2 }); });
+        layer.on('mouseout', () => { geoJsonLayer.resetStyle(layer); });
       }
     }).addTo(map);
   }
@@ -569,31 +903,31 @@
   function renderCountryLabels() {
     labelMarkers.forEach(m => map.removeLayer(m));
     labelMarkers = [];
-
     const zoom = map ? map.getZoom() : 3;
+
     countries.forEach(c => {
       const pos = polygonCenters[c.city_id] || (c.lat != null ? [c.lat, c.lng] : null);
       if (!pos) return;
-
       if (zoom <= 2 && c.tier > 1) return;
       if (zoom === 3 && c.tier > 2 && c.city_id !== 'PRK') return;
 
       let cls = 'country-label';
       if (c.is_mine) cls += ' mine';
       else if (c.owner_id) cls += ' enemy';
-      if (me && me.current_city_id === c.city_id) cls += ' here';
+      if (me && me.current_city_id === c.city_id && !needsStartCountry) cls += ' here';
 
+      const localName = getLocalizedCountryName(c.city_id, c.name_ko);
       const ownerClean = formatDisplayId(c.owner_name);
-      const ownerTag = c.owner_id && !c.is_mine ? ` · ${escapeHtml(ownerClean || '점령됨')}` : '';
+      const ownerTag = c.owner_id && !c.is_mine ? ` · ${escapeHtml(ownerClean)}` : '';
       const icon = L.divIcon({
         className: '',
-        html: `<div class="${cls}">${escapeHtml(c.name_ko)}${ownerTag}</div>`,
-        iconSize: [88, 20],
-        iconAnchor: [44, 10]
+        html: `<div class="${cls}">${escapeHtml(localName)}${ownerTag}</div>`,
+        iconSize: [92, 20],
+        iconAnchor: [46, 10]
       });
 
       const m = L.marker(pos, { icon, interactive: true }).addTo(map);
-      m.on('click', () => selectCountry(c.city_id));
+      m.on('click', () => { playSfx('click'); selectCountry(c.city_id); });
       labelMarkers.push(m);
     });
   }
@@ -606,28 +940,22 @@
     try {
       const res = await fetch(API + '/cities/' + encodeURIComponent(countryId), { headers: authHeaders() });
       const data = await res.json();
-      if (!data.ok) return alert(data.error || '국가 정보를 불러오지 못했습니다.');
+      if (!data.ok) return alert(data.error);
       renderPanel(data.city);
-    } catch (e) {
-      alert('서버와 통신할 수 없습니다.');
-    }
+    } catch (e) {}
   }
 
   function renderPanel(country) {
-    document.getElementById('panel-title').textContent = `${country.name_ko} (${country.province || country.region || ''})`;
+    const localName = getLocalizedCountryName(country.city_id, country.name_ko);
+    document.getElementById('panel-title').textContent = localName;
 
-    let badge = '<span class="badge badge-neutral">중립 국가</span>';
-    if (country.is_mine) badge = '<span class="badge badge-my">내 영토</span>';
-    else if (country.owner_id) badge = `<span class="badge badge-enemy">${escapeHtml(formatDisplayId(country.owner_name) || '상대')} 점령</span>`;
-
-    const indMap = {
-      commercial: '상업·금융', industrial: '첨단·공업', tourism: '관광·문화',
-      residential: '주거·서비스', agriculture: '농업·목축', resource: '자원·에너지', mixed: '복합산업'
-    };
+    let badge = '<span class="badge badge-neutral">Neutral</span>';
+    if (country.is_mine) badge = '<span class="badge badge-my">Mine</span>';
+    else if (country.owner_id) badge = `<span class="badge badge-enemy">${escapeHtml(formatDisplayId(country.owner_name))}</span>`;
 
     const adjHtml = (country.adjacent || []).map(a =>
-      `<span style="color:${a.is_mine ? '#60a5fa' : '#cbd5e1'}">${escapeHtml(a.name)}</span>`
-    ).join(', ') || '없음';
+      `<span style="color:${a.is_mine ? '#60a5fa' : '#cbd5e1'}">${escapeHtml(getLocalizedCountryName(a.id, a.name))}</span>`
+    ).join(', ') || '-';
 
     const occupiedMap = {};
     (country.tenants || []).forEach(t => { occupiedMap[t.slot_index] = t; });
@@ -635,42 +963,46 @@
     let slotsHtml = '';
     for (let i = 1; i <= country.tenant_slots; i++) {
       const occ = occupiedMap[i];
-      if (occ) {
-        slotsHtml += `<div class="slot-box occupied">#${i}<br>${escapeHtml(formatDisplayId(occ.nickname) || '입주중')}</div>`;
-      } else {
-        slotsHtml += `<div class="slot-box" onclick="rentSlot('${country.city_id}', ${i})">#${i} 공실<br>(${rentCost}코인)</div>`;
-      }
+      if (occ) slotsHtml += `<div class="slot-box occupied">#${i}<br>${escapeHtml(formatDisplayId(occ.nickname))}</div>`;
+      else slotsHtml += `<div class="slot-box" onclick="rentSlot('${country.city_id}', ${i})">#${i}<br>(${rentCost}🪙)</div>`;
     }
 
-    const isHere = me && me.current_city_id === country.city_id;
+    const isHere = me && me.current_city_id === country.city_id && !country.needs_start_country;
+    const duelCost = country.current_bet || country.base_price;
+
+    let primaryActionHtml = '';
+    if (country.needs_start_country) {
+      primaryActionHtml = !country.owner_id
+        ? `<button class="action btn-start" onclick="chooseStartCountry('${country.city_id}')">${t('startBtn')}</button>`
+        : `<button class="action btn-secondary" disabled>🚫 Occupied</button>`;
+    } else if (!country.owner_id) {
+      primaryActionHtml = country.can_claim_adjacent
+        ? `<button class="action btn-claim" onclick="claimCountry('${country.city_id}')">${t('claimBtn')} (${country.base_price}🪙 / $${(country.base_price * COIN_USD).toLocaleString()})</button>`
+        : `<button class="action btn-secondary" disabled>${t('adjOnly')}</button>`;
+    } else if (country.is_mine) {
+      primaryActionHtml = `<button class="action btn-secondary" disabled>${t('myLand')}</button>`;
+    } else {
+      primaryActionHtml = `<button class="action btn-challenge" onclick="challengeCountry('${country.city_id}')">${t('duelBtn')} (${duelCost}🪙 / $${(duelCost * COIN_USD).toLocaleString()})</button>`;
+    }
 
     document.getElementById('panel-body').innerHTML = `
-      <div class="info-row"><span class="label">점령 상태</span><span class="value">${badge}</span></div>
-      <div class="info-row"><span class="label">국가 시세</span><span class="value">${country.base_price} 코인 ($${(country.base_price * COIN_USD).toLocaleString()})</span></div>
-      <div class="info-row"><span class="label">핵심 산업</span><span class="value">${indMap[country.main_industry] || escapeHtml(country.main_industry)} (×${country.industry_coeff})</span></div>
-      <div class="info-row"><span class="label">일일 예상 수익</span><span class="value" style="color:#4ade80">+${country.estimated_income} 코인/일</span></div>
-      <div class="info-row"><span class="label">국경 인접국</span><span class="value" style="font-size:11px;max-width:190px">${adjHtml}</span></div>
+      <div class="info-row"><span class="label">${t('status')}</span><span class="value">${badge}</span></div>
+      <div class="info-row"><span class="label">${t('price')}</span><span class="value">${country.base_price} 🪙 ($${(country.base_price * COIN_USD).toLocaleString()})</span></div>
+      <div class="info-row"><span class="label">${t('duelBet')}</span><span class="value" style="color:#facc15">${duelCost} 🪙 ($${(duelCost * COIN_USD).toLocaleString()})</span></div>
+      <div class="info-row"><span class="label">${t('income')}</span><span class="value" style="color:#4ade80">+$${(country.estimated_income_usd || country.estimated_income * COIN_USD).toLocaleString()}/day</span></div>
+      <div class="info-row"><span class="label">${t('adj')}</span><span class="value" style="font-size:11px;max-width:190px">${adjHtml}</span></div>
 
       <div class="actions">
-        <button class="action btn-travel" ${isHere ? 'disabled' : ''} onclick="travelTo('${country.city_id}')">
-          ${isHere ? '📍 현재 이 국가에 체류 중' : '✈️ 이 국가로 이동하기'}
-        </button>
-
-        ${!country.owner_id ? `
-          <button class="action btn-claim" onclick="claimCountry('${country.city_id}')">
-            🏳️ 중립 국가 점령하기 (${country.base_price} 코인)
+        ${!country.needs_start_country ? `
+          <button class="action btn-travel" ${isHere ? 'disabled' : ''} onclick="travelTo('${country.city_id}')">
+            ${isHere ? t('here') : t('travel')}
           </button>
-        ` : country.is_mine ? `
-          <button class="action btn-secondary" disabled>👑 내가 통치 중인 국가</button>
-        ` : `
-          <button class="action btn-challenge" onclick="challengeCountry('${country.city_id}')">
-            🎲 12:00 주사위 정복 대결 신청 (${country.base_price} 코인)
-          </button>
-        `}
+        ` : ''}
+        ${primaryActionHtml}
       </div>
 
       <div class="slots-wrap">
-        <div class="slots-title">🏢 조차지(세입자) 슬롯 (${(country.tenants || []).length} / ${country.tenant_slots})</div>
+        <div class="slots-title">🏢 Slots (${(country.tenants || []).length} / ${country.tenant_slots})</div>
         <div class="slots-grid">${slotsHtml}</div>
       </div>
     `;
@@ -682,11 +1014,23 @@
     if (geoJsonLayer) geoJsonLayer.setStyle(getCountryStyle);
   }
 
+  async function chooseStartCountry(id) {
+    const res = await fetch(API + '/start-country', {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify({ city_id: id })
+    });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+    playSfx('coin');
+    alert(data.message);
+    await refreshAll();
+    selectCountry(id);
+  }
+
   async function travelTo(id) {
     const res = await fetch(API + '/travel/' + encodeURIComponent(id), { method: 'POST', headers: authHeaders() });
     const data = await res.json();
     if (!data.ok) return alert(data.error);
-    alert(`${data.mode}: ${data.city_name} 도착 (-${data.cost}코인)`);
+    playSfx('click');
     await refreshAll();
     selectCountry(id);
   }
@@ -695,29 +1039,29 @@
     const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/claim', { method: 'POST', headers: authHeaders() });
     const data = await res.json();
     if (!data.ok) return alert(data.error);
+    playSfx('coin');
     alert(data.message);
     await refreshAll();
     selectCountry(id);
   }
 
   async function challengeCountry(id) {
-    if (!confirm('국가 시세만큼 코인을 걸고 매일 12:00 주사위 대결을 신청할까요?')) return;
     const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/challenge', { method: 'POST', headers: authHeaders() });
     const data = await res.json();
     if (!data.ok) return alert(data.error);
+    playSfx('coin');
     alert(data.message);
     await refreshAll();
+    selectCountry(id);
   }
 
   async function rentSlot(id, slotIndex) {
     const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/rent', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({ slot_index: slotIndex })
+      method: 'POST', headers: authHeaders(), body: JSON.stringify({ slot_index: slotIndex })
     });
     const data = await res.json();
     if (!data.ok) return alert(data.error);
-    alert(data.message);
+    playSfx('coin');
     await refreshAll();
     selectCountry(id);
   }
@@ -726,8 +1070,39 @@
     const res = await fetch(API + '/income/claim', { method: 'POST', headers: authHeaders() });
     const data = await res.json();
     if (!data.ok) return alert(data.error);
-    alert(`💰 일일 영토 수익 +${data.earned} 코인을 수령했습니다!`);
+    playSfx('coin');
+    alert(`💵 $${data.usedUsd.toLocaleString()} → +${data.earned} 🪙!`);
     await refreshAll();
+    if (document.getElementById('shop-modal').classList.contains('open')) openShopModal();
+  }
+
+  function openShopModal() {
+    playSfx('click');
+    if (me) {
+      document.getElementById('shop-my-coins').textContent = Number(me.coins || 0).toLocaleString();
+      document.getElementById('shop-my-usd').textContent = (Number(me.coins || 0) * COIN_USD).toLocaleString();
+    }
+    updateLiveUsdTicker();
+    document.getElementById('shop-modal').classList.add('open');
+  }
+
+  async function buyShopCoins(coins) {
+    const res = await fetch(API + '/shop/buy', {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify({ coins })
+    });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+    playSfx('coin');
+    alert(data.message);
+    await refreshAll();
+    openShopModal();
+  }
+
+  function openSettingsModal() {
+    playSfx('click');
+    updateAudioButtons();
+    document.getElementById('settings-lang-select').value = curLang;
+    document.getElementById('settings-modal').classList.add('open');
   }
 
   function openCharModal() {
@@ -742,8 +1117,7 @@
   async function saveCharacter() {
     const cleanNick = formatDisplayId(document.getElementById('inp-nick').value);
     const res = await fetch(API + '/character', {
-      method: 'POST',
-      headers: authHeaders(),
+      method: 'POST', headers: authHeaders(),
       body: JSON.stringify({
         nickname: cleanNick,
         gender: document.getElementById('inp-gender').value,
@@ -751,7 +1125,7 @@
       })
     });
     const data = await res.json();
-    if (!data.ok) return alert(data.error || '저장 실패');
+    if (!data.ok) return alert(data.error);
     closeModal('char-modal');
     await refreshAll();
   }
@@ -759,44 +1133,50 @@
   async function openChallengeModal() {
     document.getElementById('ch-modal').classList.add('open');
     const box = document.getElementById('ch-list');
-    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px;">불러오는 중...</div>';
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px;">Loading...</div>';
     try {
       const res = await fetch(API + '/challenges', { headers: authHeaders() });
       const data = await res.json();
       if (!data.ok || !data.challenges.length) {
-        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">진행 중이거나 완료된 대결 기록이 없습니다.</div>';
+        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">No battles yet.</div>';
         return;
       }
       box.innerHTML = data.challenges.map(ch => `
         <div class="ch-item">
           <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
-            <span>🚩 ${escapeHtml(ch.city_name)} (${ch.bet_amount}코인)</span>
-            <span style="color:${ch.status === 'resolved' ? '#4ade80' : '#facc15'}">${ch.status === 'pending' ? '12:00 대기중' : ch.status === 'draw' ? '무승부(내일 12:00)' : '정산완료'}</span>
+            <span>🚩 ${escapeHtml(getLocalizedCountryName(ch.city_id, ch.city_name))} (${ch.bet_amount}🪙 / $${(ch.bet_amount * COIN_USD).toLocaleString()})</span>
+            <span style="color:${ch.status === 'resolved' ? '#4ade80' : '#facc15'}">${ch.status}</span>
           </div>
-          <div>도전자: ${escapeHtml(formatDisplayId(ch.challenger_name))} ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''} vs 방어자: ${escapeHtml(formatDisplayId(ch.defender_name))} ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}</div>
-          ${ch.result_note ? `<div style="color:#38bdf8;margin-top:3px;">결과: ${escapeHtml(ch.result_note)}</div>` : ''}
+          <div>${escapeHtml(formatDisplayId(ch.challenger_name))} ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''} vs ${escapeHtml(formatDisplayId(ch.defender_name))} ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}</div>
+          ${ch.result_note ? `<div style="color:#38bdf8;margin-top:3px;">${escapeHtml(ch.result_note)}</div>` : ''}
         </div>
       `).join('');
-    } catch (e) {
-      box.innerHTML = '<div style="text-align:center;color:#ef4444;padding:20px;">대결 현황을 불러오지 못했습니다.</div>';
-    }
+    } catch (e) {}
   }
 
   async function resolveNowTest() {
     const res = await fetch(API + '/challenges/resolve-now', { method: 'POST', headers: authHeaders() });
     const data = await res.json();
     if (data.ok) {
-      alert(`정산 완료: ${data.resolved}건, 무승부 연기: ${data.draws}건`);
+      playSfx('coin');
+      alert(`Resolved: ${data.resolved}, Draws: ${data.draws}`);
       openChallengeModal();
       refreshAll();
     }
   }
 
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function googleTranslateElementInit() {
+    if (window.google && google.translate) {
+      new google.translate.TranslateElement({ pageLanguage: 'ko', autoDisplay: false }, 'google_translate_element');
+    }
   }
 
   (async function boot() {
+    document.getElementById('login-lang-select').value = curLang;
+    document.getElementById('settings-lang-select').value = curLang;
+    applyTranslations();
     if (getToken()) {
       document.getElementById('login-gate').classList.add('hidden');
       await startGameWorld();
@@ -805,5 +1185,6 @@
     }
   })();
 </script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
 </body>
 </html>
