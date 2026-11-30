@@ -18,7 +18,7 @@
     #app { display: flex; height: 100dvh; position: relative; }
     #map { flex: 1; height: 100%; background: #0e2439; }
 
-    /* 구글 로그인 전용 게이트 */
+    /* 구글 로그인 게이트 */
     #login-gate {
       position: fixed; inset: 0; z-index: 5000;
       background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #090d16 100%);
@@ -67,7 +67,6 @@
     .btn-mini.gray { background: #475569; }
     .btn-mini:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* 우측 상단 톱니바퀴 설정 버튼 */
     #gear-btn {
       position: absolute; top: 12px; right: 12px; z-index: 1050;
       width: 40px; height: 40px; border-radius: 11px;
@@ -75,9 +74,8 @@
       color: #f8fafc; font-size: 20px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 14px rgba(0,0,0,0.5);
-      transition: transform 0.2s;
     }
-    #gear-btn:hover { transform: rotate(35deg); border-color: #38bdf8; }
+    #gear-btn:hover { border-color: #38bdf8; }
 
     #conn-status {
       width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; display: inline-block;
@@ -96,7 +94,6 @@
     }
     #start-banner.hidden { display: none; }
 
-    /* 국가 이름 라벨 */
     .country-label {
       background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.28);
@@ -117,7 +114,7 @@
 
     /* 우측 정보 패널 */
     #panel {
-      width: 375px; max-width: 100vw;
+      width: 390px; max-width: 100vw;
       background: #1e293b; border-left: 1px solid #334155;
       display: flex; flex-direction: column; z-index: 1100;
       transition: transform 0.25s ease;
@@ -155,14 +152,17 @@
     .btn-travel { background: #0d9488; color: #fff; }
     .btn-secondary { background: #334155; color: #e2e8f0; }
 
+    /* 시티(도시) 리스트 스타일 */
     .slots-wrap { margin-top: 14px; }
-    .slots-title { font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; }
-    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .slot-box {
-      background: #0f172a; border: 1px solid #334155; border-radius: 6px;
-      padding: 6px 4px; text-align: center; font-size: 11px; cursor: pointer;
+    .slots-title { font-size: 12.5px; font-weight: 800; color: #38bdf8; margin-bottom: 8px; }
+    .cities-list { display: flex; flex-direction: column; gap: 6px; }
+    .city-slot-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+      padding: 8px 10px; font-size: 12px;
     }
-    .slot-box.occupied { border-color: #f59e0b; color: #fcd34d; cursor: default; }
+    .city-slot-row.capital { border-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+    .city-slot-row.joined { border-color: #3b82f6; }
 
     #legend {
       position: absolute; bottom: 28px; left: 12px; z-index: 1000;
@@ -173,18 +173,18 @@
     .legend-color { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); }
 
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; justify-content: center; align-items: center; z-index: 2000; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      display: none; justify-content: center; align-items: center; z-index: 2500; padding: 16px;
     }
     .modal-bg.open { display: flex; }
     .modal-box {
-      background: #1e293b; border: 1px solid #475569; border-radius: 14px;
-      width: 100%; max-width: 430px; padding: 18px; max-height: 85dvh; overflow-y: auto;
+      background: #1e293b; border: 1px solid #475569; border-radius: 16px;
+      width: 100%; max-width: 440px; padding: 20px; max-height: 88dvh; overflow-y: auto;
     }
-    .modal-box h3 { font-size: 16px; margin-bottom: 12px; color: #38bdf8; }
+    .modal-box h3 { font-size: 16.5px; margin-bottom: 12px; color: #38bdf8; }
     .form-row { margin-bottom: 12px; }
-    .form-row label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-    .form-row select, .form-row input {
+    .form-row label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-weight: 700; }
+    .form-row select {
       width: 100%; padding: 8px 10px; border-radius: 8px;
       border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px;
     }
@@ -198,6 +198,28 @@
     }
     .toggle-btn.on { background: #22c55e; color: #052e16; }
     .toggle-btn.off { background: #475569; color: #cbd5e1; }
+
+    /* 캐릭터 미리보기 & 상태창 카드 */
+    .avatar-stage {
+      width: 112px; height: 124px; margin: 0 auto 12px;
+      background: radial-gradient(circle, #1e3a8a 0%, #0f172a 85%);
+      border: 2px solid #38bdf8; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+    .stat-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px; font-size: 13px;
+    }
+    .stat-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .stat-mini-card {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 10px; text-align: center;
+    }
+    .territory-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; background: #1e293b; border-radius: 7px; margin-top: 6px; font-size: 12px;
+    }
 
     .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .shop-card {
@@ -243,21 +265,132 @@
   </div>
 </div>
 
+<!-- 최초 1회 캐릭터 생성 모달 (gender/age 없음, ID 고정 표시) -->
+<div class="modal-bg" id="create-char-modal" style="z-index:4500;">
+  <div class="modal-box">
+    <h3>🎨 최초 캐릭터 생성</h3>
+    <p style="font-size:12px;color:#94a3b8;margin-bottom:12px;">
+      월드에서 사용할 나만의 지휘관 캐릭터를 먼저 만들어 주세요. (ID는 고정됩니다)
+    </p>
+    <div class="avatar-stage" id="create-avatar-preview"></div>
+
+    <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#94a3b8;">고정 플레이어 ID</span>
+      <strong style="color:#38bdf8;font-size:14px;" id="create-fixed-id">-</strong>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="form-row">
+        <label>피부 톤</label>
+        <select id="c-skin" onchange="updateCreateAvatarPreview()">
+          <option value="#f8d2b0">밝은 톤</option>
+          <option value="#e0ac69">자연 톤</option>
+          <option value="#c68642">구릿빛</option>
+          <option value="#8d5524">다크 톤</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>헤어 스타일</label>
+        <select id="c-hair" onchange="updateCreateAvatarPreview()">
+          <option value="short">단정 숏컷</option>
+          <option value="spiky">스파이크 헤어</option>
+          <option value="long">롱 헤어</option>
+          <option value="crown">황제 왕관</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>머리 색상</label>
+        <select id="c-hair-color" onchange="updateCreateAvatarPreview()">
+          <option value="#1e293b">블랙</option>
+          <option value="#92400e">브라운</option>
+          <option value="#eab308">골드</option>
+          <option value="#dc2626">크림슨 레드</option>
+          <option value="#38bdf8">아이스 블루</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>지휘관 복장</label>
+        <select id="c-outfit" onchange="updateCreateAvatarPreview()">
+          <option value="suit">네이비 정장</option>
+          <option value="armor">황금 갑옷</option>
+          <option value="uniform">제독 제복</option>
+          <option value="robe">로열 망토</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>상징 아이템</label>
+      <select id="c-weapon" onchange="updateCreateAvatarPreview()">
+        <option value="flag">정복 깃발</option>
+        <option value="scepter">황금 홀(지휘봉)</option>
+        <option value="sword">기사 대검</option>
+      </select>
+    </div>
+
+    <button class="action btn-start" style="width:100%;margin-top:6px;" onclick="submitCreateCharacter()">
+      ✨ 이 캐릭터로 월드 시작하기
+    </button>
+  </div>
+</div>
+
+<!-- 상단 ID 클릭 시 표시되는 읽기 전용 상태창 (수정 불가) -->
+<div class="modal-bg" id="status-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">📋 플레이어 상태창</h3>
+      <button class="close-btn" onclick="closeModal('status-modal')">×</button>
+    </div>
+
+    <div class="avatar-stage" id="status-avatar-view"></div>
+
+    <div class="stat-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="color:#94a3b8;">플레이어 ID (고정)</span>
+        <strong style="color:#38bdf8;" id="st-fixed-id">-</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="color:#94a3b8;">보유 주권 국가</span>
+        <strong style="color:#f8fafc;" id="st-owned-names">없음 (시티 정착민)</strong>
+      </div>
+    </div>
+
+    <div class="stat-grid-2">
+      <div class="stat-mini-card">
+        <div style="font-size:11px;color:#94a3b8;">보유 달러 (가치 + 생산누적)</div>
+        <div style="font-size:16px;font-weight:900;color:#4ade80;margin-top:4px;" id="st-usd">$0</div>
+      </div>
+      <div class="stat-mini-card">
+        <div style="font-size:11px;color:#94a3b8;">보유 코인</div>
+        <div style="font-size:16px;font-weight:900;color:#facc15;margin-top:4px;" id="st-coins">0 🪙</div>
+      </div>
+    </div>
+
+    <div class="stat-box">
+      <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:6px;">
+        🚩 보유 국가 및 입주 시티(도시) 목록
+      </div>
+      <div id="st-territory-list" style="max-height:180px;overflow-y:auto;"></div>
+    </div>
+
+    <button class="action btn-secondary" style="width:100%;" onclick="closeModal('status-modal')">닫기</button>
+  </div>
+</div>
+
 <div id="app">
   <div id="map"></div>
 
-  <!-- 우측 상단 톱니바퀴 설정 버튼 -->
   <button id="gear-btn" onclick="openSettingsModal()" title="Settings">⚙️</button>
 
   <div id="start-banner" class="hidden">
-    🚩 <span id="txt-start-banner">처음 오셨군요! 지도에서 초록색 중립 국가를 눌러 시작 본국을 선택하세요</span>
+    🚩 <span id="txt-start-banner">처음 오셨군요! 지도에서 중립국(건국) 또는 다른 국가(수도 무료 입주)를 선택하세요</span>
   </div>
 
   <div id="topbar">
     <div class="top-card">
       <span id="conn-status"></span>
       <span>🌍 <strong id="txt-title">랜드리치</strong></span>
-      <span id="user-badge" style="cursor:pointer;text-decoration:underline" onclick="openCharModal()">...</span>
+      <span id="user-badge" style="cursor:pointer;text-decoration:underline;color:#facc15;font-weight:800;" onclick="openStatusModal()" title="상태창 보기">...</span>
     </div>
     <div class="top-card">
       <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
@@ -287,27 +420,24 @@
 
   <div id="legend">
     <div class="legend-item"><div class="legend-color" style="background:#2563eb"></div><span id="lg-mine">내 국가 (파랑)</span></div>
-    <div class="legend-item"><div class="legend-color" style="background:#ea580c"></div><span id="lg-enemy">상대 국가 (주황)</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#ea580c"></div><span id="lg-enemy">상대/AI 국가 (주황)</span></div>
     <div class="legend-item"><div class="legend-color" style="background:#16a34a"></div><span id="lg-neutral">중립 국가 (초록)</span></div>
     <div class="legend-item"><div class="legend-color" style="background:#475569"></div><span id="lg-unavail">미개방 지역</span></div>
   </div>
 </div>
 
-<!-- ⚙️ 우측 상단 설정 모달 (효과음, 배경음, 언어 선택, 로그아웃) -->
+<!-- ⚙️ 설정 모달 -->
 <div class="modal-bg" id="settings-modal">
   <div class="modal-box">
     <h3 id="txt-settings-title">⚙️ 게임 환경 설정</h3>
-
     <div class="toggle-row">
       <span id="txt-sfx-label">🔊 효과음 (SFX)</span>
       <button class="toggle-btn on" id="btn-sfx-toggle" onclick="toggleSfx()">ON</button>
     </div>
-
     <div class="toggle-row">
       <span id="txt-bgm-label">🎵 배경음 (BGM)</span>
       <button class="toggle-btn off" id="btn-bgm-toggle" onclick="toggleBgm()">OFF</button>
     </div>
-
     <div class="form-row" style="margin-top:12px;">
       <label id="txt-lang-label">🌐 언어 선택 (Global Language)</label>
       <select id="settings-lang-select" onchange="changeLanguage(this.value)">
@@ -325,13 +455,10 @@
         <option value="vi">🇻🇳 Tiếng Việt (베트남어)</option>
       </select>
     </div>
-
-    <!-- 전 세계 기타 언어 자동 번역기 (Google Translate) -->
     <div class="form-row">
-      <label id="txt-auto-tr-label">🌍 기타 전 세계 언어 자동 번역 (130+개국)</label>
+      <label>🌍 기타 전 세계 언어 자동 번역 (130+개국)</label>
       <div id="google_translate_element"></div>
     </div>
-
     <div style="display:flex; gap:8px; margin-top:14px;">
       <button class="action btn-secondary" style="flex:1;background:#991b1b;" onclick="logoutUser()" id="btn-logout">로그아웃</button>
       <button class="action btn-claim" style="flex:1" onclick="closeModal('settings-modal')" id="btn-close-set">닫기</button>
@@ -339,7 +466,7 @@
   </div>
 </div>
 
-<!-- 🛒 상점 모달 (1 코인 = $444 기준) -->
+<!-- 🛒 상점 모달 -->
 <div class="modal-bg" id="shop-modal">
   <div class="modal-box">
     <h3 id="txt-shop-title">🛒 글로벌 코인 상점 (1 코인 = $444)</h3>
@@ -352,67 +479,17 @@
         <span style="color:#94a3b8;">지금까지 생산된 달러:</span>
         <strong style="color:#4ade80;">$<span id="shop-prod-usd">0.00</span></strong>
       </div>
-      <button class="action btn-claim" style="width:100%;padding:9px;" onclick="claimDailyIncome()" id="btn-shop-claim">
+      <button class="action btn-claim" style="width:100%;padding:9px;" onclick="claimDailyIncome()">
         💵 생산된 달러($444 단위) 코인으로 정산받기
       </button>
     </div>
-
     <div class="shop-grid">
-      <div class="shop-card">
-        <div class="c-amt">+1 🪙</div>
-        <div class="u-amt">$444</div>
-        <button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(1)">충전하기</button>
-      </div>
-      <div class="shop-card">
-        <div class="c-amt">+10 🪙</div>
-        <div class="u-amt">$4,440</div>
-        <button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(10)">충전하기</button>
-      </div>
-      <div class="shop-card">
-        <div class="c-amt">+50 🪙</div>
-        <div class="u-amt">$22,200</div>
-        <button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(50)">충전하기</button>
-      </div>
-      <div class="shop-card">
-        <div class="c-amt">+100 🪙</div>
-        <div class="u-amt">$44,400</div>
-        <button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(100)">충전하기</button>
-      </div>
+      <div class="shop-card"><div class="c-amt">+1 🪙</div><div class="u-amt">$444</div><button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(1)">충전하기</button></div>
+      <div class="shop-card"><div class="c-amt">+10 🪙</div><div class="u-amt">$4,440</div><button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(10)">충전하기</button></div>
+      <div class="shop-card"><div class="c-amt">+50 🪙</div><div class="u-amt">$22,200</div><button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(50)">충전하기</button></div>
+      <div class="shop-card"><div class="c-amt">+100 🪙</div><div class="u-amt">$44,400</div><button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(100)">충전하기</button></div>
     </div>
-
     <button class="action btn-secondary" style="width:100%;margin-top:12px;" onclick="closeModal('shop-modal')">닫기</button>
-  </div>
-</div>
-
-<!-- 캐릭터 설정 모달 -->
-<div class="modal-bg" id="char-modal">
-  <div class="modal-box">
-    <h3>👤 Profile</h3>
-    <div class="form-row">
-      <label>ID</label>
-      <input type="text" id="inp-nick" maxlength="20" />
-    </div>
-    <div class="form-row">
-      <label>Gender</label>
-      <select id="inp-gender">
-        <option value="male">Male / 남자</option>
-        <option value="female">Female / 여자</option>
-      </select>
-    </div>
-    <div class="form-row">
-      <label>Age</label>
-      <select id="inp-age">
-        <option value="child">Child</option>
-        <option value="student">Student</option>
-        <option value="young">Young</option>
-        <option value="adult" selected>Adult</option>
-        <option value="senior">Senior</option>
-      </select>
-    </div>
-    <div style="display:flex; gap:8px; margin-top:14px;">
-      <button class="action btn-claim" style="flex:1" onclick="saveCharacter()">Save</button>
-      <button class="action btn-secondary" onclick="closeModal('char-modal')">Close</button>
-    </div>
   </div>
 </div>
 
@@ -437,7 +514,6 @@
   const COIN_USD = 444;
   const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
 
-  // ISO3 -> ISO2 변환 (전 세계 국가명 자동 다국어 번역용)
   const ISO3_TO_ISO2 = {
     KOR:'KR',PRK:'KP',JPN:'JP',CHN:'CN',TWN:'TW',MNG:'MN',VNM:'VN',THA:'TH',IDN:'ID',PHL:'PH',
     MYS:'MY',MMR:'MM',KHM:'KH',LAO:'LA',IND:'IN',PAK:'PK',BGD:'BD',NPL:'NP',LKA:'LK',KAZ:'KZ',
@@ -451,67 +527,32 @@
     AGO:'AO',NAM:'NA',MDG:'MG',AUS:'AU',NZL:'NZ',PNG:'PG'
   };
 
-  // 주요 12개국어 UI 사전
   const I18N = {
     ko: {
       title:'랜드리치', myLoc:'📍 내위치', world:'🌐 세계전도', shop:'🛒 상점', duel:'🎲 12:00 대결',
-      startBanner:'처음 오셨군요! 지도에서 초록색 중립 국가를 눌러 시작 본국을 선택하세요',
-      lgMine:'내 국가 (파랑)', lgEnemy:'상대 국가 (주황)', lgNeutral:'중립 국가 (초록)', lgUnavail:'미개방 지역',
+      startBanner:'처음 오셨군요! 지도에서 중립국(건국) 또는 다른 국가(수도 무료 입주)를 선택하세요',
+      lgMine:'내 국가 (파랑)', lgEnemy:'상대/AI 국가 (주황)', lgNeutral:'중립 국가 (초록)', lgUnavail:'미개방 지역',
       settings:'⚙️ 게임 환경 설정', sfx:'🔊 효과음 (SFX)', bgm:'🎵 배경음 (BGM)', lang:'🌐 언어 선택',
       shopTitle:'🛒 글로벌 코인 상점 (1 코인 = $444)', logout:'로그아웃', close:'닫기',
       status:'점령 상태', price:'국가 시세', income:'일일 예상 수익', duelBet:'현재 대결 배팅 코인',
       adj:'육지 인접국', travel:'✈️ 이 국가로 이동하기', here:'📍 현재 체류 중',
-      startBtn:'🚩 이 국가를 시작 본국으로 선택 (무료 건국)',
+      startNeutralBtn:'🚩 이 국가를 시작 본국으로 선택 (무료 건국)',
+      startCapitalBtn:'🏛️ 이 국가 1번 시티(수도)에 무료 정착하기 (0원 입주)',
       claimBtn:'🏳️ 인접 중립 국가 점령하기', adjOnly:'🚫 육지 국경이 붙어있는 바로 옆 나라만 점령 가능',
       myLand:'👑 내가 통치 중인 국가', duelBtn:'🎲 12:00 주사위 정복 대결 신청'
     },
     en: {
       title:'LandRich', myLoc:'📍 My Loc', world:'🌐 World', shop:'🛒 Shop', duel:'🎲 12:00 Duel',
-      startBanner:'Welcome! Click any green neutral country on the map to establish your homeland.',
-      lgMine:'My Country (Blue)', lgEnemy:'Enemy Country (Orange)', lgNeutral:'Neutral (Green)', lgUnavail:'Unopened',
+      startBanner:'Welcome! Pick a neutral country to found your nation, or settle in another country\'s Capital for free.',
+      lgMine:'My Country (Blue)', lgEnemy:'Enemy/AI (Orange)', lgNeutral:'Neutral (Green)', lgUnavail:'Unopened',
       settings:'⚙️ Game Settings', sfx:'🔊 Sound Effects (SFX)', bgm:'🎵 Background Music (BGM)', lang:'🌐 Language',
       shopTitle:'🛒 Global Coin Shop (1 Coin = $444)', logout:'Logout', close:'Close',
       status:'Status', price:'Country Value', income:'Est. Daily Income', duelBet:'Accumulated Duel Bet',
       adj:'Land Neighbors', travel:'✈️ Travel Here', here:'📍 Currently Here',
-      startBtn:'🚩 Set as Starting Homeland (Free)',
+      startNeutralBtn:'🚩 Found Starting Homeland Here (Free)',
+      startCapitalBtn:'🏛️ Settle in Capital City #1 (Free Entry)',
       claimBtn:'🏳️ Conquer Adjacent Neutral Country', adjOnly:'🚫 Only land-bordering neutral countries can be claimed',
       myLand:'👑 Under Your Rule', duelBtn:'🎲 Challenge to 12:00 Dice Battle'
-    },
-    ja: {
-      title:'ランドリッチ', myLoc:'📍 現在地', world:'🌐 世界地図', shop:'🛒 ショップ', duel:'🎲 12:00 決闘',
-      startBanner:'ようこそ！地図上の緑色の中立国をクリックして最初の本国を選択してください。',
-      lgMine:'自国 (青)', lgEnemy:'他国 (オレンジ)', lgNeutral:'中立国 (緑)', lgUnavail:'未開放地域',
-      settings:'⚙️ ゲーム設定', sfx:'🔊 効果音 (SFX)', bgm:'🎵 BGM (音楽)', lang:'🌐 言語選択',
-      shopTitle:'🛒 グローバルショップ (1コイン = $444)', logout:'ログアウト', close:'閉じる',
-      status:'占領状態', price:'国家価格', income:'1日予想収益', duelBet:'現在の決闘ベットコイン',
-      adj:'陸地隣接国', travel:'✈️ この国へ移動', here:'📍 現在滞在中',
-      startBtn:'🚩 この国を開始本国に選択 (無料建国)',
-      claimBtn:'🏳️ 隣接する中立国を占領する', adjOnly:'🚫 陸地国境が接する隣国のみ占領可能',
-      myLand:'👑 統治中の国家', duelBtn:'🎲 12:00 サイコロ征服決闘を申請'
-    },
-    zh: {
-      title:'领土大亨', myLoc:'📍 我的位置', world:'🌐 世界地图', shop:'🛒 商店', duel:'🎲 12:00 对决',
-      startBanner:'欢迎！请点击地图上绿色的中立国家作为您的初始本国。',
-      lgMine:'我的国家 (蓝)', lgEnemy:'敌对国家 (橙)', lgNeutral:'中立国家 (绿)', lgUnavail:'未开放地区',
-      settings:'⚙️ 游戏设置', sfx:'🔊 音效 (SFX)', bgm:'🎵 背景音乐 (BGM)', lang:'🌐 语言选择',
-      shopTitle:'🛒 全球金币商店 (1金币 = $444)', logout:'退出登录', close:'关闭',
-      status:'占领状态', price:'国家价格', income:'每日预计收益', duelBet:'累计对决赌注金币',
-      adj:'陆地邻国', travel:'✈️ 前往该国', here:'📍 当前停留',
-      startBtn:'🚩 选为初始本国 (免费建国)',
-      claimBtn:'🏳️ 占领相邻中立国家', adjOnly:'🚫 只能占领陆地接壤的相邻中立国',
-      myLand:'👑 我统治的国家', duelBtn:'🎲 申请 12:00 骰子征服对决'
-    },
-    es: {
-      title:'LandRich', myLoc:'📍 Mi Ubicación', world:'🌐 Mundo', shop:'🛒 Tienda', duel:'🎲 Duelo 12:00',
-      startBanner:'¡Bienvenido! Elige un país neutral verde en el mapa como tu nación inicial.',
-      lgMine:'Mi País (Azul)', lgEnemy:'Enemigo (Naranja)', lgNeutral:'Neutral (Verde)', lgUnavail:'Cerrado',
-      settings:'⚙️ Configuración', sfx:'🔊 Efectos (SFX)', bgm:'🎵 Música (BGM)', lang:'🌐 Idioma',
-      shopTitle:'🛒 Tienda Global (1 Moneda = $444)', logout:'Cerrar sesión', close:'Cerrar',
-      status:'Estado', price:'Valor', income:'Ingreso Diario Est.', duelBet:'Apuesta Acumulada',
-      adj:'Fronteras', travel:'✈️ Viajar aquí', here:'📍 Estás aquí',
-      startBtn:'🚩 Elegir como País Inicial (Gratis)',
-      claimBtn:'🏳️ Conquistar País Vecino', adjOnly:'🚫 Solo países con frontera terrestre',
-      myLand:'👑 Bajo tu mando', duelBtn:'🎲 Desafiar Duelo de Dados 12:00'
     }
   };
 
@@ -523,7 +564,6 @@
     return pack[key] || I18N.en[key] || key;
   }
 
-  // 국가 이름을 현재 선택 언어로 자동 번역
   let regionNames = null;
   function getLocalizedCountryName(iso3, fallbackKo) {
     if (curLang === 'ko') return fallbackKo;
@@ -537,11 +577,66 @@
     return fallbackKo;
   }
 
-  // Web Audio 기반 효과음(SFX) & 배경음(BGM) 엔진
+  // SVG 기반 2D 지휘관 캐릭터 렌더러
+  function buildCharacterSvg(av) {
+    const a = av || { skin: '#f8d2b0', hair: 'short', hairColor: '#1e293b', outfit: 'suit', weapon: 'flag' };
+    const outfitColors = {
+      suit: ['#1e3a8a', '#3b82f6'],
+      armor: ['#b45309', '#facc15'],
+      uniform: ['#0f766e', '#2dd4bf'],
+      robe: ['#7e22ce', '#c084fc']
+    };
+    const [oMain, oTrim] = outfitColors[a.outfit] || outfitColors.suit;
+
+    let hairSvg = `<path d="M36 42 Q50 22 64 42 L64 48 Q50 38 36 48 Z" fill="${a.hairColor}"/>`;
+    if (a.hair === 'spiky') {
+      hairSvg = `<polygon points="34,44 40,22 47,36 50,18 55,36 62,22 66,44" fill="${a.hairColor}"/>`;
+    } else if (a.hair === 'long') {
+      hairSvg = `<path d="M33 42 Q50 20 67 42 L69 72 L62 72 L62 48 Q50 38 38 48 L38 72 L31 72 Z" fill="${a.hairColor}"/>`;
+    } else if (a.hair === 'crown') {
+      hairSvg = `<path d="M36 42 Q50 26 64 42 Z" fill="${a.hairColor}"/><polygon points="36,34 40,20 46,30 50,17 54,30 60,20 64,34" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>`;
+    }
+
+    let weaponSvg = `<line x1="80" y1="30" x2="80" y2="104" stroke="#cbd5e1" stroke-width="3"/><polygon points="80,32 98,40 80,48" fill="#ef4444"/>`;
+    if (a.weapon === 'scepter') {
+      weaponSvg = `<line x1="80" y1="42" x2="80" y2="104" stroke="#facc15" stroke-width="3.5"/><circle cx="80" cy="38" r="6" fill="#38bdf8" stroke="#facc15" stroke-width="2"/>`;
+    } else if (a.weapon === 'sword') {
+      weaponSvg = `<polygon points="80,22 84,76 76,76" fill="#e2e8f0"/><rect x="72" y="76" width="16" height="4" fill="#facc15"/><rect x="78" y="80" width="4" height="14" fill="#78350f"/>`;
+    }
+
+    return `
+      <svg viewBox="0 0 110 120" width="96" height="106">
+        <!-- 몸통/의상 -->
+        <path d="M30 68 Q50 60 70 68 L75 106 L25 106 Z" fill="${oMain}" stroke="${oTrim}" stroke-width="2"/>
+        <line x1="50" y1="65" x2="50" y2="105" stroke="${oTrim}" stroke-width="2.5"/>
+        <!-- 얼굴 -->
+        <circle cx="50" cy="46" r="15" fill="${a.skin}"/>
+        <!-- 눈 -->
+        <circle cx="45" cy="46" r="2" fill="#0f172a"/>
+        <circle cx="55" cy="46" r="2" fill="#0f172a"/>
+        <path d="M46 52 Q50 55 54 52" stroke="#0f172a" stroke-width="1.5" fill="none"/>
+        <!-- 헤어 -->
+        ${hairSvg}
+        <!-- 무기/상징물 -->
+        ${weaponSvg}
+      </svg>
+    `;
+  }
+
+  function updateCreateAvatarPreview() {
+    const av = {
+      skin: document.getElementById('c-skin').value,
+      hair: document.getElementById('c-hair').value,
+      hairColor: document.getElementById('c-hair-color').value,
+      outfit: document.getElementById('c-outfit').value,
+      weapon: document.getElementById('c-weapon').value
+    };
+    document.getElementById('create-avatar-preview').innerHTML = buildCharacterSvg(av);
+  }
+
+  // Web Audio 효과음 & 배경음
   let sfxOn = localStorage.getItem('landrich_sfx') !== 'false';
-  let bgmOn = false;
-  let audioCtx = null;
-  let bgmInterval = null;
+  let bgmOn = false, audioCtx = null, bgmInterval = null;
 
   function ensureAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -554,8 +649,7 @@
       ensureAudio();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      osc.connect(gain); gain.connect(audioCtx.destination);
       const now = audioCtx.currentTime;
       if (type === 'coin') {
         osc.type = 'sine';
@@ -612,7 +706,6 @@
     const sBtn = document.getElementById('btn-sfx-toggle');
     sBtn.textContent = sfxOn ? 'ON' : 'OFF';
     sBtn.className = 'toggle-btn ' + (sfxOn ? 'on' : 'off');
-
     const bBtn = document.getElementById('btn-bgm-toggle');
     bBtn.textContent = bgmOn ? 'ON' : 'OFF';
     bBtn.className = 'toggle-btn ' + (bgmOn ? 'on' : 'off');
@@ -672,7 +765,7 @@
 
   let map = null, geoJsonLayer = null, worldGeoData = null;
   let labelMarkers = [], countries = [], countryMap = {}, polygonCenters = {};
-  let me = null, needsStartCountry = false, selectedId = null, syncTimer = null;
+  let meData = null, selectedId = null, syncTimer = null;
   let liveUsdBase = 0, liveDailyUsd = 0, liveSyncTime = Date.now(), liveTicker = null;
 
   function formatDisplayId(str) {
@@ -783,10 +876,13 @@
     liveTicker = setInterval(updateLiveUsdTicker, 1000);
   }
 
-  // 초 단위로 지금까지 생산된 달러($) 실시간 표시 업데이트
-  function updateLiveUsdTicker() {
+  function getCurrentLiveProducedUsd() {
     const elapsedDays = (Date.now() - liveSyncTime) / (24 * 3600 * 1000);
-    const currentUsd = liveUsdBase + (liveDailyUsd * Math.max(0, elapsedDays));
+    return liveUsdBase + (liveDailyUsd * Math.max(0, elapsedDays));
+  }
+
+  function updateLiveUsdTicker() {
+    const currentUsd = getCurrentLiveProducedUsd();
     document.getElementById('prod-usd-display').textContent = currentUsd.toFixed(2);
     const shopProd = document.getElementById('shop-prod-usd');
     if (shopProd) shopProd.textContent = currentUsd.toFixed(2);
@@ -802,8 +898,8 @@
   function zoomWorld() { playSfx('click'); if (map) map.flyTo([25, 20], 2, { duration: 0.9 }); }
   function goToMyLocation() {
     playSfx('click');
-    if (!map) return;
-    const curId = (me && me.current_city_id) || 'KOR';
+    if (!map || !meData) return;
+    const curId = (meData.user && meData.user.current_city_id) || 'KOR';
     const target = countryMap[curId] || countryMap['KOR'];
     const pos = polygonCenters[curId] || (target ? [target.lat, target.lng] : [36.5, 127.8]);
     map.flyTo(pos, 4, { duration: 0.9 });
@@ -827,22 +923,92 @@
     if (res.status === 401) return false;
     const data = await res.json();
     if (!data.ok) return false;
-    me = data.user;
-    needsStartCountry = Boolean(data.needsStartCountry);
-    document.getElementById('start-banner').classList.toggle('hidden', !needsStartCountry);
+    meData = data;
+    const u = data.user;
 
-    const cleanId = formatDisplayId(me.nickname);
-    const genderIcon = me.gender === 'female' ? '👩' : '👨';
-    document.getElementById('user-badge').textContent = `${genderIcon} ${cleanId}`;
-    document.getElementById('coin-display').textContent = Number(me.coins || 0).toLocaleString();
-    document.getElementById('usd-display').textContent = (Number(me.coins || 0) * COIN_USD).toLocaleString();
+    const cleanId = formatDisplayId(u.nickname);
+    document.getElementById('user-badge').textContent = `👤 ${cleanId}`;
+    document.getElementById('coin-display').textContent = Number(u.coins || 0).toLocaleString();
+    document.getElementById('usd-display').textContent = (Number(u.coins || 0) * COIN_USD).toLocaleString();
     document.getElementById('owned-display').textContent = data.ownedCount || 0;
+
+    // 최초 캐릭터 미생성 시 캐릭터 생성 모달 강제 오픈
+    if (data.needsCharacter) {
+      document.getElementById('create-fixed-id').textContent = cleanId;
+      updateCreateAvatarPreview();
+      document.getElementById('create-char-modal').classList.add('open');
+      document.getElementById('start-banner').classList.add('hidden');
+    } else {
+      document.getElementById('create-char-modal').classList.remove('open');
+      document.getElementById('start-banner').classList.toggle('hidden', !data.needsStartSelection);
+    }
 
     liveUsdBase = Number(data.producedUsd || 0);
     liveDailyUsd = Number(data.totalDailyUsd || 0);
     liveSyncTime = Date.now();
     updateLiveUsdTicker();
     return true;
+  }
+
+  async function submitCreateCharacter() {
+    const payload = {
+      skin: document.getElementById('c-skin').value,
+      hair: document.getElementById('c-hair').value,
+      hairColor: document.getElementById('c-hair-color').value,
+      outfit: document.getElementById('c-outfit').value,
+      weapon: document.getElementById('c-weapon').value
+    };
+    const res = await fetch(API + '/character/create', {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+    playSfx('coin');
+    document.getElementById('create-char-modal').classList.remove('open');
+    await refreshAll();
+  }
+
+  // 상단 ID 클릭 시 읽기 전용 상태창 오픈
+  function openStatusModal() {
+    if (!meData || !meData.user) return;
+    playSfx('click');
+    const u = meData.user;
+    const cleanId = formatDisplayId(u.nickname);
+
+    document.getElementById('status-avatar-view').innerHTML = buildCharacterSvg(u.avatar);
+    document.getElementById('st-fixed-id').textContent = cleanId;
+
+    const ownedNames = (meData.ownedCountries || []).map(c => getLocalizedCountryName(c.city_id, c.name_ko));
+    document.getElementById('st-owned-names').textContent = ownedNames.length > 0 ? ownedNames.join(', ') : '없음 (시티 정착민)';
+
+    const coinUsd = Number(u.coins || 0) * COIN_USD;
+    const prodUsd = getCurrentLiveProducedUsd();
+    document.getElementById('st-usd').textContent = `$${(coinUsd + prodUsd).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+    document.getElementById('st-coins').textContent = `${Number(u.coins || 0).toLocaleString()} 🪙`;
+
+    const listEl = document.getElementById('st-territory-list');
+    let html = '';
+
+    (meData.ownedCountries || []).forEach(c => {
+      html += `
+        <div class="territory-item" style="border-left:3px solid #3b82f6;">
+          <div><strong>👑 ${escapeHtml(getLocalizedCountryName(c.city_id, c.name_ko))}</strong> <span style="color:#94a3b8;">(주권 국가)</span></div>
+          <span style="color:#4ade80;">+$${c.daily_usd.toLocaleString()}/day</span>
+        </div>
+      `;
+    });
+
+    (meData.residencies || []).forEach(r => {
+      html += `
+        <div class="territory-item" style="border-left:3px solid #f59e0b;">
+          <div><strong>🏙️ ${escapeHtml(getLocalizedCountryName(r.city_id, r.country_name))}</strong> · ${escapeHtml(r.city_name)}</div>
+          <span style="color:#4ade80;">+$${(r.daily_coins * COIN_USD).toLocaleString()}/day</span>
+        </div>
+      `;
+    });
+
+    listEl.innerHTML = html || '<div style="color:#64748b;font-size:12px;padding:8px 0;">보유 국가 및 입주 시티가 없습니다.</div>';
+    document.getElementById('status-modal').classList.add('open');
   }
 
   async function loadCountries() {
@@ -914,7 +1080,7 @@
       let cls = 'country-label';
       if (c.is_mine) cls += ' mine';
       else if (c.owner_id) cls += ' enemy';
-      if (me && me.current_city_id === c.city_id && !needsStartCountry) cls += ' here';
+      if (meData && meData.user && meData.user.current_city_id === c.city_id && !meData.needsStartSelection) cls += ' here';
 
       const localName = getLocalizedCountryName(c.city_id, c.name_ko);
       const ownerClean = formatDisplayId(c.owner_name);
@@ -949,32 +1115,48 @@
     const localName = getLocalizedCountryName(country.city_id, country.name_ko);
     document.getElementById('panel-title').textContent = localName;
 
-    let badge = '<span class="badge badge-neutral">Neutral</span>';
-    if (country.is_mine) badge = '<span class="badge badge-my">Mine</span>';
-    else if (country.owner_id) badge = `<span class="badge badge-enemy">${escapeHtml(formatDisplayId(country.owner_name))}</span>`;
+    let badge = '<span class="badge badge-neutral">중립 국가</span>';
+    if (country.is_mine) badge = '<span class="badge badge-my">내 영토</span>';
+    else if (country.owner_id) badge = `<span class="badge badge-enemy">${escapeHtml(formatDisplayId(country.owner_name))} 점령</span>`;
 
     const adjHtml = (country.adjacent || []).map(a =>
       `<span style="color:${a.is_mine ? '#60a5fa' : '#cbd5e1'}">${escapeHtml(getLocalizedCountryName(a.id, a.name))}</span>`
     ).join(', ') || '-';
 
-    const occupiedMap = {};
-    (country.tenants || []).forEach(t => { occupiedMap[t.slot_index] = t; });
-    const rentCost = Math.max(1, Math.round(country.base_price * 0.1));
-    let slotsHtml = '';
-    for (let i = 1; i <= country.tenant_slots; i++) {
-      const occ = occupiedMap[i];
-      if (occ) slotsHtml += `<div class="slot-box occupied">#${i}<br>${escapeHtml(formatDisplayId(occ.nickname))}</div>`;
-      else slotsHtml += `<div class="slot-box" onclick="rentSlot('${country.city_id}', ${i})">#${i}<br>(${rentCost}🪙)</div>`;
-    }
+    // 각 나라의 시티(도시) 목록: 1번은 수도(무료 입주 가능), 각 시티 옆에 소속 주민 수 표시
+    const citiesHtml = (country.city_slots || []).map(s => {
+      const isCap = s.is_capital;
+      const btnHtml = s.is_joined
+        ? `<span style="color:#60a5fa;font-weight:800;font-size:11px;">✅ 거주중</span>`
+        : isCap
+          ? `<button class="btn-mini gold" onclick="joinCitySlot('${country.city_id}', 1, 0)">수도 입주 (무료)</button>`
+          : `<button class="btn-mini" onclick="joinCitySlot('${country.city_id}', ${s.slot_index}, ${s.cost_coins})">입주 (${s.cost_coins}🪙)</button>`;
 
-    const isHere = me && me.current_city_id === country.city_id && !country.needs_start_country;
+      return `
+        <div class="city-slot-row ${isCap ? 'capital' : ''} ${s.is_joined ? 'joined' : ''}">
+          <div>
+            <div style="font-weight:800;color:${isCap ? '#fcd34d' : '#f8fafc'};">
+              ${isCap ? '🏛️' : '🏙️'} ${escapeHtml(s.city_name)}
+              <span style="color:#38bdf8;font-size:11px;">(👥 ${s.resident_count}명)</span>
+            </div>
+            <div style="font-size:11px;color:#4ade80;margin-top:2px;">
+              수입: +$${s.daily_usd.toLocaleString()}/day ${isCap ? '· 코인/달러 0원 입주 가능' : ''}
+            </div>
+          </div>
+          <div>${btnHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    const isHere = meData && meData.user && meData.user.current_city_id === country.city_id && !country.needs_start_selection;
+    const travelCost = country.travel_cost || 1;
     const duelCost = country.current_bet || country.base_price;
 
     let primaryActionHtml = '';
-    if (country.needs_start_country) {
+    if (country.needs_start_selection) {
       primaryActionHtml = !country.owner_id
-        ? `<button class="action btn-start" onclick="chooseStartCountry('${country.city_id}')">${t('startBtn')}</button>`
-        : `<button class="action btn-secondary" disabled>🚫 Occupied</button>`;
+        ? `<button class="action btn-start" onclick="chooseStartCountry('${country.city_id}')">${t('startNeutralBtn')}</button>`
+        : `<button class="action btn-start" onclick="chooseStartCountry('${country.city_id}')">${t('startCapitalBtn')}</button>`;
     } else if (!country.owner_id) {
       primaryActionHtml = country.can_claim_adjacent
         ? `<button class="action btn-claim" onclick="claimCountry('${country.city_id}')">${t('claimBtn')} (${country.base_price}🪙 / $${(country.base_price * COIN_USD).toLocaleString()})</button>`
@@ -993,17 +1175,17 @@
       <div class="info-row"><span class="label">${t('adj')}</span><span class="value" style="font-size:11px;max-width:190px">${adjHtml}</span></div>
 
       <div class="actions">
-        ${!country.needs_start_country ? `
-          <button class="action btn-travel" ${isHere ? 'disabled' : ''} onclick="travelTo('${country.city_id}')">
-            ${isHere ? t('here') : t('travel')}
+        ${!country.needs_start_selection ? `
+          <button class="action btn-travel" ${isHere ? 'disabled' : ''} onclick="travelTo('${country.city_id}', '${escapeHtml(localName)}', ${travelCost})">
+            ${isHere ? t('here') : `${t('travel')} (${travelCost} 🪙)`}
           </button>
         ` : ''}
         ${primaryActionHtml}
       </div>
 
       <div class="slots-wrap">
-        <div class="slots-title">🏢 Slots (${(country.tenants || []).length} / ${country.tenant_slots})</div>
-        <div class="slots-grid">${slotsHtml}</div>
+        <div class="slots-title">🏙️ 국가 내 시티(도시) 목록 (1번 수도 무료 입주 · 실시간 달러 생산)</div>
+        <div class="cities-list">${citiesHtml}</div>
       </div>
     `;
   }
@@ -1026,11 +1208,14 @@
     selectCountry(id);
   }
 
-  async function travelTo(id) {
+  // 국가 이동 시 소모 코인 안내 및 이동 여부 확인
+  async function travelTo(id, countryName, cost) {
+    if (!confirm(`✈️ [${countryName}](으)로 이동하는 데 ${cost} 코인이 소모됩니다.\n이동하시겠습니까?`)) return;
     const res = await fetch(API + '/travel/' + encodeURIComponent(id), { method: 'POST', headers: authHeaders() });
     const data = await res.json();
     if (!data.ok) return alert(data.error);
     playSfx('click');
+    alert(`✅ [${countryName}] 도착 완료! (-${data.cost} 코인)`);
     await refreshAll();
     selectCountry(id);
   }
@@ -1055,13 +1240,17 @@
     selectCountry(id);
   }
 
-  async function rentSlot(id, slotIndex) {
+  async function joinCitySlot(id, slotIndex, cost) {
+    if (cost > 0) {
+      if (!confirm(`이 시티에 입주하는 데 ${cost} 코인이 필요합니다. 입주하시겠습니까?`)) return;
+    }
     const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/rent', {
       method: 'POST', headers: authHeaders(), body: JSON.stringify({ slot_index: slotIndex })
     });
     const data = await res.json();
     if (!data.ok) return alert(data.error);
     playSfx('coin');
+    alert(data.message);
     await refreshAll();
     selectCountry(id);
   }
@@ -1071,16 +1260,16 @@
     const data = await res.json();
     if (!data.ok) return alert(data.error);
     playSfx('coin');
-    alert(`💵 $${data.usedUsd.toLocaleString()} → +${data.earned} 🪙!`);
+    alert(`💵 $${data.usedUsd.toLocaleString()} → +${data.earned} 🪙 정산 완료!`);
     await refreshAll();
     if (document.getElementById('shop-modal').classList.contains('open')) openShopModal();
   }
 
   function openShopModal() {
     playSfx('click');
-    if (me) {
-      document.getElementById('shop-my-coins').textContent = Number(me.coins || 0).toLocaleString();
-      document.getElementById('shop-my-usd').textContent = (Number(me.coins || 0) * COIN_USD).toLocaleString();
+    if (meData && meData.user) {
+      document.getElementById('shop-my-coins').textContent = Number(meData.user.coins || 0).toLocaleString();
+      document.getElementById('shop-my-usd').textContent = (Number(meData.user.coins || 0) * COIN_USD).toLocaleString();
     }
     updateLiveUsdTicker();
     document.getElementById('shop-modal').classList.add('open');
@@ -1105,31 +1294,6 @@
     document.getElementById('settings-modal').classList.add('open');
   }
 
-  function openCharModal() {
-    if (me) {
-      document.getElementById('inp-nick').value = formatDisplayId(me.nickname);
-      document.getElementById('inp-gender').value = me.gender || 'male';
-      document.getElementById('inp-age').value = me.age_group || 'adult';
-    }
-    document.getElementById('char-modal').classList.add('open');
-  }
-
-  async function saveCharacter() {
-    const cleanNick = formatDisplayId(document.getElementById('inp-nick').value);
-    const res = await fetch(API + '/character', {
-      method: 'POST', headers: authHeaders(),
-      body: JSON.stringify({
-        nickname: cleanNick,
-        gender: document.getElementById('inp-gender').value,
-        age_group: document.getElementById('inp-age').value
-      })
-    });
-    const data = await res.json();
-    if (!data.ok) return alert(data.error);
-    closeModal('char-modal');
-    await refreshAll();
-  }
-
   async function openChallengeModal() {
     document.getElementById('ch-modal').classList.add('open');
     const box = document.getElementById('ch-list');
@@ -1138,7 +1302,7 @@
       const res = await fetch(API + '/challenges', { headers: authHeaders() });
       const data = await res.json();
       if (!data.ok || !data.challenges.length) {
-        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">No battles yet.</div>';
+        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">진행 중이거나 완료된 대결이 없습니다.</div>';
         return;
       }
       box.innerHTML = data.challenges.map(ch => `
@@ -1159,7 +1323,7 @@
     const data = await res.json();
     if (data.ok) {
       playSfx('coin');
-      alert(`Resolved: ${data.resolved}, Draws: ${data.draws}`);
+      alert(`정산 완료: ${data.resolved}건, 무승부: ${data.draws}건`);
       openChallengeModal();
       refreshAll();
     }
