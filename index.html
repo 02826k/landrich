@@ -15,31 +15,40 @@
       overflow: hidden;
     }
     #app { display: flex; height: 100dvh; position: relative; }
-    #map { flex: 1; height: 100%; background: #0b1120; }
+    #map { flex: 1; height: 100%; background: #1e293b; }
 
     /* 상단 상태바 */
     #topbar {
       position: absolute; top: 12px; left: 52px; right: 12px; z-index: 1000;
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none;
     }
     .top-card {
       pointer-events: auto;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
+      padding: 6px 11px;
+      font-size: 12.5px;
       backdrop-filter: blur(8px);
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 7px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
     .top-card strong { color: #38bdf8; }
     .btn-mini {
       background: #2563eb; color: #fff; border: none; border-radius: 6px;
-      padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
     }
     .btn-mini.gold { background: #d97706; }
     .btn-mini:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 서버 상태 표시 배지 */
+    #conn-status {
+      width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;
+      display: inline-block;
+    }
+    #conn-status.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    #conn-status.offline { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 
     /* 우측 정보 패널 */
     #panel {
@@ -54,7 +63,7 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .panel-header h2 { font-size: 17px; font-weight: 800; }
-    .close-btn { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; }
+    .close-btn { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; line-height: 1; }
     .panel-body { flex: 1; overflow-y: auto; padding: 14px 18px; }
 
     .info-row {
@@ -87,27 +96,30 @@
     .slot-box {
       background: #0f172a; border: 1px solid #334155; border-radius: 6px;
       padding: 6px 4px; text-align: center; font-size: 11px; cursor: pointer;
+      word-break: keep-all;
     }
+    .slot-box:hover:not(.occupied) { border-color: #38bdf8; }
     .slot-box.occupied { border-color: #f59e0b; color: #fcd34d; cursor: default; }
 
     /* 범례 */
     #legend {
-      position: absolute; bottom: 24px; left: 12px; z-index: 1000;
+      position: absolute; bottom: 28px; left: 12px; z-index: 1000;
       background: rgba(15, 23, 42, 0.92); border: 1px solid #334155;
       border-radius: 10px; padding: 8px 12px; font-size: 11px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
     .legend-item { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
-    .legend-color { width: 12px; height: 12px; border-radius: 50%; }
+    .legend-color { width: 11px; height: 11px; border-radius: 50%; }
 
     /* 마커 */
     .city-dot {
       border-radius: 50%; border: 2px solid #bbf7d0; background: #16a34a;
-      box-shadow: 0 0 6px rgba(0,0,0,0.6); transition: transform 0.15s;
+      box-shadow: 0 0 6px rgba(0,0,0,0.65); transition: transform 0.15s;
     }
     .city-dot.my { background: #2563eb; border-color: #93c5fd; }
     .city-dot.enemy { background: #ea580c; border-color: #fdba74; }
     .city-dot.here { box-shadow: 0 0 0 3px #facc15, 0 0 10px #facc15; }
-    .city-dot.selected { transform: scale(1.45); }
+    .city-dot.selected { transform: scale(1.45); z-index: 999; }
 
     /* 모달 */
     .modal-bg {
@@ -117,7 +129,7 @@
     .modal-bg.open { display: flex; }
     .modal-box {
       background: #1e293b; border: 1px solid #475569; border-radius: 14px;
-      width: 100%; max-width: 420px; padding: 18px; max-height: 80dvh; overflow-y: auto;
+      width: 100%; max-width: 420px; padding: 18px; max-height: 82dvh; overflow-y: auto;
     }
     .modal-box h3 { font-size: 16px; margin-bottom: 12px; color: #38bdf8; }
     .form-row { margin-bottom: 10px; }
@@ -138,6 +150,7 @@
 
   <div id="topbar">
     <div class="top-card">
+      <span id="conn-status" title="서버 연결 상태"></span>
       <span>🌍 <strong>랜드리치</strong></span>
       <span id="user-badge" style="cursor:pointer;text-decoration:underline" onclick="openCharModal()">캐릭터설정</span>
     </div>
@@ -218,7 +231,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const API = '/api/landrich';
+  const API = 'https://02826k.duckdns.org/api/landrich';
   const COIN_USD = 444;
   let map = null;
   let markers = {};
@@ -226,11 +239,24 @@
   let me = null;
   let selectedCityId = null;
 
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
   function authHeaders() {
     const token = localStorage.getItem('token') || localStorage.getItem('jwt_token') || '';
     const h = { 'Content-Type': 'application/json' };
     if (token) h['Authorization'] = 'Bearer ' + token;
     return h;
+  }
+
+  function setConnStatus(isOnline) {
+    const dot = document.getElementById('conn-status');
+    dot.classList.remove('online', 'offline');
+    dot.classList.add(isOnline ? 'online' : 'offline');
+    dot.title = isOnline ? '서버 연결됨 (02826k.duckdns.org)' : '서버 연결 안됨';
   }
 
   function initMap() {
@@ -241,33 +267,50 @@
       maxZoom: 13
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map);
+    const streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri &amp; OpenStreetMap contributors',
+      maxZoom: 18
+    });
 
+    const osmFallback = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    });
+
+    streetLayer.on('tileerror', () => {
+      if (!map.hasLayer(osmFallback)) {
+        osmFallback.addTo(map);
+      }
+    });
+
+    streetLayer.addTo(map);
     L.control.scale({ imperial: false, metric: true }).addTo(map);
     refreshAll();
   }
 
   async function refreshAll() {
-    await loadMe();
-    await loadCities();
+    try {
+      await Promise.all([loadMe(), loadCities()]);
+      setConnStatus(true);
+    } catch (e) {
+      console.error('서버 통신 오류:', e);
+      setConnStatus(false);
+    }
   }
 
   async function loadMe() {
     const res = await fetch(API + '/me', { headers: authHeaders() });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    if (!data.ok) return;
+    if (!data.ok) throw new Error(data.error || '유저 로드 실패');
     me = data.user;
 
     const ageLabels = { child: '아이', student: '학생', young: '청년', adult: '성인', senior: '노인' };
     const genderIcon = me.gender === 'female' ? '👩' : '👨';
     document.getElementById('user-badge').textContent = `${genderIcon} ${me.nickname} (${ageLabels[me.age_group] || '성인'})`;
-    document.getElementById('coin-display').textContent = me.coins.toLocaleString();
-    document.getElementById('usd-display').textContent = (me.coins * COIN_USD).toLocaleString();
-    document.getElementById('owned-display').textContent = data.ownedCount;
+    document.getElementById('coin-display').textContent = Number(me.coins || 0).toLocaleString();
+    document.getElementById('usd-display').textContent = (Number(me.coins || 0) * COIN_USD).toLocaleString();
+    document.getElementById('owned-display').textContent = data.ownedCount || 0;
 
     const btnDaily = document.getElementById('btn-daily');
     btnDaily.textContent = data.canClaimDaily ? `일일수익 +${data.totalDailyIncome}` : `일일예상 +${data.totalDailyIncome}`;
@@ -276,9 +319,10 @@
 
   async function loadCities() {
     const res = await fetch(API + '/cities', { headers: authHeaders() });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    if (!data.ok) return;
-    cities = data.cities;
+    if (!data.ok) throw new Error(data.error || '도시 로드 실패');
+    cities = data.cities || [];
     renderMarkers();
   }
 
@@ -287,7 +331,7 @@
     markers = {};
 
     cities.forEach(c => {
-      if (!c.lat || !c.lng) return;
+      if (c.lat == null || c.lng == null) return;
       const size = c.tier === 1 ? 18 : c.tier === 2 ? 14 : 11;
       let cls = 'city-dot';
       if (c.is_mine) cls += ' my';
@@ -297,7 +341,7 @@
 
       const icon = L.divIcon({
         className: '',
-        html: `<div class="${cls}" style="width:${size}px;height:${size}px" title="${c.name_ko}"></div>`,
+        html: `<div class="${cls}" style="width:${size}px;height:${size}px" title="${escapeHtml(c.name_ko)}"></div>`,
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2]
       });
@@ -313,18 +357,25 @@
     renderMarkers();
     document.getElementById('panel').classList.remove('hidden');
 
-    const res = await fetch(API + '/cities/' + cityId, { headers: authHeaders() });
-    const data = await res.json();
-    if (!data.ok) return;
-    renderPanel(data.city);
+    try {
+      const res = await fetch(API + '/cities/' + encodeURIComponent(cityId), { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok) {
+        alert(data.error || '도시 정보를 불러오지 못했습니다.');
+        return;
+      }
+      renderPanel(data.city);
+    } catch (e) {
+      alert('서버와 통신할 수 없습니다.');
+    }
   }
 
   function renderPanel(city) {
-    document.getElementById('panel-title').textContent = `${city.name_ko} (${city.province})`;
+    document.getElementById('panel-title').textContent = `${city.name_ko} (${city.province || ''})`;
 
     let badge = '<span class="badge badge-neutral">중립 도시</span>';
     if (city.is_mine) badge = '<span class="badge badge-my">내 영토</span>';
-    else if (city.owner_id) badge = `<span class="badge badge-enemy">${city.owner_name || '상대'} 소유</span>`;
+    else if (city.owner_id) badge = `<span class="badge badge-enemy">${escapeHtml(city.owner_name || '상대')} 소유</span>`;
 
     const indMap = {
       commercial: '상업지구', industrial: '공업지구', tourism: '관광지구',
@@ -332,10 +383,9 @@
     };
 
     const adjHtml = (city.adjacent || []).map(a =>
-      `<span style="color:${a.is_mine ? '#60a5fa' : '#cbd5e1'}">${a.name}</span>`
+      `<span style="color:${a.is_mine ? '#60a5fa' : '#cbd5e1'}">${escapeHtml(a.name)}</span>`
     ).join(', ') || '없음';
 
-    // 세입자 슬롯 HTML
     const occupiedMap = {};
     (city.tenants || []).forEach(t => { occupiedMap[t.slot_index] = t; });
     const rentCost = Math.max(1, Math.round(city.base_price * 0.1));
@@ -343,7 +393,7 @@
     for (let i = 1; i <= city.tenant_slots; i++) {
       const occ = occupiedMap[i];
       if (occ) {
-        slotsHtml += `<div class="slot-box occupied">#${i}<br>${occ.nickname || '입주중'}</div>`;
+        slotsHtml += `<div class="slot-box occupied">#${i}<br>${escapeHtml(occ.nickname || '입주중')}</div>`;
       } else {
         slotsHtml += `<div class="slot-box" onclick="rentSlot('${city.city_id}', ${i})">#${i} 공실<br>(${rentCost}코인)</div>`;
       }
@@ -354,7 +404,7 @@
     document.getElementById('panel-body').innerHTML = `
       <div class="info-row"><span class="label">소유 상태</span><span class="value">${badge}</span></div>
       <div class="info-row"><span class="label">도시 시세</span><span class="value">${city.base_price} 코인 ($${(city.base_price * COIN_USD).toLocaleString()})</span></div>
-      <div class="info-row"><span class="label">특화 산업</span><span class="value">${indMap[city.main_industry] || city.main_industry} (×${city.industry_coeff})</span></div>
+      <div class="info-row"><span class="label">특화 산업</span><span class="value">${indMap[city.main_industry] || escapeHtml(city.main_industry)} (×${city.industry_coeff})</span></div>
       <div class="info-row"><span class="label">일일 예상 수익</span><span class="value" style="color:#4ade80">+${city.estimated_income} 코인/일</span></div>
       <div class="info-row"><span class="label">인접 연결 도시</span><span class="value" style="font-size:11px;max-width:190px">${adjHtml}</span></div>
 
@@ -377,7 +427,7 @@
       </div>
 
       <div class="slots-wrap">
-        <div class="slots-title">🏢 세입자 임대 슬롯 (${city.tenants.length} / ${city.tenant_slots})</div>
+        <div class="slots-title">🏢 세입자 임대 슬롯 (${(city.tenants || []).length} / ${city.tenant_slots})</div>
         <div class="slots-grid">${slotsHtml}</div>
       </div>
     `;
@@ -390,51 +440,71 @@
   }
 
   async function travelTo(cityId) {
-    const res = await fetch(API + '/travel/' + cityId, { method: 'POST', headers: authHeaders() });
-    const data = await res.json();
-    if (!data.ok) return alert(data.error);
-    alert(`${data.mode}: ${data.city_name} 도착 (-${data.cost}코인)`);
-    await refreshAll();
-    selectCity(cityId);
+    try {
+      const res = await fetch(API + '/travel/' + encodeURIComponent(cityId), { method: 'POST', headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error);
+      alert(`${data.mode}: ${data.city_name} 도착 (-${data.cost}코인)`);
+      await refreshAll();
+      selectCity(cityId);
+    } catch (e) {
+      alert('이동 요청 실패');
+    }
   }
 
   async function claimCity(cityId) {
-    const res = await fetch(API + '/cities/' + cityId + '/claim', { method: 'POST', headers: authHeaders() });
-    const data = await res.json();
-    if (!data.ok) return alert(data.error);
-    alert(data.message);
-    await refreshAll();
-    selectCity(cityId);
+    try {
+      const res = await fetch(API + '/cities/' + encodeURIComponent(cityId) + '/claim', { method: 'POST', headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error);
+      alert(data.message);
+      await refreshAll();
+      selectCity(cityId);
+    } catch (e) {
+      alert('매입 요청 실패');
+    }
   }
 
   async function challengeCity(cityId) {
     if (!confirm('도시 시세만큼 코인을 걸고 매일 12:00 주사위 대결을 신청할까요?')) return;
-    const res = await fetch(API + '/cities/' + cityId + '/challenge', { method: 'POST', headers: authHeaders() });
-    const data = await res.json();
-    if (!data.ok) return alert(data.error);
-    alert(data.message);
-    await refreshAll();
+    try {
+      const res = await fetch(API + '/cities/' + encodeURIComponent(cityId) + '/challenge', { method: 'POST', headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error);
+      alert(data.message);
+      await refreshAll();
+    } catch (e) {
+      alert('대결 신청 실패');
+    }
   }
 
   async function rentSlot(cityId, slotIndex) {
-    const res = await fetch(API + '/cities/' + cityId + '/rent', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({ slot_index: slotIndex })
-    });
-    const data = await res.json();
-    if (!data.ok) return alert(data.error);
-    alert(data.message);
-    await refreshAll();
-    selectCity(cityId);
+    try {
+      const res = await fetch(API + '/cities/' + encodeURIComponent(cityId) + '/rent', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ slot_index: slotIndex })
+      });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error);
+      alert(data.message);
+      await refreshAll();
+      selectCity(cityId);
+    } catch (e) {
+      alert('임대 신청 실패');
+    }
   }
 
   async function claimDailyIncome() {
-    const res = await fetch(API + '/income/claim', { method: 'POST', headers: authHeaders() });
-    const data = await res.json();
-    if (!data.ok) return alert(data.error);
-    alert(`💰 일일 영토 수익 +${data.earned} 코인을 수령했습니다!`);
-    await refreshAll();
+    try {
+      const res = await fetch(API + '/income/claim', { method: 'POST', headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error);
+      alert(`💰 일일 영토 수익 +${data.earned} 코인을 수령했습니다!`);
+      await refreshAll();
+    } catch (e) {
+      alert('수익 수령 실패');
+    }
   }
 
   function openCharModal() {
@@ -447,50 +517,62 @@
   }
 
   async function saveCharacter() {
-    const res = await fetch(API + '/character', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        nickname: document.getElementById('inp-nick').value,
-        gender: document.getElementById('inp-gender').value,
-        age_group: document.getElementById('inp-age').value
-      })
-    });
-    const data = await res.json();
-    if (data.ok) {
+    try {
+      const res = await fetch(API + '/character', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          nickname: document.getElementById('inp-nick').value,
+          gender: document.getElementById('inp-gender').value,
+          age_group: document.getElementById('inp-age').value
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error || '저장 실패');
       closeModal('char-modal');
       await refreshAll();
+    } catch (e) {
+      alert('캐릭터 설정 저장 중 오류가 발생했습니다.');
     }
   }
 
   async function openChallengeModal() {
     document.getElementById('ch-modal').classList.add('open');
-    const res = await fetch(API + '/challenges', { headers: authHeaders() });
-    const data = await res.json();
     const box = document.getElementById('ch-list');
-    if (!data.ok || !data.challenges.length) {
-      box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">진행 중이거나 완료된 대결 기록이 없습니다.</div>';
-      return;
-    }
-    box.innerHTML = data.challenges.map(ch => `
-      <div class="ch-item">
-        <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
-          <span>🏙️ ${ch.city_name} (${ch.bet_amount}코인)</span>
-          <span style="color:${ch.status === 'resolved' ? '#4ade80' : '#facc15'}">${ch.status === 'pending' ? '12:00 대기중' : ch.status === 'draw' ? '무승부(내일 12:00)' : '정산완료'}</span>
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px;">불러오는 중...</div>';
+    try {
+      const res = await fetch(API + '/challenges', { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok || !data.challenges.length) {
+        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">진행 중이거나 완료된 대결 기록이 없습니다.</div>';
+        return;
+      }
+      box.innerHTML = data.challenges.map(ch => `
+        <div class="ch-item">
+          <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
+            <span>🏙️ ${escapeHtml(ch.city_name)} (${ch.bet_amount}코인)</span>
+            <span style="color:${ch.status === 'resolved' ? '#4ade80' : '#facc15'}">${ch.status === 'pending' ? '12:00 대기중' : ch.status === 'draw' ? '무승부(내일 12:00)' : '정산완료'}</span>
+          </div>
+          <div>도전자: ${escapeHtml(ch.challenger_name)} ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''} vs 방어자: ${escapeHtml(ch.defender_name)} ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}</div>
+          ${ch.result_note ? `<div style="color:#38bdf8;margin-top:3px;">결과: ${escapeHtml(ch.result_note)}</div>` : ''}
         </div>
-        <div>도전자: ${ch.challenger_name} ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''} vs 방어자: ${ch.defender_name} ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}</div>
-        ${ch.result_note ? `<div style="color:#38bdf8;margin-top:3px;">결과: ${ch.result_note}</div>` : ''}
-      </div>
-    `).join('');
+      `).join('');
+    } catch (e) {
+      box.innerHTML = '<div style="text-align:center;color:#ef4444;padding:20px;">대결 현황을 불러오지 못했습니다.</div>';
+    }
   }
 
   async function resolveNowTest() {
-    const res = await fetch(API + '/challenges/resolve-now', { method: 'POST', headers: authHeaders() });
-    const data = await res.json();
-    if (data.ok) {
-      alert(`정산 완료: ${data.resolved}건, 무승부 연기: ${data.draws}건`);
-      openChallengeModal();
-      refreshAll();
+    try {
+      const res = await fetch(API + '/challenges/resolve-now', { method: 'POST', headers: authHeaders() });
+      const data = await res.json();
+      if (data.ok) {
+        alert(`정산 완료: ${data.resolved}건, 무승부 연기: ${data.draws}건`);
+        openChallengeModal();
+        refreshAll();
+      }
+    } catch (e) {
+      alert('정산 요청 실패');
     }
   }
 
