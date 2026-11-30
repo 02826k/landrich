@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>랜드리치 (LandRich) - 세계 정복 전략</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -16,6 +17,27 @@
     }
     #app { display: flex; height: 100dvh; position: relative; }
     #map { flex: 1; height: 100%; background: #0e2439; }
+
+    /* 구글 로그인 전용 게이트 */
+    #login-gate {
+      position: fixed; inset: 0; z-index: 5000;
+      background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #090d16 100%);
+      display: flex; justify-content: center; align-items: center; padding: 16px;
+    }
+    #login-gate.hidden { display: none; }
+    .login-card {
+      width: 100%; max-width: 360px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #3b82f6;
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+    .login-logo h1 { font-size: 25px; font-weight: 900; color: #38bdf8; }
+    .login-logo p { font-size: 12.5px; color: #94a3b8; margin-top: 6px; margin-bottom: 22px; line-height: 1.5; }
+    #google-btn-wrap { display: flex; justify-content: center; min-height: 44px; }
+    .l-msg { margin-top: 14px; font-size: 12px; color: #f87171; min-height: 16px; }
 
     /* 상단 상태바 */
     #topbar {
@@ -37,11 +59,11 @@
     .btn-mini {
       background: #2563eb; color: #fff; border: none; border-radius: 6px;
       padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-      white-space: nowrap; transition: transform 0.1s, opacity 0.15s;
+      white-space: nowrap;
     }
-    .btn-mini:active { transform: scale(0.95); }
     .btn-mini.gold { background: #d97706; }
     .btn-mini.teal { background: #0d9488; }
+    .btn-mini.gray { background: #475569; }
     .btn-mini:disabled { opacity: 0.45; cursor: not-allowed; }
 
     #conn-status {
@@ -50,9 +72,9 @@
     #conn-status.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
     #conn-status.offline { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 
-    /* 국가 이름 라벨 (도시명 없이 국가명만 깔끔하게 표시) */
+    /* 국가 이름 라벨 */
     .country-label {
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 6px;
       padding: 1px 6px;
@@ -65,18 +87,9 @@
       cursor: pointer;
       box-shadow: 0 2px 5px rgba(0,0,0,0.5);
     }
-    .country-label.mine {
-      background: rgba(29, 78, 216, 0.92);
-      border-color: #93c5fd;
-    }
-    .country-label.enemy {
-      background: rgba(194, 65, 12, 0.92);
-      border-color: #fdba74;
-    }
-    .country-label.here {
-      border: 2px solid #facc15;
-      color: #fef08a;
-    }
+    .country-label.mine { background: rgba(29, 78, 216, 0.92); border-color: #93c5fd; }
+    .country-label.enemy { background: rgba(194, 65, 12, 0.92); border-color: #fdba74; }
+    .country-label.here { border: 2px solid #facc15; color: #fef08a; }
 
     /* 우측 정보 패널 */
     #panel {
@@ -123,16 +136,13 @@
     .slot-box {
       background: #0f172a; border: 1px solid #334155; border-radius: 6px;
       padding: 6px 4px; text-align: center; font-size: 11px; cursor: pointer;
-      word-break: keep-all;
     }
-    .slot-box:hover:not(.occupied) { border-color: #38bdf8; }
     .slot-box.occupied { border-color: #f59e0b; color: #fcd34d; cursor: default; }
 
     #legend {
       position: absolute; bottom: 28px; left: 12px; z-index: 1000;
       background: rgba(15, 23, 42, 0.92); border: 1px solid #334155;
       border-radius: 10px; padding: 8px 12px; font-size: 11px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
     .legend-item { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
     .legend-color { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); }
@@ -160,6 +170,19 @@
   </style>
 </head>
 <body>
+
+<!-- Google 계정 전용 로그인 게이트 -->
+<div id="login-gate">
+  <div class="login-card">
+    <div class="login-logo">
+      <h1>🌍 랜드리치 (LandRich)</h1>
+      <p>실제 Google 계정으로 로그인하여<br>전 세계 공유 월드에 입장하세요.</p>
+    </div>
+    <div id="google-btn-wrap"></div>
+    <div class="l-msg" id="auth-msg"></div>
+  </div>
+</div>
+
 <div id="app">
   <div id="map"></div>
 
@@ -168,10 +191,11 @@
       <span id="conn-status" title="서버 연결 상태"></span>
       <span>🌍 <strong>랜드리치</strong></span>
       <span id="user-badge" style="cursor:pointer;text-decoration:underline" onclick="openCharModal()">캐릭터설정</span>
+      <button class="btn-mini gray" onclick="logoutUser()">로그아웃</button>
     </div>
     <div class="top-card">
-      <button class="btn-mini teal" onclick="goToMyLocation()" title="현재 내 위치로 이동">📍 내위치</button>
-      <button class="btn-mini" onclick="zoomWorld()" title="세계 전체 보기">🌐 세계전도</button>
+      <button class="btn-mini teal" onclick="goToMyLocation()">📍 내위치</button>
+      <button class="btn-mini" onclick="zoomWorld()">🌐 세계전도</button>
     </div>
     <div class="top-card">
       <span>🪙 코인: <strong id="coin-display">0</strong> <small style="color:#94a3b8">($<span id="usd-display">0</span>)</small></span>
@@ -206,8 +230,8 @@
   <div class="modal-box">
     <h3>👤 캐릭터 & 프로필 설정</h3>
     <div class="form-row">
-      <label>닉네임</label>
-      <input type="text" id="inp-nick" maxlength="12" placeholder="닉네임 입력" />
+      <label>표시 아이디 (기본: 구글 아이디)</label>
+      <input type="text" id="inp-nick" maxlength="20" placeholder="표시 아이디" />
     </div>
     <div class="form-row">
       <label>성별</label>
@@ -250,11 +274,14 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const API = 'https://02826k.duckdns.org/api/landrich';
+  const GOOGLE_CLIENT_ID = '77867521267-dk5opv8e2n1t8ul9a2tffb8b294htsmq.apps.googleusercontent.com';
+
+  const SERVER_ORIGIN = 'https://02826k.duckdns.org';
+  const API = SERVER_ORIGIN + '/api/landrich';
+  const TOKEN_KEY = 'landrich_google_token';
   const COIN_USD = 444;
   const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
 
-  // GeoJSON 내 일부 id가 누락되거나 영문명으로만 된 국가 보정 매핑 (북한 PRK 포함)
   const NAME_TO_ISO3 = {
     'South Korea': 'KOR', 'Korea, Republic of': 'KOR',
     'North Korea': 'PRK', 'Dem. Rep. Korea': 'PRK', "Korea, Democratic People's Republic of": 'PRK',
@@ -293,6 +320,11 @@
   let polygonCenters = {};
   let me = null;
   let selectedId = null;
+  let syncTimer = null;
+
+  function formatDisplayId(str) {
+    return String(str ?? '').replace(/@gmail\.com$/i, '').split('@')[0];
+  }
 
   function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, m => ({
@@ -300,18 +332,74 @@
     }[m]));
   }
 
+  function getToken() {
+    return localStorage.getItem(TOKEN_KEY) || '';
+  }
+
+  function setToken(t) {
+    localStorage.setItem(TOKEN_KEY, t);
+  }
+
+  function clearToken() {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+
   function authHeaders() {
-    const token = localStorage.getItem('token') || localStorage.getItem('jwt_token') || '';
+    const token = getToken();
     const h = { 'Content-Type': 'application/json' };
     if (token) h['Authorization'] = 'Bearer ' + token;
     return h;
+  }
+
+  // Google Sign-In 콜백 처리
+  async function handleGoogleCredential(response) {
+    const msgEl = document.getElementById('auth-msg');
+    msgEl.textContent = '구글 계정 확인 중...';
+    try {
+      const res = await fetch(API + '/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: response.credential })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.token) {
+        msgEl.textContent = data.error || '구글 로그인에 실패했습니다.';
+        return;
+      }
+      setToken(data.token);
+      document.getElementById('login-gate').classList.add('hidden');
+      await startGameWorld();
+    } catch (e) {
+      msgEl.textContent = '서버와 연결할 수 없습니다.';
+    }
+  }
+
+  function renderGoogleButton() {
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      setTimeout(renderGoogleButton, 250);
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential
+    });
+    google.accounts.id.renderButton(
+      document.getElementById('google-btn-wrap'),
+      { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', width: 260 }
+    );
+  }
+
+  function logoutUser() {
+    if (!confirm('로그아웃하시겠습니까?')) return;
+    clearToken();
+    if (syncTimer) clearInterval(syncTimer);
+    location.reload();
   }
 
   function setConnStatus(isOnline) {
     const dot = document.getElementById('conn-status');
     dot.classList.remove('online', 'offline');
     dot.classList.add(isOnline ? 'online' : 'offline');
-    dot.title = isOnline ? '서버 연결됨 (02826k.duckdns.org)' : '서버 연결 안됨';
   }
 
   function resolveIso3(feature) {
@@ -322,8 +410,8 @@
     return feature.id || null;
   }
 
-  async function initMap() {
-    // 줌 단계를 2(최대한 멀리) -> 3(그 아래) -> 4(그 아래) 총 3단계로 엄격 제한
+  async function initMapOnce() {
+    if (map) return;
     map = L.map('map', {
       center: [36, 127],
       zoom: 3,
@@ -334,7 +422,6 @@
       maxBoundsViscosity: 1.0
     });
 
-    // 도시·도로 텍스트가 전혀 없는 무라벨 순수 지형 타일
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri',
       maxZoom: 8
@@ -348,8 +435,21 @@
     } catch (e) {
       console.error('국경선 데이터 로드 실패:', e);
     }
+  }
 
-    await refreshAll();
+  async function startGameWorld() {
+    await initMapOnce();
+    const ok = await refreshAll();
+    if (!ok) {
+      clearToken();
+      document.getElementById('login-gate').classList.remove('hidden');
+      renderGoogleButton();
+      return;
+    }
+    if (syncTimer) clearInterval(syncTimer);
+    syncTimer = setInterval(() => {
+      refreshAll();
+    }, 10000);
   }
 
   function zoomWorld() {
@@ -367,24 +467,27 @@
 
   async function refreshAll() {
     try {
-      await Promise.all([loadMe(), loadCountries()]);
-      setConnStatus(true);
+      const [meOk, cOk] = await Promise.all([loadMe(), loadCountries()]);
+      const allOk = meOk && cOk;
+      setConnStatus(allOk);
+      return allOk;
     } catch (e) {
-      console.error(e);
       setConnStatus(false);
+      return false;
     }
   }
 
   async function loadMe() {
     const res = await fetch(API + '/me', { headers: authHeaders() });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (res.status === 401) return false;
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error);
+    if (!data.ok) return false;
     me = data.user;
 
+    const cleanId = formatDisplayId(me.nickname);
     const ageLabels = { child: '아이', student: '학생', young: '청년', adult: '성인', senior: '노인' };
     const genderIcon = me.gender === 'female' ? '👩' : '👨';
-    document.getElementById('user-badge').textContent = `${genderIcon} ${me.nickname} (${ageLabels[me.age_group] || '성인'})`;
+    document.getElementById('user-badge').textContent = `${genderIcon} ${cleanId} (${ageLabels[me.age_group] || '성인'})`;
     document.getElementById('coin-display').textContent = Number(me.coins || 0).toLocaleString();
     document.getElementById('usd-display').textContent = (Number(me.coins || 0) * COIN_USD).toLocaleString();
     document.getElementById('owned-display').textContent = data.ownedCount || 0;
@@ -392,19 +495,25 @@
     const btnDaily = document.getElementById('btn-daily');
     btnDaily.textContent = data.canClaimDaily ? `일일수익 +${data.totalDailyIncome}` : `일일예상 +${data.totalDailyIncome}`;
     btnDaily.disabled = !data.canClaimDaily;
+    return true;
   }
 
   async function loadCountries() {
     const res = await fetch(API + '/cities', { headers: authHeaders() });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (res.status === 401) return false;
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error);
+    if (!data.ok) return false;
     countries = data.cities || [];
     countryMap = {};
     countries.forEach(c => { countryMap[c.city_id] = c; });
 
-    renderWorldPolygons();
+    if (!geoJsonLayer) {
+      renderWorldPolygons();
+    } else {
+      geoJsonLayer.setStyle(getCountryStyle);
+    }
     renderCountryLabels();
+    return true;
   }
 
   function getCountryStyle(feature) {
@@ -413,17 +522,12 @@
     const isSelected = selectedId && selectedId === iso3;
 
     if (!c) {
-      return {
-        fillColor: '#334155',
-        fillOpacity: 0.25,
-        color: '#94a3b8',
-        weight: 0.7
-      };
+      return { fillColor: '#334155', fillOpacity: 0.25, color: '#94a3b8', weight: 0.7 };
     }
 
-    let fillColor = '#16a34a'; // 중립 (초록)
-    if (c.is_mine) fillColor = '#2563eb'; // 내 나라 (파랑)
-    else if (c.owner_id) fillColor = '#ea580c'; // 상대 나라 (주황/빨강)
+    let fillColor = '#16a34a';
+    if (c.is_mine) fillColor = '#2563eb';
+    else if (c.owner_id) fillColor = '#ea580c';
 
     return {
       fillColor,
@@ -438,7 +542,6 @@
     if (geoJsonLayer) map.removeLayer(geoJsonLayer);
     polygonCenters = {};
 
-    // 해외 영토로 인해 중심점이 바다로 치우치는 국가들은 DB 본토 좌표 우선 사용
     const USE_DB_CENTER = new Set(['RUS', 'USA', 'FRA', 'NOR', 'GBR', 'NLD', 'DNK', 'IDN', 'PHL', 'JPN', 'CAN', 'CHL']);
 
     geoJsonLayer = L.geoJSON(worldGeoData, {
@@ -472,7 +575,6 @@
       const pos = polygonCenters[c.city_id] || (c.lat != null ? [c.lat, c.lng] : null);
       if (!pos) return;
 
-      // 줌 2(최대 축소): 주요국(tier 1)만 표시, 줌 3: tier 1~2 및 북한 표시, 줌 4: 전 세계 모든 국가명 표시
       if (zoom <= 2 && c.tier > 1) return;
       if (zoom === 3 && c.tier > 2 && c.city_id !== 'PRK') return;
 
@@ -481,11 +583,13 @@
       else if (c.owner_id) cls += ' enemy';
       if (me && me.current_city_id === c.city_id) cls += ' here';
 
+      const ownerClean = formatDisplayId(c.owner_name);
+      const ownerTag = c.owner_id && !c.is_mine ? ` · ${escapeHtml(ownerClean || '점령됨')}` : '';
       const icon = L.divIcon({
         className: '',
-        html: `<div class="${cls}">${escapeHtml(c.name_ko)}</div>`,
-        iconSize: [72, 20],
-        iconAnchor: [36, 10]
+        html: `<div class="${cls}">${escapeHtml(c.name_ko)}${ownerTag}</div>`,
+        iconSize: [88, 20],
+        iconAnchor: [44, 10]
       });
 
       const m = L.marker(pos, { icon, interactive: true }).addTo(map);
@@ -514,7 +618,7 @@
 
     let badge = '<span class="badge badge-neutral">중립 국가</span>';
     if (country.is_mine) badge = '<span class="badge badge-my">내 영토</span>';
-    else if (country.owner_id) badge = `<span class="badge badge-enemy">${escapeHtml(country.owner_name || '상대')} 점령</span>`;
+    else if (country.owner_id) badge = `<span class="badge badge-enemy">${escapeHtml(formatDisplayId(country.owner_name) || '상대')} 점령</span>`;
 
     const indMap = {
       commercial: '상업·금융', industrial: '첨단·공업', tourism: '관광·문화',
@@ -532,7 +636,7 @@
     for (let i = 1; i <= country.tenant_slots; i++) {
       const occ = occupiedMap[i];
       if (occ) {
-        slotsHtml += `<div class="slot-box occupied">#${i}<br>${escapeHtml(occ.nickname || '입주중')}</div>`;
+        slotsHtml += `<div class="slot-box occupied">#${i}<br>${escapeHtml(formatDisplayId(occ.nickname) || '입주중')}</div>`;
       } else {
         slotsHtml += `<div class="slot-box" onclick="rentSlot('${country.city_id}', ${i})">#${i} 공실<br>(${rentCost}코인)</div>`;
       }
@@ -579,76 +683,56 @@
   }
 
   async function travelTo(id) {
-    try {
-      const res = await fetch(API + '/travel/' + encodeURIComponent(id), { method: 'POST', headers: authHeaders() });
-      const data = await res.json();
-      if (!data.ok) return alert(data.error);
-      alert(`${data.mode}: ${data.city_name} 도착 (-${data.cost}코인)`);
-      await refreshAll();
-      selectCountry(id);
-    } catch (e) {
-      alert('이동 요청 실패');
-    }
+    const res = await fetch(API + '/travel/' + encodeURIComponent(id), { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+    alert(`${data.mode}: ${data.city_name} 도착 (-${data.cost}코인)`);
+    await refreshAll();
+    selectCountry(id);
   }
 
   async function claimCountry(id) {
-    try {
-      const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/claim', { method: 'POST', headers: authHeaders() });
-      const data = await res.json();
-      if (!data.ok) return alert(data.error);
-      alert(data.message);
-      await refreshAll();
-      selectCountry(id);
-    } catch (e) {
-      alert('점령 요청 실패');
-    }
+    const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/claim', { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+    alert(data.message);
+    await refreshAll();
+    selectCountry(id);
   }
 
   async function challengeCountry(id) {
     if (!confirm('국가 시세만큼 코인을 걸고 매일 12:00 주사위 대결을 신청할까요?')) return;
-    try {
-      const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/challenge', { method: 'POST', headers: authHeaders() });
-      const data = await res.json();
-      if (!data.ok) return alert(data.error);
-      alert(data.message);
-      await refreshAll();
-    } catch (e) {
-      alert('대결 신청 실패');
-    }
+    const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/challenge', { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+    alert(data.message);
+    await refreshAll();
   }
 
   async function rentSlot(id, slotIndex) {
-    try {
-      const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/rent', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ slot_index: slotIndex })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert(data.error);
-      alert(data.message);
-      await refreshAll();
-      selectCountry(id);
-    } catch (e) {
-      alert('임대 신청 실패');
-    }
+    const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/rent', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ slot_index: slotIndex })
+    });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+    alert(data.message);
+    await refreshAll();
+    selectCountry(id);
   }
 
   async function claimDailyIncome() {
-    try {
-      const res = await fetch(API + '/income/claim', { method: 'POST', headers: authHeaders() });
-      const data = await res.json();
-      if (!data.ok) return alert(data.error);
-      alert(`💰 일일 영토 수익 +${data.earned} 코인을 수령했습니다!`);
-      await refreshAll();
-    } catch (e) {
-      alert('수익 수령 실패');
-    }
+    const res = await fetch(API + '/income/claim', { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+    alert(`💰 일일 영토 수익 +${data.earned} 코인을 수령했습니다!`);
+    await refreshAll();
   }
 
   function openCharModal() {
     if (me) {
-      document.getElementById('inp-nick').value = me.nickname || '';
+      document.getElementById('inp-nick').value = formatDisplayId(me.nickname);
       document.getElementById('inp-gender').value = me.gender || 'male';
       document.getElementById('inp-age').value = me.age_group || 'adult';
     }
@@ -656,23 +740,20 @@
   }
 
   async function saveCharacter() {
-    try {
-      const res = await fetch(API + '/character', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({
-          nickname: document.getElementById('inp-nick').value,
-          gender: document.getElementById('inp-gender').value,
-          age_group: document.getElementById('inp-age').value
-        })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert(data.error || '저장 실패');
-      closeModal('char-modal');
-      await refreshAll();
-    } catch (e) {
-      alert('캐릭터 설정 저장 중 오류가 발생했습니다.');
-    }
+    const cleanNick = formatDisplayId(document.getElementById('inp-nick').value);
+    const res = await fetch(API + '/character', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        nickname: cleanNick,
+        gender: document.getElementById('inp-gender').value,
+        age_group: document.getElementById('inp-age').value
+      })
+    });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error || '저장 실패');
+    closeModal('char-modal');
+    await refreshAll();
   }
 
   async function openChallengeModal() {
@@ -692,7 +773,7 @@
             <span>🚩 ${escapeHtml(ch.city_name)} (${ch.bet_amount}코인)</span>
             <span style="color:${ch.status === 'resolved' ? '#4ade80' : '#facc15'}">${ch.status === 'pending' ? '12:00 대기중' : ch.status === 'draw' ? '무승부(내일 12:00)' : '정산완료'}</span>
           </div>
-          <div>도전자: ${escapeHtml(ch.challenger_name)} ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''} vs 방어자: ${escapeHtml(ch.defender_name)} ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}</div>
+          <div>도전자: ${escapeHtml(formatDisplayId(ch.challenger_name))} ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''} vs 방어자: ${escapeHtml(formatDisplayId(ch.defender_name))} ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}</div>
           ${ch.result_note ? `<div style="color:#38bdf8;margin-top:3px;">결과: ${escapeHtml(ch.result_note)}</div>` : ''}
         </div>
       `).join('');
@@ -702,16 +783,12 @@
   }
 
   async function resolveNowTest() {
-    try {
-      const res = await fetch(API + '/challenges/resolve-now', { method: 'POST', headers: authHeaders() });
-      const data = await res.json();
-      if (data.ok) {
-        alert(`정산 완료: ${data.resolved}건, 무승부 연기: ${data.draws}건`);
-        openChallengeModal();
-        refreshAll();
-      }
-    } catch (e) {
-      alert('정산 요청 실패');
+    const res = await fetch(API + '/challenges/resolve-now', { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (data.ok) {
+      alert(`정산 완료: ${data.resolved}건, 무승부 연기: ${data.draws}건`);
+      openChallengeModal();
+      refreshAll();
     }
   }
 
@@ -719,7 +796,14 @@
     document.getElementById(id).classList.remove('open');
   }
 
-  initMap();
+  (async function boot() {
+    if (getToken()) {
+      document.getElementById('login-gate').classList.add('hidden');
+      await startGameWorld();
+    } else {
+      renderGoogleButton();
+    }
+  })();
 </script>
 </body>
 </html>
