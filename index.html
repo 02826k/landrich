@@ -1379,7 +1379,7 @@
 
     let fillColor = '#16a34a';
     if (c.is_mine) fillColor = (meData && meData.user && meData.user.country_color) || '#2563eb';
-    else if (c.owner_id) fillColor = '#ea580c';
+    else if (c.owner_id) fillColor = c.owner_color || '#ea580c';
 
     return {
       fillColor,
@@ -1434,7 +1434,10 @@
       const ownerClean = formatDisplayId(c.owner_name);
       const ownerTag = c.owner_id && !c.is_mine ? ` · ${escapeHtml(ownerClean)}` : '';
       const disTag = c.disaster_count > 0 ? ` ⚠️` : '';
-      const myLabelStyle = c.is_mine ? ` style="background:${(meData && meData.user && meData.user.country_color) || '#2563eb'};"` : '';
+      const labelBg = c.is_mine
+        ? ((meData && meData.user && meData.user.country_color) || '#2563eb')
+        : (c.owner_id ? (c.owner_color || '#ea580c') : '');
+      const myLabelStyle = labelBg ? ` style="background:${labelBg};"` : '';
       const labelHtml = isHereCountry
         ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(meData.user.avatar, 38, 42)}</div><div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${disTag}</div></div>`
         : `<div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${disTag}</div>`;
@@ -1470,7 +1473,7 @@
 
     let badge = '<span class="badge badge-neutral">중립 국가</span>';
     if (country.is_mine) badge = '<span class="badge badge-my">내 통치 국가</span>';
-    else if (country.owner_id) badge = `<span class="badge badge-enemy">🏛️ ${escapeHtml(formatDisplayId(country.owner_name))} 대통령</span>`;
+    else if (country.owner_id) badge = `<span class="badge badge-enemy" style="background:${country.owner_color || '#dc2626'};">🏛️ ${escapeHtml(formatDisplayId(country.owner_name))} 대통령</span>`;
     if (country.has_nationality) badge += ` <span class="badge badge-my">국적 보유</span>`;
 
     // 근접 나라인지 떨어져 있는 나라인지 확실한 배지 구분
