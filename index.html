@@ -98,6 +98,27 @@
     }
     #start-banner.hidden { display: none; }
 
+    .map-player-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      pointer-events: auto; cursor: pointer;
+    }
+    .map-avatar-stand {
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.85));
+      animation: avatarBob 2.2s ease-in-out infinite;
+      line-height: 0; margin-bottom: -3px;
+    }
+    @keyframes avatarBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .transport-grid { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .transport-btn {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 10px;
+      padding: 12px 14px; color: #f8fafc; cursor: pointer; text-align: left; width: 100%;
+    }
+    .transport-btn:hover:not(:disabled) { border-color: #38bdf8; background: #172554; }
+    .transport-btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .country-label {
       background: rgba(15, 23, 42, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.28);
@@ -556,6 +577,19 @@
   </div>
 </div>
 
+<!-- ✈️ 이동수단 선택 모달 -->
+<div class="modal-bg" id="travel-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">🧭 이동수단 선택</h3>
+      <button class="close-btn" onclick="closeModal('travel-modal')">×</button>
+    </div>
+    <div id="travel-route-info" style="font-size:12.5px;color:#cbd5e1;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;"></div>
+    <div class="transport-grid" id="travel-options"></div>
+    <button class="action btn-secondary" style="width:100%;" onclick="closeModal('travel-modal')">취소</button>
+  </div>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
   const GOOGLE_CLIENT_ID = '77867521267-dk5opv8e2n1t8ul9a2tffb8b294htsmq.apps.googleusercontent.com';
@@ -624,6 +658,26 @@
     MOZ:'MZ',ZWE:'ZW',BWA:'BW',NAM:'NA',ZAF:'ZA',MDG:'MG',AUS:'AU',NZL:'NZ',PNG:'PG',ATA:'AQ'
   };
 
+  const COUNTRY_CONTINENT = {
+    KOR:'AS',PRK:'AS',JPN:'AS',CHN:'AS',TWN:'AS',MNG:'AS',VNM:'AS',THA:'AS',IDN:'AS',PHL:'AS',
+    MYS:'AS',MMR:'AS',KHM:'AS',LAO:'AS',IND:'AS',PAK:'AS',BGD:'AS',NPL:'AS',LKA:'AS',KAZ:'AS',
+    UZB:'AS',TKM:'AS',KGZ:'AS',TJK:'AS',AFG:'AS',SAU:'SA_ME',ARE:'AS',TUR:'AS',IRN:'AS',IRQ:'AS',
+    ISR:'AS',JOR:'AS',SYR:'AS',OMN:'AS',YEM:'AS',KWT:'AS',QAT:'AS',
+    USA:'NA',CAN:'NA',GRL:'NA',MEX:'NA',CUB:'NA',GTM:'NA',HND:'NA',NIC:'NA',PAN:'NA',CRI:'NA',
+    BRA:'SA',ARG:'SA',CHL:'SA',PER:'SA',COL:'SA',VEN:'SA',ECU:'SA',BOL:'SA',PRY:'SA',URY:'SA',GUY:'SA',SUR:'SA',
+    GBR:'EU',IRL:'EU',FRA:'EU',DEU:'EU',ITA:'EU',ESP:'EU',PRT:'EU',NLD:'EU',BEL:'EU',CHE:'EU',AUT:'EU',
+    POL:'EU',CZE:'EU',SVK:'EU',HUN:'EU',ROU:'EU',BGR:'EU',SRB:'EU',HRV:'EU',GRC:'EU',SWE:'EU',
+    NOR:'EU',FIN:'EU',DNK:'EU',ISL:'EU',LTU:'EU',LVA:'EU',EST:'EU',UKR:'EU',BLR:'EU',RUS:'EU',
+    EGY:'AF',MAR:'AF',DZA:'AF',TUN:'AF',LBY:'AF',SDN:'AF',SSD:'AF',MRT:'AF',MLI:'AF',NER:'AF',
+    TCD:'AF',SEN:'AF',GIN:'AF',CIV:'AF',BFA:'AF',GHA:'AF',NGA:'AF',CMR:'AF',CAF:'AF',GAB:'AF',
+    COG:'AF',COD:'AF',UGA:'AF',KEN:'AF',ETH:'AF',SOM:'AF',TZA:'AF',AGO:'AF',ZMB:'AF',MWI:'AF',
+    MOZ:'AF',ZWE:'AF',BWA:'AF',NAM:'AF',ZAF:'AF',MDG:'AF',
+    AUS:'OC',NZL:'OC',PNG:'OC',ATA:'AN'
+  };
+  COUNTRY_CONTINENT.SAU = 'AS';
+  const ISLAND_COUNTRIES = new Set(['JPN','TWN','IDN','PHL','LKA','GBR','IRL','ISL','CUB','MDG','AUS','NZL','PNG','GRL','ATA']);
+  const CONTINENT_NAMES = { AS:'아시아', EU:'유럽', NA:'북아메리카', SA:'남아메리카', AF:'아프리카', OC:'오세아니아', AN:'남극' };
+
   function getFlagEmoji(iso3) {
     const iso2 = ISO3_TO_ISO2[iso3];
     if (!iso2 || iso2.length !== 2) return '🏳️';
@@ -638,7 +692,7 @@
       settings:'⚙️ 게임 환경 설정', sfx:'🔊 효과음 (SFX)', bgm:'🎵 배경음 (BGM)', lang:'🌐 언어 선택',
       shopTitle:'🛒 글로벌 코인 상점 (1 코인 = $444)', logout:'로그아웃', close:'닫기',
       status:'점령 상태', borderType:'지리적 위치 구분', price:'국가 시세', income:'일일 예상 수익', duelBet:'현재 대결 배팅 코인',
-      adj:'육지 인접국', travel:'✈️ 이 국가로 이동하기', here:'📍 현재 체류 중',
+      adj:'육지 인접국', travel:'✈️ 이 국가로 이동하기', here:'📍 현재 방문 중',
       startChooseBtn:'🚩 이 국가 국민으로 시작하기 (수도 자동 정착 · 무료)',
       claimBtn:'🏳️ 인접 중립 국가 점령하기', adjOnly:'🚫 육지 국경이 붙어있는 바로 옆 나라만 점령 가능',
       myLand:'👑 내가 통치 중인 국가', duelBtn:'🎲 12:00 주사위 정복 대결 신청'
@@ -678,7 +732,7 @@
     return fallbackKo;
   }
 
-  function buildCharacterSvg(av) {
+  function buildCharacterSvg(av, w = 96, h = 106) {
     const a = av || { skin: '#f8d2b0', hair: 'short', hairColor: '#1e293b', outfit: 'suit', weapon: 'flag' };
     const outfitColors = {
       suit: ['#1e3a8a', '#3b82f6'],
@@ -705,7 +759,7 @@
     }
 
     return `
-      <svg viewBox="0 0 110 120" width="96" height="106">
+      <svg viewBox="0 0 110 120" width="${w}" height="${h}">
         <path d="M30 68 Q50 60 70 68 L75 106 L25 106 Z" fill="${oMain}" stroke="${oTrim}" stroke-width="2"/>
         <line x1="50" y1="65" x2="50" y2="105" stroke="${oTrim}" stroke-width="2.5"/>
         <circle cx="50" cy="46" r="15" fill="${a.skin}"/>
@@ -1189,18 +1243,22 @@
       if (c.is_mine) cls += ' mine';
       else if (c.owner_id) cls += ' enemy';
       if (c.is_adjacent_to_me) cls += ' adj';
-      if (meData && meData.user && meData.user.current_city_id === c.city_id && !meData.needsStartSelection) cls += ' here';
+      const isHereCountry = !!(meData && meData.user && meData.user.current_city_id === c.city_id && !meData.needsStartSelection);
+      if (isHereCountry) cls += ' here';
       if (c.disaster_count > 0) cls += ' disaster';
 
       const localName = getLocalizedCountryName(c.city_id, c.name_ko);
       const ownerClean = formatDisplayId(c.owner_name);
       const ownerTag = c.owner_id && !c.is_mine ? ` · ${escapeHtml(ownerClean)}` : '';
       const disTag = c.disaster_count > 0 ? ` ⚠️` : '';
+      const labelHtml = isHereCountry
+        ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(meData.user.avatar, 38, 42)}</div><div class="${cls}">${escapeHtml(localName)}${ownerTag}${disTag}</div></div>`
+        : `<div class="${cls}">${escapeHtml(localName)}${ownerTag}${disTag}</div>`;
       const icon = L.divIcon({
         className: '',
-        html: `<div class="${cls}">${escapeHtml(localName)}${ownerTag}${disTag}</div>`,
-        iconSize: [96, 20],
-        iconAnchor: [48, 10]
+        html: labelHtml,
+        iconSize: isHereCountry ? [110, 62] : [96, 20],
+        iconAnchor: isHereCountry ? [55, 52] : [48, 10]
       });
 
       const m = L.marker(pos, { icon, interactive: true }).addTo(map);
@@ -1232,11 +1290,12 @@
     if (country.has_nationality) badge += ` <span class="badge badge-my">국적 보유</span>`;
 
     // 근접 나라인지 떨어져 있는 나라인지 확실한 배지 구분
-    const proximityBadge = (meData && meData.user && meData.user.current_city_id === country.city_id)
-      ? '<span class="badge badge-my">📍 현재 체류 국가</span>'
+    const isVisitingHere = !!(meData && meData.user && meData.user.current_city_id === country.city_id && !country.needs_start_selection);
+    const proximityBadge = isVisitingHere
+      ? '<span class="badge badge-my">📍 현재 방문 중인 국가</span>'
       : country.is_bordering_current
-        ? '<span class="badge badge-adj">🔗 육지 근접 국가 (이동 1🪙)</span>'
-        : '<span class="badge badge-far">✈️ 떨어진 국가 (이동 3🪙)</span>';
+        ? '<span class="badge badge-adj">🔗 육지 근접 국가 (이동 1🪙~)</span>'
+        : '<span class="badge badge-far">✈️ 원거리 국가 (이동 2~3🪙)</span>';
 
     const adjHtml = (country.adjacent || []).map(a =>
       `<span style="color:${a.is_mine ? '#60a5fa' : '#cbd5e1'}">${escapeHtml(getLocalizedCountryName(a.id, a.name))}</span>`
@@ -1254,6 +1313,8 @@
         actionBtnHtml = `<span style="color:#60a5fa;font-weight:800;font-size:11px;">✅ 투자중</span>`;
       } else if (country.needs_start_selection && isCap) {
         actionBtnHtml = `<button class="btn-mini gold" onclick="chooseStartCountry('${country.city_id}')">시작 본국 선택</button>`;
+      } else if (!isVisitingHere) {
+        actionBtnHtml = `<button class="btn-mini gray" disabled title="이 국가에 방문 중이어야 투자할 수 있습니다">방문 필요 (${s.cost_coins}🪙)</button>`;
       } else {
         actionBtnHtml = `<button class="btn-mini ${isCap ? 'gold' : ''}" onclick="investOrRescueCity('${country.city_id}', ${s.slot_index}, ${s.cost_coins}, false, '')">투자 (${s.cost_coins}🪙)</button>`;
       }
@@ -1307,15 +1368,15 @@
 
       <div class="actions">
         ${!country.needs_start_selection ? `
-          <button class="action btn-travel" ${isHere ? 'disabled' : ''} onclick="travelTo('${country.city_id}', '${escapeHtml(localName)}', ${travelCost}, ${country.is_bordering_current})">
-            ${isHere ? t('here') : `${t('travel')} (${travelCost} 🪙)`}
+          <button class="action btn-travel" ${isHere ? 'disabled' : ''} onclick="openTravelModal('${country.city_id}', '${escapeHtml(localName)}', ${travelCost}, ${!!country.is_bordering_current})">
+            ${isHere ? t('here') : `${t('travel')} (이동수단 선택)`}
           </button>
         ` : ''}
         ${primaryActionHtml}
       </div>
 
       <div class="slots-wrap">
-        <div class="slots-title">📈 국가 내 시티(도시) 투자 · 전 시티 투자 시 국적 취득</div>
+        <div class="slots-title">📈 국가 내 시티(도시) 투자 · 방문 중에만 투자 가능 (전 시티 투자 시 국적 취득)</div>
         <div class="cities-list">${citiesHtml}</div>
       </div>
     `;
@@ -1344,16 +1405,74 @@
     selectCountry(id);
   }
 
-  async function travelTo(id, countryName, cost, isBordering) {
-    const distLabel = isBordering ? '육지 근접 국가' : '떨어진 원거리 국가';
-    const ok = await gameConfirm(`✈️ [${countryName} (${id})] (${distLabel})\n이동하는 데 ${cost} 코인이 소모됩니다. 이동하시겠습니까?`, '국가 이동 확인', '✈️');
+  function openTravelModal(id, countryName, baseCost, isBordering) {
+    playSfx('click');
+    const fromId = (meData && meData.user && meData.user.current_city_id) || 'KOR';
+    const fromCont = COUNTRY_CONTINENT[fromId] || 'AS';
+    const toCont = COUNTRY_CONTINENT[id] || 'AS';
+    const isIntercontinental = fromCont !== toCont;
+    const isSeaCrossing = isIntercontinental || ISLAND_COUNTRIES.has(fromId) || ISLAND_COUNTRIES.has(id);
+
+    const fromName = countryMap[fromId] ? getLocalizedCountryName(fromId, countryMap[fromId].name_ko) : fromId;
+    document.getElementById('travel-route-info').innerHTML = `
+      <div><strong>${escapeHtml(fromName)}</strong> (${CONTINENT_NAMES[fromCont] || fromCont}) → <strong>${escapeHtml(countryName)}</strong> (${CONTINENT_NAMES[toCont] || toCont})</div>
+      <div style="margin-top:4px;color:${isIntercontinental ? '#facc15' : '#4ade80'};font-weight:700;">
+        ${isIntercontinental ? '🌍 대륙간 이동입니다. 비행기만 이용할 수 있습니다.' : (isBordering ? '🔗 육지 인접 국가입니다. 차량·기차·비행기 이용 가능!' : (isSeaCrossing ? '🌊 해상 구간이 포함되어 비행기만 이용할 수 있습니다.' : '🚄 같은 대륙 내 이동입니다. 기차·비행기 이용 가능!'))}
+      </div>
+    `;
+
+    const options = [
+      {
+        mode: 'car', icon: '🚗', label: '차량',
+        cost: 1,
+        enabled: !isIntercontinental && !isSeaCrossing && isBordering,
+        reason: isIntercontinental ? '대륙간 이동 불가' : (isSeaCrossing ? '해상 구간 불가' : (!isBordering ? '육지 인접국만 가능' : '육로 이동'))
+      },
+      {
+        mode: 'train', icon: '🚂', label: '기차',
+        cost: isBordering ? 1 : 2,
+        enabled: !isIntercontinental && !isSeaCrossing,
+        reason: isIntercontinental ? '대륙간 이동 불가' : (isSeaCrossing ? '해상 구간 불가' : '대륙 철도 이동')
+      },
+      {
+        mode: 'plane', icon: '✈️', label: '비행기',
+        cost: isIntercontinental ? (baseCost || 3) : (isBordering ? 2 : (baseCost || 3)),
+        enabled: true,
+        reason: isIntercontinental ? '대륙간 항공 직항' : '고속 항공 이동'
+      }
+    ];
+
+    document.getElementById('travel-options').innerHTML = options.map(o => `
+      <button class="transport-btn" ${o.enabled ? '' : 'disabled'} onclick="confirmTravelWith('${id}', '${escapeHtml(countryName)}', '${o.label}', '${o.icon}', ${o.cost})">
+        <div>
+          <div style="font-size:14px;font-weight:800;">${o.icon} ${o.label}</div>
+          <div style="font-size:11px;color:${o.enabled ? '#94a3b8' : '#f87171'};margin-top:2px;">${o.reason}</div>
+        </div>
+        <div style="font-size:14px;font-weight:900;color:${o.enabled ? '#facc15' : '#64748b'};">${o.cost} 🪙</div>
+      </button>
+    `).join('');
+
+    document.getElementById('travel-modal').classList.add('open');
+  }
+
+  async function confirmTravelWith(id, countryName, transportLabel, transportIcon, cost) {
+    closeModal('travel-modal');
+    const ok = await gameConfirm(
+      `"${transportLabel}"(으)로 "${cost}코인 비용 발생"\n[${countryName} (${id})]로 이동 하시겠습니까?`,
+      `${transportIcon} 이동 확인`,
+      transportIcon
+    );
     if (!ok) return;
 
-    const res = await fetch(API + '/travel/' + encodeURIComponent(id), { method: 'POST', headers: authHeaders() });
+    const res = await fetch(API + '/travel/' + encodeURIComponent(id), {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ transport: transportLabel, expected_cost: cost })
+    });
     const data = await res.json();
     if (!data.ok) return gameAlert(data.error, '이동 불가', '⚠️');
     playSfx('click');
-    await gameAlert(`[${countryName}] 도착 완료! (-${data.cost} 코인)`, '이동 완료', '✅');
+    await gameAlert(`[${countryName}]에 ${transportLabel}(으)로 도착 완료! (-${data.cost} 코인)`, '방문 시작', transportIcon);
     await refreshAll();
     selectCountry(id);
   }
@@ -1379,6 +1498,9 @@
   }
 
   async function investOrRescueCity(id, slotIndex, cost, isDisaster, disasterName) {
+    if (!isDisaster && (!meData || !meData.user || meData.user.current_city_id !== id || meData.needsStartSelection)) {
+      return gameAlert('투자하려면 먼저 해당 국가로 이동하여 방문 중이어야 합니다.', '방문 필요', '✈️');
+    }
     if (isDisaster) {
       const ok = await gameConfirm(`🚨 [${disasterName}] 재난 발생 지역입니다!\n긴급 구조 자금 ${cost} 코인(기존 투자금의 2배)을 투입하여 구조하시겠습니까?\n(구조 성공 시 재난이 복구되고 1.8배 보너스 수익이 적용됩니다)`, '긴급 재난 구조', '🚨');
       if (!ok) return;
