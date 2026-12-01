@@ -349,6 +349,22 @@
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div class="form-row">
+        <label>성별</label>
+        <select id="c-gender" onchange="updateCreateAvatarPreview()">
+          <option value="male">남성</option>
+          <option value="female">여성</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>연령대</label>
+        <select id="c-age" onchange="updateCreateAvatarPreview()">
+          <option value="child">어린이</option>
+          <option value="youth" selected>청년</option>
+          <option value="adult">어른</option>
+          <option value="elder">노인</option>
+        </select>
+      </div>
+      <div class="form-row">
         <label>피부 톤</label>
         <select id="c-skin" onchange="updateCreateAvatarPreview()">
           <option value="#f8d2b0">밝은 톤</option>
@@ -416,6 +432,10 @@
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
         <span style="color:#94a3b8;">플레이어 ID (고정)</span>
         <strong style="color:#38bdf8;" id="st-fixed-id">-</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="color:#94a3b8;">명성 (도시×10 + 대통령×100)</span>
+        <strong style="color:#c084fc;" id="st-reputation">⭐ 0점</strong>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
         <span style="color:#94a3b8;white-space:nowrap;">보유 국적</span>
@@ -691,10 +711,10 @@
       lgMine:'내 국가 (파랑)', lgEnemy:'상대/AI 국가 (주황)', lgNeutral:'중립 국가 (초록)',
       settings:'⚙️ 게임 환경 설정', sfx:'🔊 효과음 (SFX)', bgm:'🎵 배경음 (BGM)', lang:'🌐 언어 선택',
       shopTitle:'🛒 글로벌 코인 상점 (1 코인 = $444)', logout:'로그아웃', close:'닫기',
-      status:'점령 상태', borderType:'지리적 위치 구분', price:'국가 시세', income:'일일 예상 수익', duelBet:'현재 대결 배팅 코인',
+      status:'대통령 현황', borderType:'지리적 위치 구분', price:'국가 시세', income:'일일 예상 수익', duelBet:'현재 대결 배팅 코인',
       adj:'육지 인접국', travel:'✈️ 이 국가로 이동하기', here:'📍 현재 방문 중',
       startChooseBtn:'🚩 이 국가 국민으로 시작하기 (수도 자동 정착 · 무료)',
-      claimBtn:'🏳️ 인접 중립 국가 점령하기', adjOnly:'🚫 육지 국경이 붙어있는 바로 옆 나라만 점령 가능',
+      claimBtn:'🏳️ 인접 중립국 대통령 취임하기', adjOnly:'🚫 육지 국경이 붙어있는 바로 옆 나라만 대통령 취임 가능',
       myLand:'👑 내가 통치 중인 국가', duelBtn:'🎲 12:00 주사위 정복 대결 신청'
     },
     en: {
@@ -733,7 +753,9 @@
   }
 
   function buildCharacterSvg(av, w = 96, h = 106) {
-    const a = av || { skin: '#f8d2b0', hair: 'short', hairColor: '#1e293b', outfit: 'suit', weapon: 'flag' };
+    const a = av || { gender: 'male', age: 'youth', skin: '#f8d2b0', hair: 'short', hairColor: '#1e293b', outfit: 'suit', weapon: 'flag' };
+    const isFemale = a.gender === 'female';
+    const age = a.age || 'youth';
     const outfitColors = {
       suit: ['#1e3a8a', '#3b82f6'],
       armor: ['#b45309', '#facc15'],
@@ -742,30 +764,64 @@
     };
     const [oMain, oTrim] = outfitColors[a.outfit] || outfitColors.suit;
 
-    let hairSvg = `<path d="M36 42 Q50 22 64 42 L64 48 Q50 38 36 48 Z" fill="${a.hairColor}"/>`;
+    // 연령대별 비율/체형 설정 (어린이/청년/어른/노인)
+    const headCy = age === 'child' ? 53 : 46;
+    const headR = age === 'child' ? 16 : (age === 'adult' ? 15.5 : 14.5);
+    const bodyTop = age === 'child' ? 72 : 66;
+    const shoulderHalf = age === 'child' ? 15 : (age === 'adult' ? (isFemale ? 18 : 22) : (isFemale ? 16 : 20));
+    const hemHalf = isFemale ? shoulderHalf + 7 : shoulderHalf + 4;
+    const hairColor = age === 'elder' && a.hairColor === '#1e293b' ? '#cbd5e1' : a.hairColor;
+
+    // 성별·연령별 헤어
+    const hTop = headCy - headR;
+    let hairSvg = isFemale
+      ? `<path d="M${50 - headR - 1} ${headCy - 2} Q50 ${hTop - 10} ${50 + headR + 1} ${headCy - 2} L${50 + headR + 4} ${headCy + 18} L${50 + headR - 2} ${headCy + 18} L${50 + headR - 3} ${headCy} Q50 ${hTop + 3} ${50 - headR + 3} ${headCy} L${50 - headR + 2} ${headCy + 18} L${50 - headR - 4} ${headCy + 18} Z" fill="${hairColor}"/>`
+      : `<path d="M${50 - headR} ${headCy - 3} Q50 ${hTop - 9} ${50 + headR} ${headCy - 3} L${50 + headR} ${headCy + 3} Q50 ${headCy - 7} ${50 - headR} ${headCy + 3} Z" fill="${hairColor}"/>`;
+
     if (a.hair === 'spiky') {
-      hairSvg = `<polygon points="34,44 40,22 47,36 50,18 55,36 62,22 66,44" fill="${a.hairColor}"/>`;
+      hairSvg = `<polygon points="${50 - headR - 2},${headCy - 2} 40,${hTop - 9} 47,${hTop + 4} 50,${hTop - 13} 55,${hTop + 4} 62,${hTop - 9} ${50 + headR + 2},${headCy - 2}" fill="${hairColor}"/>`;
     } else if (a.hair === 'long') {
-      hairSvg = `<path d="M33 42 Q50 20 67 42 L69 72 L62 72 L62 48 Q50 38 38 48 L38 72 L31 72 Z" fill="${a.hairColor}"/>`;
+      hairSvg = `<path d="M${50 - headR - 2} ${headCy - 2} Q50 ${hTop - 10} ${50 + headR + 2} ${headCy - 2} L${50 + headR + 5} ${headCy + 27} L${50 + headR - 2} ${headCy + 27} L${50 + headR - 3} ${headCy + 2} Q50 ${hTop + 3} ${50 - headR + 3} ${headCy + 2} L${50 - headR + 2} ${headCy + 27} L${50 - headR - 5} ${headCy + 27} Z" fill="${hairColor}"/>`;
     } else if (a.hair === 'crown') {
-      hairSvg = `<path d="M36 42 Q50 26 64 42 Z" fill="${a.hairColor}"/><polygon points="36,34 40,20 46,30 50,17 54,30 60,20 64,34" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>`;
+      hairSvg = `<path d="M${50 - headR} ${headCy - 3} Q50 ${hTop - 5} ${50 + headR} ${headCy - 3} Z" fill="${hairColor}"/><polygon points="36,${hTop + 2} 40,${hTop - 12} 46,${hTop - 2} 50,${hTop - 15} 54,${hTop - 2} 60,${hTop - 12} 64,${hTop + 2}" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>`;
     }
 
-    let weaponSvg = `<line x1="80" y1="30" x2="80" y2="104" stroke="#cbd5e1" stroke-width="3"/><polygon points="80,32 98,40 80,48" fill="#ef4444"/>`;
+    // 성별·연령별 얼굴 디테일
+    const eyeY = headCy;
+    const eyeR = age === 'child' ? 2.4 : 2.0;
+    const lashSvg = isFemale
+      ? `<line x1="42" y1="${eyeY - 2}" x2="45" y2="${eyeY - 1}" stroke="#0f172a" stroke-width="1.3"/><line x1="58" y1="${eyeY - 2}" x2="55" y2="${eyeY - 1}" stroke="#0f172a" stroke-width="1.3"/>`
+      : '';
+    const blushSvg = (age === 'child' || isFemale)
+      ? `<circle cx="41" cy="${eyeY + 4}" r="2.2" fill="#fb7185" opacity="0.45"/><circle cx="59" cy="${eyeY + 4}" r="2.2" fill="#fb7185" opacity="0.45"/>`
+      : '';
+    const elderSvg = age === 'elder'
+      ? (!isFemale
+          ? `<path d="M41 ${headCy + 5} Q50 ${headCy + 16} 59 ${headCy + 5} Q50 ${headCy + 11} 41 ${headCy + 5} Z" fill="#e2e8f0"/>`
+          : `<path d="M40 ${eyeY - 4} Q44 ${eyeY - 6} 47 ${eyeY - 4}" stroke="#cbd5e1" stroke-width="1.4" fill="none"/><path d="M53 ${eyeY - 4} Q56 ${eyeY - 6} 60 ${eyeY - 4}" stroke="#cbd5e1" stroke-width="1.4" fill="none"/>`)
+      : '';
+    const mouthSvg = isFemale
+      ? `<path d="M47 ${headCy + 6} Q50 ${headCy + 9} 53 ${headCy + 6}" stroke="#e11d48" stroke-width="1.6" fill="none"/>`
+      : `<path d="M46 ${headCy + 6} Q50 ${headCy + 9} 54 ${headCy + 6}" stroke="#0f172a" stroke-width="1.5" fill="none"/>`;
+
+    let weaponSvg = `<line x1="82" y1="30" x2="82" y2="104" stroke="#cbd5e1" stroke-width="3"/><polygon points="82,32 100,40 82,48" fill="#ef4444"/>`;
     if (a.weapon === 'scepter') {
-      weaponSvg = `<line x1="80" y1="42" x2="80" y2="104" stroke="#facc15" stroke-width="3.5"/><circle cx="80" cy="38" r="6" fill="#38bdf8" stroke="#facc15" stroke-width="2"/>`;
+      weaponSvg = `<line x1="82" y1="42" x2="82" y2="104" stroke="#facc15" stroke-width="3.5"/><circle cx="82" cy="38" r="6" fill="#38bdf8" stroke="#facc15" stroke-width="2"/>`;
     } else if (a.weapon === 'sword') {
-      weaponSvg = `<polygon points="80,22 84,76 76,76" fill="#e2e8f0"/><rect x="72" y="76" width="16" height="4" fill="#facc15"/><rect x="78" y="80" width="4" height="14" fill="#78350f"/>`;
+      weaponSvg = `<polygon points="82,22 86,76 78,76" fill="#e2e8f0"/><rect x="74" y="76" width="16" height="4" fill="#facc15"/><rect x="80" y="80" width="4" height="14" fill="#78350f"/>`;
     }
 
     return `
       <svg viewBox="0 0 110 120" width="${w}" height="${h}">
-        <path d="M30 68 Q50 60 70 68 L75 106 L25 106 Z" fill="${oMain}" stroke="${oTrim}" stroke-width="2"/>
-        <line x1="50" y1="65" x2="50" y2="105" stroke="${oTrim}" stroke-width="2.5"/>
-        <circle cx="50" cy="46" r="15" fill="${a.skin}"/>
-        <circle cx="45" cy="46" r="2" fill="#0f172a"/>
-        <circle cx="55" cy="46" r="2" fill="#0f172a"/>
-        <path d="M46 52 Q50 55 54 52" stroke="#0f172a" stroke-width="1.5" fill="none"/>
+        <path d="M${50 - shoulderHalf} ${bodyTop} Q50 ${bodyTop - 7} ${50 + shoulderHalf} ${bodyTop} L${50 + hemHalf} 106 L${50 - hemHalf} 106 Z" fill="${oMain}" stroke="${oTrim}" stroke-width="2"/>
+        <line x1="50" y1="${bodyTop - 2}" x2="50" y2="105" stroke="${oTrim}" stroke-width="2.5"/>
+        <circle cx="50" cy="${headCy}" r="${headR}" fill="${a.skin}"/>
+        ${blushSvg}
+        <circle cx="45" cy="${eyeY}" r="${eyeR}" fill="#0f172a"/>
+        <circle cx="55" cy="${eyeY}" r="${eyeR}" fill="#0f172a"/>
+        ${lashSvg}
+        ${mouthSvg}
+        ${elderSvg}
         ${hairSvg}
         ${weaponSvg}
       </svg>
@@ -774,6 +830,8 @@
 
   function updateCreateAvatarPreview() {
     const av = {
+      gender: document.getElementById('c-gender').value,
+      age: document.getElementById('c-age').value,
       skin: document.getElementById('c-skin').value,
       hair: document.getElementById('c-hair').value,
       hairColor: document.getElementById('c-hair-color').value,
@@ -1105,6 +1163,8 @@
 
   async function submitCreateCharacter() {
     const payload = {
+      gender: document.getElementById('c-gender').value,
+      age: document.getElementById('c-age').value,
       skin: document.getElementById('c-skin').value,
       hair: document.getElementById('c-hair').value,
       hairColor: document.getElementById('c-hair-color').value,
@@ -1130,6 +1190,8 @@
 
     document.getElementById('status-avatar-view').innerHTML = buildCharacterSvg(u.avatar);
     document.getElementById('st-fixed-id').textContent = cleanId;
+    const repScore = meData.reputation != null ? Number(meData.reputation) : (((meData.ownedCountries || []).length * 100) + ((meData.residencies || []).length * 10));
+    document.getElementById('st-reputation').textContent = `⭐ ${repScore.toLocaleString()}점`;
 
     // 국적란: 취득한 모든 국적을 '+' 로 이어서 누적 표시
     const nats = meData.nationalities || [];
@@ -1162,7 +1224,7 @@
         <div class="territory-item" style="border-left:3px solid ${r.rescued ? '#ef4444' : '#f59e0b'};">
           <div>
             <strong>${r.rescued ? '🚨' : '📈'} ${escapeHtml(getLocalizedCountryName(r.city_id, r.country_name))}</strong> · ${escapeHtml(r.city_name)}
-            ${r.rescued ? '<span style="color:#fca5a5;font-size:10px;">(구조 보너스 1.8x)</span>' : ''}
+            ${r.rescued ? '<span style="color:#fca5a5;font-size:10px;">(48h 구조 보너스 2x)</span>' : ''}
           </div>
           <span style="color:#4ade80;">+$${(r.daily_coins * COIN_USD).toLocaleString()}/day</span>
         </div>
@@ -1286,7 +1348,7 @@
 
     let badge = '<span class="badge badge-neutral">중립 국가</span>';
     if (country.is_mine) badge = '<span class="badge badge-my">내 통치 국가</span>';
-    else if (country.owner_id) badge = `<span class="badge badge-enemy">${escapeHtml(formatDisplayId(country.owner_name))} 점령</span>`;
+    else if (country.owner_id) badge = `<span class="badge badge-enemy">🏛️ ${escapeHtml(formatDisplayId(country.owner_name))} 대통령</span>`;
     if (country.has_nationality) badge += ` <span class="badge badge-my">국적 보유</span>`;
 
     // 근접 나라인지 떨어져 있는 나라인지 확실한 배지 구분
@@ -1328,11 +1390,11 @@
             </div>
             ${dis ? `
               <div style="font-size:11px;color:#f87171;font-weight:800;margin-top:2px;">
-                ⚠️ 재난 발생: ${escapeHtml(dis.name)} (구조 시 기존 투자금 2배 · 수익 1.8배)
+                ⚠️ 재난 발생: ${escapeHtml(dis.name)} (구조 1🪙 고정 · 해결 시 48시간 수익 2배)
               </div>
             ` : `
               <div style="font-size:11px;color:#4ade80;margin-top:2px;">
-                수익: +$${s.daily_usd.toLocaleString()}/day ${isCap ? '· 전 시티 투자 시 국적 취득' : ''}
+                수익: +$${s.daily_usd.toLocaleString()}/day ${s.boost_active ? '<span style="color:#facc15;font-weight:800;">(⚡48h 구조 2배)</span>' : ''} ${s.resident_count > 0 ? `<span style="color:#94a3b8;">· 투자자 증가로 비용 상승</span>` : ''}
               </div>
             `}
           </div>
@@ -1349,9 +1411,9 @@
     if (country.needs_start_selection) {
       primaryActionHtml = `<button class="action btn-start" onclick="chooseStartCountry('${country.city_id}')">${t('startChooseBtn')}</button>`;
     } else if (!country.owner_id) {
-      primaryActionHtml = country.can_claim_adjacent
-        ? `<button class="action btn-claim" onclick="claimCountry('${country.city_id}')">${t('claimBtn')} (${country.base_price}🪙 / $${(country.base_price * COIN_USD).toLocaleString()})</button>`
-        : `<button class="action btn-secondary" disabled>${t('adjOnly')}</button>`;
+      const invCnt = country.invested_count || 0;
+      const totCnt = country.tenant_slots || (country.city_slots ? country.city_slots.length : 1);
+      primaryActionHtml = `<button class="action btn-secondary" disabled>🏛️ 수도 포함 전 시티 투자 시 대통령 취임 (${invCnt} / ${totCnt} 완료)</button>`;
     } else if (country.is_mine) {
       primaryActionHtml = `<button class="action btn-secondary" disabled>${t('myLand')}</button>`;
     } else {
@@ -1376,7 +1438,7 @@
       </div>
 
       <div class="slots-wrap">
-        <div class="slots-title">📈 국가 내 시티(도시) 투자 · 방문 중에만 투자 가능 (전 시티 투자 시 국적 취득)</div>
+        <div class="slots-title">📈 국가 내 시티(도시) 투자 · 방문 중에만 투자 가능 (전 시티 투자 시 국적 취득 & 중립국 대통령 취임)</div>
         <div class="cities-list">${citiesHtml}</div>
       </div>
     `;
@@ -1480,7 +1542,7 @@
   async function claimCountry(id) {
     const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/claim', { method: 'POST', headers: authHeaders() });
     const data = await res.json();
-    if (!data.ok) return gameAlert(data.error, '점령 불가', '⚠️');
+    if (!data.ok) return gameAlert(data.error, '대통령 취임 불가', '⚠️');
     playSfx('coin');
     await gameAlert(data.message, '영토 확장 성공', '🚩');
     await refreshAll();
@@ -1502,7 +1564,7 @@
       return gameAlert('투자하려면 먼저 해당 국가로 이동하여 방문 중이어야 합니다.', '방문 필요', '✈️');
     }
     if (isDisaster) {
-      const ok = await gameConfirm(`🚨 [${disasterName}] 재난 발생 지역입니다!\n긴급 구조 자금 ${cost} 코인(기존 투자금의 2배)을 투입하여 구조하시겠습니까?\n(구조 성공 시 재난이 복구되고 1.8배 보너스 수익이 적용됩니다)`, '긴급 재난 구조', '🚨');
+      const ok = await gameConfirm(`🚨 [${disasterName}] 재난 발생 지역입니다!\n긴급 구조 자금 1 코인을 투입하여 구조하시겠습니까?\n(구조 성공 시 재난이 복구되고 해당 시티에 48시간 동안 수익률 2배 보너스가 적용됩니다)`, '긴급 재난 구조', '🚨');
       if (!ok) return;
     } else if (cost > 0) {
       const ok = await gameConfirm(`📈 이 시티에 ${cost} 코인을 투자하시겠습니까?\n(해당 국가의 모든 시티 투자 달성 시 국적을 추가 취득합니다)`, '시티 투자 확인', '📈');
