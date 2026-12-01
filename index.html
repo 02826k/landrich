@@ -195,6 +195,34 @@
       background: rgba(220, 38, 38, 0.14);
     }
 
+    #news-ticker {
+      position: absolute; bottom: 14px; right: 14px; z-index: 1000;
+      max-width: min(520px, calc(100vw - 210px));
+      background: rgba(15, 23, 42, 0.94); border: 1px solid #38bdf8;
+      border-radius: 999px; padding: 7px 14px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #f8fafc; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+      backdrop-filter: blur(8px);
+    }
+    #news-ticker:hover { border-color: #facc15; }
+    .news-badge {
+      background: #dc2626; color: #fff; font-size: 10.5px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    #news-ticker-text {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;
+    }
+    @media (max-width: 640px) {
+      #news-ticker { left: 12px; right: 12px; bottom: 10px; max-width: none; }
+      #legend { bottom: 56px; }
+    }
+    .rank-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 9px;
+      padding: 9px 11px; margin-bottom: 7px; font-size: 12px;
+    }
+    .rank-row.me { border-color: #38bdf8; background: rgba(37, 99, 235, 0.16); }
     #legend {
       position: absolute; bottom: 28px; left: 12px; z-index: 1000;
       background: rgba(15, 23, 42, 0.92); border: 1px solid #334155;
@@ -499,6 +527,7 @@
     </div>
     <div class="top-card">
       <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list">🎲 12:00 대결</button>
+      <button class="btn-mini gold" onclick="openRankingModal()" id="btn-ranking">🏆 랭킹</button>
     </div>
   </div>
 
@@ -515,6 +544,11 @@
     <div class="legend-item"><div class="legend-color" style="background:#ea580c"></div><span id="lg-enemy">상대/AI 국가 (주황)</span></div>
     <div class="legend-item"><div class="legend-color" style="background:#16a34a"></div><span id="lg-neutral">중립 국가 (초록)</span></div>
     <div class="legend-item"><div class="legend-color" style="border:1.5px dashed #4ade80"></div><span>육지 인접국 (점선 테두리)</span></div>
+  </div>
+
+  <div id="news-ticker" onclick="onNewsTickerClick()" title="클릭하면 해당 국가로 이동합니다">
+    <span class="news-badge">📡 세계 속보</span>
+    <span id="news-ticker-text">실시간 세계 뉴스를 불러오는 중...</span>
   </div>
 </div>
 
@@ -561,7 +595,7 @@
 <!-- 🛒 상점 모달 -->
 <div class="modal-bg" id="shop-modal">
   <div class="modal-box">
-    <h3 id="txt-shop-title">🛒 글로벌 코인 상점 (1 코인 = $444)</h3>
+    <h3 id="txt-shop-title">🛒 글로벌 상점</h3>
     <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;font-size:12.5px;margin-bottom:10px;">
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
         <span style="color:#94a3b8;">보유 코인 가치:</span>
@@ -581,6 +615,15 @@
       <div class="shop-card"><div class="c-amt">+50 🪙</div><div class="u-amt">$22,200</div><button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(50)">충전하기</button></div>
       <div class="shop-card"><div class="c-amt">+100 🪙</div><div class="u-amt">$44,400</div><button class="btn-mini gold" style="width:100%" onclick="buyShopCoins(100)">충전하기</button></div>
     </div>
+    <div style="margin-top:12px;background:#0f172a;border:1.5px solid #7c3aed;border-radius:10px;padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;color:#e9d5ff;">⏳ 주사위 대결 연기권</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">도전받은 12:00 대결 24시간 연기 (대결당 1회) · 보유: <strong style="color:#facc15;" id="shop-delay-count">0</strong>개</div>
+        </div>
+        <button class="btn-mini purple" style="padding:7px 12px;font-size:12px;" onclick="buyDelayItem()">구매 (30🪙)</button>
+      </div>
+    </div>
     <button class="action btn-secondary" style="width:100%;margin-top:12px;" onclick="closeModal('shop-modal')">닫기</button>
   </div>
 </div>
@@ -594,6 +637,19 @@
     </div>
     <div id="ch-list"></div>
     <button class="action btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal('ch-modal')">Close</button>
+  </div>
+</div>
+
+<!-- 🏆 글로벌 명성 · 자산 랭킹 모달 -->
+<div class="modal-bg" id="ranking-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">🏆 글로벌 명성 · 자산 랭킹</h3>
+      <button class="close-btn" onclick="closeModal('ranking-modal')">×</button>
+    </div>
+    <div id="ranking-my-summary" style="background:#0f172a;border:1px solid #38bdf8;border-radius:9px;padding:9px 12px;margin-bottom:10px;font-size:12.5px;"></div>
+    <div id="ranking-list" style="max-height:54dvh;overflow-y:auto;"></div>
+    <button class="action btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('ranking-modal')">닫기</button>
   </div>
 </div>
 
@@ -710,7 +766,7 @@
       startBanner:'처음 오셨군요! 지도에서 시작할 국가를 선택하면 그 나라 국민이 되어 수도에 자동 정착합니다',
       lgMine:'내 국가 (파랑)', lgEnemy:'상대/AI 국가 (주황)', lgNeutral:'중립 국가 (초록)',
       settings:'⚙️ 게임 환경 설정', sfx:'🔊 효과음 (SFX)', bgm:'🎵 배경음 (BGM)', lang:'🌐 언어 선택',
-      shopTitle:'🛒 글로벌 코인 상점 (1 코인 = $444)', logout:'로그아웃', close:'닫기',
+      shopTitle:'🛒 글로벌 상점', logout:'로그아웃', close:'닫기',
       status:'대통령 현황', borderType:'지리적 위치 구분', price:'국가 시세', income:'일일 예상 수익', duelBet:'현재 대결 배팅 코인',
       adj:'육지 인접국', travel:'✈️ 이 국가로 이동하기', here:'📍 현재 방문 중',
       startChooseBtn:'🚩 이 국가 국민으로 시작하기 (수도 자동 정착 · 무료)',
@@ -722,7 +778,7 @@
       startBanner:'Welcome! Choose any country on the map to become its citizen and settle in its capital.',
       lgMine:'My Country (Blue)', lgEnemy:'Enemy/AI (Orange)', lgNeutral:'Neutral (Green)',
       settings:'⚙️ Game Settings', sfx:'🔊 Sound Effects (SFX)', bgm:'🎵 Background Music (BGM)', lang:'🌐 Language',
-      shopTitle:'🛒 Global Coin Shop (1 Coin = $444)', logout:'Logout', close:'Close',
+      shopTitle:'🛒 Global Shop', logout:'Logout', close:'Close',
       status:'Status', borderType:'Proximity', price:'Country Value', income:'Est. Daily Income', duelBet:'Accumulated Duel Bet',
       adj:'Land Neighbors', travel:'✈️ Travel Here', here:'📍 Currently Here',
       startChooseBtn:'🚩 Start as Citizen Here (Auto Capital Settlement)',
@@ -979,6 +1035,7 @@
   let labelMarkers = [], countries = [], countryMap = {}, polygonCenters = {};
   let meData = null, selectedId = null, syncTimer = null;
   let liveUsdBase = 0, liveDailyUsd = 0, liveSyncTime = Date.now(), liveTicker = null;
+  let worldNews = [], newsIndex = 0, newsRotateTimer = null;
 
   function formatDisplayId(str) {
     return String(str ?? '').replace(/@gmail\.com$/i, '').split('@')[0];
@@ -1086,6 +1143,13 @@
 
     if (liveTicker) clearInterval(liveTicker);
     liveTicker = setInterval(updateLiveUsdTicker, 1000);
+    if (newsRotateTimer) clearInterval(newsRotateTimer);
+    newsRotateTimer = setInterval(() => {
+      if (worldNews.length > 1) {
+        newsIndex = (newsIndex + 1) % worldNews.length;
+        renderNewsTicker();
+      }
+    }, 4500);
   }
 
   function getCurrentLiveProducedUsd() {
@@ -1241,6 +1305,10 @@
     const data = await res.json();
     if (!data.ok) return false;
     countries = data.cities || [];
+    if (Array.isArray(data.news)) {
+      worldNews = data.news;
+      renderNewsTicker();
+    }
     countryMap = {};
     countries.forEach(c => { countryMap[c.city_id] = c; });
 
@@ -1596,9 +1664,34 @@
     if (meData && meData.user) {
       document.getElementById('shop-my-coins').textContent = Number(meData.user.coins || 0).toLocaleString();
       document.getElementById('shop-my-usd').textContent = (Number(meData.user.coins || 0) * COIN_USD).toLocaleString();
+      document.getElementById('shop-delay-count').textContent = Number(meData.user.delay_items || 0);
     }
     updateLiveUsdTicker();
     document.getElementById('shop-modal').classList.add('open');
+  }
+
+  async function buyDelayItem() {
+    const ok = await gameConfirm('⏳ 주사위 대결 연기권을 30 코인에 구매하시겠습니까?', '아이템 구매', '⏳');
+    if (!ok) return;
+    const res = await fetch(API + '/shop/buy-delay', { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error, '구매 실패', '⚠️');
+    playSfx('coin');
+    await gameAlert(data.message, '구매 완료', '⏳');
+    await refreshAll();
+    openShopModal();
+  }
+
+  async function useDelayItem(chId) {
+    const ok = await gameConfirm('⏳ 보유한 연기권 1개를 사용해 이 대결을 24시간 연기하시겠습니까?\n(대결당 1회만 사용 가능)', '대결 연기', '⏳');
+    if (!ok) return;
+    const res = await fetch(API + '/challenges/' + encodeURIComponent(chId) + '/delay', { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error, '연기 불가', '⚠️');
+    playSfx('coin');
+    await gameAlert(data.message, '대결 연기 완료', '⏳');
+    await refreshAll();
+    openChallengeModal();
   }
 
   async function buyShopCoins(coins) {
@@ -1620,6 +1713,78 @@
     document.getElementById('settings-modal').classList.add('open');
   }
 
+  function renderNewsTicker() {
+    const el = document.getElementById('news-ticker-text');
+    if (!el) return;
+    if (!worldNews.length) {
+      el.textContent = '현재 전 세계가 평온합니다. 첫 소식을 만들어 보세요!';
+      return;
+    }
+    const item = worldNews[newsIndex % worldNews.length];
+    el.textContent = item.message;
+  }
+
+  function onNewsTickerClick() {
+    if (!worldNews.length) return;
+    const item = worldNews[newsIndex % worldNews.length];
+    if (item && item.city_id && countryMap[item.city_id]) {
+      playSfx('click');
+      const target = countryMap[item.city_id];
+      const pos = polygonCenters[item.city_id] || [target.lat, target.lng];
+      if (map && pos) map.flyTo(pos, 4, { duration: 0.8 });
+      selectCountry(item.city_id);
+    }
+  }
+
+  async function openRankingModal() {
+    playSfx('click');
+    document.getElementById('ranking-modal').classList.add('open');
+    const sumEl = document.getElementById('ranking-my-summary');
+    const listEl = document.getElementById('ranking-list');
+    sumEl.textContent = '순위를 계산하는 중...';
+    listEl.innerHTML = '';
+    try {
+      const res = await fetch(API + '/rankings', { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok) {
+        sumEl.textContent = data.error || '랭킹을 불러오지 못했습니다.';
+        return;
+      }
+      if (data.myRank) {
+        sumEl.innerHTML = `내 순위: <strong style="color:#facc15;">${data.myRank.rank}위</strong> · 명성 <strong style="color:#c084fc;">⭐ ${data.myRank.reputation.toLocaleString()}점</strong> · 대통령 ${data.myRank.owned_count}국 · 도시투자 ${data.myRank.invest_count}곳`;
+      } else {
+        sumEl.textContent = '캐릭터 생성 후 랭킹에 등록됩니다.';
+      }
+      if (!data.rankings.length) {
+        listEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">등록된 플레이어가 없습니다.</div>';
+        return;
+      }
+      listEl.innerHTML = data.rankings.map(r => {
+        const medal = r.rank === 1 ? '🥇' : (r.rank === 2 ? '🥈' : (r.rank === 3 ? '🥉' : `${r.rank}위`));
+        return `
+          <div class="rank-row ${r.is_me ? 'me' : ''}">
+            <div>
+              <div style="font-weight:800;">
+                <span style="margin-right:4px;">${medal}</span>
+                ${escapeHtml(formatDisplayId(r.nickname))}
+                ${r.is_ai ? '<span class="badge badge-enemy" style="margin-left:4px;">AI</span>' : ''}
+                ${r.is_me ? '<span class="badge badge-my" style="margin-left:4px;">나</span>' : ''}
+              </div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
+                🏛️ 대통령 ${r.owned_count}국 · 🏙️ 투자 ${r.invest_count}곳 · 💵 $${Number(r.total_usd || 0).toLocaleString()}
+              </div>
+            </div>
+            <div style="text-align:right;font-weight:900;color:#c084fc;white-space:nowrap;">
+              ⭐ ${r.reputation.toLocaleString()}점
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      sumEl.textContent = '서버 연결 오류';
+    }
+  }
+
   async function openChallengeModal() {
     document.getElementById('ch-modal').classList.add('open');
     const box = document.getElementById('ch-list');
@@ -1631,7 +1796,12 @@
         box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">진행 중이거나 완료된 대결이 없습니다.</div>';
         return;
       }
-      box.innerHTML = data.challenges.map(ch => `
+      const myId = meData && meData.user ? Number(meData.user.id) : 0;
+      const myDelayCnt = meData && meData.user ? Number(meData.user.delay_items || 0) : 0;
+      const headerNote = `<div style="font-size:12px;color:#e9d5ff;background:#0f172a;border:1px solid #475569;border-radius:8px;padding:8px 10px;margin-bottom:8px;">⏳ 보유 대결 연기권: <strong style="color:#facc15;">${myDelayCnt}개</strong> <span style="color:#94a3b8;">(상점에서 30🪙 구매)</span></div>`;
+      box.innerHTML = headerNote + data.challenges.map(ch => {
+        const canDelay = ['pending', 'draw'].includes(ch.status) && Number(ch.defender_id) === myId && !ch.delayed_once;
+        return `
         <div class="ch-item">
           <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
             <span>🚩 ${escapeHtml(getLocalizedCountryName(ch.city_id, ch.city_name))} (${ch.bet_amount}🪙 / $${(ch.bet_amount * COIN_USD).toLocaleString()})</span>
@@ -1639,8 +1809,9 @@
           </div>
           <div>${escapeHtml(formatDisplayId(ch.challenger_name))} ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''} vs ${escapeHtml(formatDisplayId(ch.defender_name))} ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}</div>
           ${ch.result_note ? `<div style="color:#38bdf8;margin-top:3px;">${escapeHtml(ch.result_note)}</div>` : ''}
+          ${canDelay ? `<div style="margin-top:6px;"><button class="btn-mini purple" onclick="useDelayItem(${ch.id})">⏳ 24시간 연기하기 (연기권 1개)</button></div>` : ''}
         </div>
-      `).join('');
+      `; }).join('');
     } catch (e) {}
   }
 
