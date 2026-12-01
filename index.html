@@ -511,6 +511,7 @@
       <span id="conn-status"></span>
       <span>🌍 <strong id="txt-title">랜드리치</strong></span>
       <span id="user-badge" style="cursor:pointer;text-decoration:underline;color:#facc15;font-weight:800;" onclick="openStatusModal()" title="상태창 보기">...</span>
+      <input type="color" id="my-color-picker" value="#2563eb" onchange="changeMyCountryColor(this.value)" title="대통령 권한: 내 나라 색깔 변경" style="display:none;width:22px;height:20px;border:1px solid #475569;border-radius:4px;background:transparent;cursor:pointer;padding:0;" />
     </div>
     <div class="top-card">
       <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
@@ -541,7 +542,7 @@
   </div>
 
   <div id="legend">
-    <div class="legend-item"><div class="legend-color" style="background:#2563eb"></div><span id="lg-mine">내 국가 (파랑)</span></div>
+    <div class="legend-item"><div class="legend-color" id="lg-mine-color" style="background:#2563eb"></div><span id="lg-mine">내 국가</span></div>
     <div class="legend-item"><div class="legend-color" style="background:#ea580c"></div><span id="lg-enemy">상대/AI 국가 (주황)</span></div>
     <div class="legend-item"><div class="legend-color" style="background:#16a34a"></div><span id="lg-neutral">중립 국가 (초록)</span></div>
     <div class="legend-item"><div class="legend-color" style="border:1.5px dashed #4ade80"></div><span>육지 인접국 (점선 테두리)</span></div>
@@ -790,7 +791,7 @@
     ko: {
       title:'랜드리치', myLoc:'📍 내위치', world:'🌐 세계전도', shop:'🛒 상점', duel:'🎲 12:00 대결',
       startBanner:'처음 오셨군요! 지도에서 시작할 국가를 선택하면 그 나라 국민이 되어 수도에 자동 정착합니다',
-      lgMine:'내 국가 (파랑)', lgEnemy:'상대/AI 국가 (주황)', lgNeutral:'중립 국가 (초록)',
+      lgMine:'내 국가', lgEnemy:'상대/AI 국가 (주황)', lgNeutral:'중립 국가 (초록)',
       settings:'⚙️ 게임 환경 설정', sfx:'🔊 효과음 (SFX)', bgm:'🎵 배경음 (BGM)', lang:'🌐 언어 선택',
       shopTitle:'🛒 글로벌 상점', logout:'로그아웃', close:'닫기',
       status:'대통령 현황', borderType:'지리적 위치 구분', price:'국가 시세', income:'일일 예상 수익', duelBet:'현재 대결 배팅 코인',
@@ -802,7 +803,7 @@
     en: {
       title:'LandRich', myLoc:'📍 My Loc', world:'🌐 World', shop:'🛒 Shop', duel:'🎲 12:00 Duel',
       startBanner:'Welcome! Choose any country on the map to become its citizen and settle in its capital.',
-      lgMine:'My Country (Blue)', lgEnemy:'Enemy/AI (Orange)', lgNeutral:'Neutral (Green)',
+      lgMine:'My Country', lgEnemy:'Enemy/AI (Orange)', lgNeutral:'Neutral (Green)',
       settings:'⚙️ Game Settings', sfx:'🔊 Sound Effects (SFX)', bgm:'🎵 Background Music (BGM)', lang:'🌐 Language',
       shopTitle:'🛒 Global Shop', logout:'Logout', close:'Close',
       status:'Status', borderType:'Proximity', price:'Country Value', income:'Est. Daily Income', duelBet:'Accumulated Duel Bet',
@@ -1119,6 +1120,22 @@
     );
   }
 
+  async function changeMyCountryColor(hexColor) {
+    try {
+      const res = await fetch(API + '/user/color', {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify({ color: hexColor })
+      });
+      const data = await res.json();
+      if (!data.ok) return gameAlert(data.error, '색상 변경 불가', '⚠️');
+      if (meData && meData.user) meData.user.country_color = data.country_color;
+      const lgColor = document.getElementById('lg-mine-color');
+      if (lgColor) lgColor.style.background = data.country_color;
+      if (geoJsonLayer) geoJsonLayer.setStyle(getCountryStyle);
+      renderCountryLabels();
+      playSfx('click');
+    } catch (e) {}
+  }
+
   function logoutUser() {
     clearToken();
     if (syncTimer) clearInterval(syncTimer);
@@ -1235,6 +1252,14 @@
     document.getElementById('coin-display').textContent = Number(u.coins || 0).toLocaleString();
     document.getElementById('usd-display').textContent = (Number(u.coins || 0) * COIN_USD).toLocaleString();
     document.getElementById('owned-display').textContent = data.ownedCount || 0;
+    const myColor = (u && u.country_color) || '#2563eb';
+    const picker = document.getElementById('my-color-picker');
+    if (picker) {
+      picker.value = myColor;
+      picker.style.display = (data.ownedCount || 0) > 0 ? 'inline-block' : 'none';
+    }
+    const lgColor = document.getElementById('lg-mine-color');
+    if (lgColor) lgColor.style.background = myColor;
 
     if (data.needsCharacter) {
       document.getElementById('create-fixed-id').textContent = cleanId;
@@ -1353,7 +1378,7 @@
     if (!c) return { fillColor: '#334155', fillOpacity: 0.25, color: '#94a3b8', weight: 0.7 };
 
     let fillColor = '#16a34a';
-    if (c.is_mine) fillColor = '#2563eb';
+    if (c.is_mine) fillColor = (meData && meData.user && meData.user.country_color) || '#2563eb';
     else if (c.owner_id) fillColor = '#ea580c';
 
     return {
@@ -1409,9 +1434,10 @@
       const ownerClean = formatDisplayId(c.owner_name);
       const ownerTag = c.owner_id && !c.is_mine ? ` · ${escapeHtml(ownerClean)}` : '';
       const disTag = c.disaster_count > 0 ? ` ⚠️` : '';
+      const myLabelStyle = c.is_mine ? ` style="background:${(meData && meData.user && meData.user.country_color) || '#2563eb'};"` : '';
       const labelHtml = isHereCountry
-        ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(meData.user.avatar, 38, 42)}</div><div class="${cls}">${escapeHtml(localName)}${ownerTag}${disTag}</div></div>`
-        : `<div class="${cls}">${escapeHtml(localName)}${ownerTag}${disTag}</div>`;
+        ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(meData.user.avatar, 38, 42)}</div><div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${disTag}</div></div>`
+        : `<div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${disTag}</div>`;
       const icon = L.divIcon({
         className: '',
         html: labelHtml,
