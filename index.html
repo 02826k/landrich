@@ -661,6 +661,7 @@
       <div class="top-card">
         <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
         <button class="btn-mini" onclick="zoomWorld()" id="btn-world">🌐 세계전도</button>
+        <button class="btn-mini purple" onclick="toggleSpaceMap()" id="btn-space-map">🚀 달 기지</button>
         <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
         <button class="btn-mini teal" onclick="openCoinChartModal()">📈 차트</button>
         <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list" title="6시간마다 자동 정산 (클릭하여 대결현황 보기)">🎲 --:--:--</button>
@@ -1001,6 +1002,7 @@
   const CONTINENT_NAMES = { AS:'아시아', EU:'유럽', NA:'북아메리카', SA:'남아메리카', AF:'아프리카', OC:'오세아니아', AN:'남극' };
 
   function getFlagEmoji(iso3) {
+    if (String(iso3 || '').startsWith('MOON_')) return '🌙';
     const iso2 = ISO3_TO_ISO2[iso3];
     if (!iso2 || iso2.length !== 2) return '🏳️';
     return String.fromCodePoint(...[...iso2.toUpperCase()].map(c => 127397 + c.charCodeAt(0)));
@@ -1276,6 +1278,8 @@
   };
 
   let map = null, geoJsonLayer = null, worldGeoData = null;
+  let earthTileLayer = null, moonTileLayer = null, moonZoneLayers = [];
+  let currentWorldMode = 'earth';
   let labelMarkers = [], countries = [], countryMap = {}, polygonCenters = {};
   let meData = null, selectedId = null, syncTimer = null;
   let liveUsdBase = 0, liveDailyUsd = 0, liveSyncTime = Date.now(), liveTicker = null;
@@ -1347,7 +1351,10 @@
       if (meData && meData.user) meData.user.country_color = data.country_color;
       const lgColor = document.getElementById('lg-mine-color');
       if (lgColor) lgColor.style.background = data.country_color;
-      if (geoJsonLayer) geoJsonLayer.setStyle(getCountryStyle);
+      if (String(countryId).startsWith('MOON_') && currentWorldMode !== 'moon') switchWorldMode('moon');
+    else if (!String(countryId).startsWith('MOON_') && currentWorldMode !== 'earth') switchWorldMode('earth');
+    if (geoJsonLayer && currentWorldMode === 'earth') geoJsonLayer.setStyle(getCountryStyle);
+    if (currentWorldMode === 'moon') renderMoonZones();
       renderCountryLabels();
       playSfx('click');
     } catch (e) {}
@@ -1382,9 +1389,12 @@
       worldCopyJump: true, maxBounds: [[-86, -Infinity], [86, Infinity]], maxBoundsViscosity: 1.0
     });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
+    earthTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri', maxZoom: 8
     }).addTo(map);
+    moonTileLayer = L.tileLayer('https://cartocdn-gusc.global.ssl.fastly.net/opmbuilder/api/v1/map/named/opm-moon-basemap-v0-1/all/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenPlanetaryMap / NASA', maxZoom: 6
+    });
     map.on('zoomend', renderCountryLabels);
 
     try {
@@ -1436,11 +1446,51 @@
     btnDaily.disabled = claimableCoins < 1;
   }
 
-  function zoomWorld() { playSfx('click'); if (map) map.flyTo([25, 20], 2, { duration: 0.9 }); }
+  function switchWorldMode(mode) {
+    if (!map || currentWorldMode === mode) return;
+    currentWorldMode = mode;
+    const spaceBtn = document.getElementById('btn-space-map');
+    const mapEl = document.getElementById('map');
+    if (mode === 'moon') {
+      if (earthTileLayer && map.hasLayer(earthTileLayer)) map.removeLayer(earthTileLayer);
+      if (moonTileLayer && !map.hasLayer(moonTileLayer)) moonTileLayer.addTo(map);
+      if (geoJsonLayer && map.hasLayer(geoJsonLayer)) map.removeLayer(geoJsonLayer);
+      if (mapEl) mapEl.style.background = '#05070d';
+      if (spaceBtn) spaceBtn.textContent = '🌍 지구복귀';
+      map.flyTo([10, 0], 2, { duration: 0.8 });
+    } else {
+      if (moonTileLayer && map.hasLayer(moonTileLayer)) map.removeLayer(moonTileLayer);
+      if (earthTileLayer && !map.hasLayer(earthTileLayer)) earthTileLayer.addTo(map);
+      if (geoJsonLayer && !map.hasLayer(geoJsonLayer)) geoJsonLayer.addTo(map);
+      if (mapEl) mapEl.style.background = '#0e2439';
+      if (spaceBtn) spaceBtn.textContent = '🚀 달 기지';
+      map.flyTo([25, 20], 2, { duration: 0.8 });
+    }
+    renderMoonZones();
+    renderCountryLabels();
+  }
+
+  function toggleSpaceMap() {
+    playSfx('click');
+    switchWorldMode(currentWorldMode === 'earth' ? 'moon' : 'earth');
+  }
+
+  function zoomWorld() {
+    playSfx('click');
+    if (currentWorldMode === 'moon') {
+      if (map) map.flyTo([10, 0], 2, { duration: 0.9 });
+    } else {
+      if (map) map.flyTo([25, 20], 2, { duration: 0.9 });
+    }
+  }
+
   function goToMyLocation() {
     playSfx('click');
     if (!map || !meData) return;
     const curId = (meData.user && meData.user.current_city_id) || 'KOR';
+    const isMoonLoc = String(curId).startsWith('MOON_');
+    if (isMoonLoc && currentWorldMode !== 'moon') switchWorldMode('moon');
+    else if (!isMoonLoc && currentWorldMode !== 'earth') switchWorldMode('earth');
     const target = countryMap[curId] || countryMap['KOR'];
     const pos = polygonCenters[curId] || (target ? [target.lat, target.lng] : [36.5, 127.8]);
     map.flyTo(pos, 4, { duration: 0.9 });
@@ -1604,7 +1654,8 @@
     countries.forEach(c => { countryMap[c.city_id] = c; });
 
     if (!geoJsonLayer) renderWorldPolygons();
-    else geoJsonLayer.setStyle(getCountryStyle);
+    else if (currentWorldMode === 'earth') geoJsonLayer.setStyle(getCountryStyle);
+    renderMoonZones();
     renderCountryLabels();
     return true;
   }
@@ -1649,16 +1700,47 @@
     }).addTo(map);
   }
 
+  function renderMoonZones() {
+    moonZoneLayers.forEach(l => map.removeLayer(l));
+    moonZoneLayers = [];
+    if (!map || currentWorldMode !== 'moon') return;
+
+    countries.filter(c => String(c.city_id).startsWith('MOON_')).forEach(c => {
+      if (c.lat == null || c.lng == null) return;
+      const isSelected = selectedId === c.city_id;
+      let fillColor = '#16a34a';
+      if (c.is_mine) fillColor = (meData && meData.user && meData.user.country_color) || '#2563eb';
+      else if (c.owner_id) fillColor = c.owner_color || '#ea580c';
+
+      const circle = L.circle([c.lat, c.lng], {
+        radius: c.tier === 1 ? 750000 : 580000,
+        fillColor,
+        fillOpacity: isSelected ? 0.65 : 0.38,
+        color: isSelected ? '#facc15' : (c.is_adjacent_to_me ? '#4ade80' : (c.disaster_count > 0 ? '#f87171' : '#cbd5e1')),
+        weight: isSelected ? 3 : 2,
+        dashArray: c.is_adjacent_to_me ? '5, 5' : null
+      }).addTo(map);
+      circle.on('click', () => { playSfx('click'); selectCountry(c.city_id); });
+      moonZoneLayers.push(circle);
+    });
+  }
+
   function renderCountryLabels() {
     labelMarkers.forEach(m => map.removeLayer(m));
     labelMarkers = [];
     const zoom = map ? map.getZoom() : 3;
 
     countries.forEach(c => {
+      const isMoon = String(c.city_id).startsWith('MOON_');
+      if (currentWorldMode === 'moon' && !isMoon) return;
+      if (currentWorldMode === 'earth' && isMoon) return;
+
       const pos = polygonCenters[c.city_id] || (c.lat != null ? [c.lat, c.lng] : null);
       if (!pos) return;
-      if (zoom <= 2 && c.tier > 1 && c.city_id !== 'GRL' && c.city_id !== 'ATA') return;
-      if (zoom === 3 && c.tier > 2 && c.city_id !== 'PRK' && c.disaster_count === 0 && !c.is_adjacent_to_me) return;
+      if (!isMoon) {
+        if (zoom <= 2 && c.tier > 1 && c.city_id !== 'GRL' && c.city_id !== 'ATA') return;
+        if (zoom === 3 && c.tier > 2 && c.city_id !== 'PRK' && c.disaster_count === 0 && !c.is_adjacent_to_me) return;
+      }
 
       let cls = 'country-label';
       if (c.is_mine) cls += ' mine';
@@ -1842,39 +1924,65 @@
   function openTravelModal(id, countryName, baseCost, isBordering) {
     playSfx('click');
     const fromId = (meData && meData.user && meData.user.current_city_id) || 'KOR';
-    const fromCont = COUNTRY_CONTINENT[fromId] || 'AS';
-    const toCont = COUNTRY_CONTINENT[id] || 'AS';
-    const isIntercontinental = fromCont !== toCont;
-    const isSeaCrossing = isIntercontinental || ISLAND_COUNTRIES.has(fromId) || ISLAND_COUNTRIES.has(id);
+    const fromIsMoon = String(fromId).startsWith('MOON_');
+    const toIsMoon = String(id).startsWith('MOON_');
+    const isSpaceFlight = fromIsMoon !== toIsMoon;
+    const isBothMoon = fromIsMoon && toIsMoon;
 
     const fromName = countryMap[fromId] ? getLocalizedCountryName(fromId, countryMap[fromId].name_ko) : fromId;
-    document.getElementById('travel-route-info').innerHTML = `
-      <div><strong>${escapeHtml(fromName)}</strong> (${CONTINENT_NAMES[fromCont] || fromCont}) → <strong>${escapeHtml(countryName)}</strong> (${CONTINENT_NAMES[toCont] || toCont})</div>
-      <div style="margin-top:4px;color:${isIntercontinental ? '#facc15' : '#4ade80'};font-weight:700;">
-        ${isIntercontinental ? '🌍 대륙간 이동입니다. 비행기만 이용할 수 있습니다.' : (isBordering ? '🔗 육지 인접 국가입니다. 차량·기차·비행기 이용 가능!' : (isSeaCrossing ? '🌊 해상 구간이 포함되어 비행기만 이용할 수 있습니다.' : '🚄 같은 대륙 내 이동입니다. 기차·비행기 이용 가능!'))}
-      </div>
-    `;
+    let options = [];
 
-    const options = [
-      {
-        mode: 'car', icon: '🚗', label: '차량',
-        cost: 1,
-        enabled: !isIntercontinental && !isSeaCrossing && isBordering,
-        reason: isIntercontinental ? '대륙간 이동 불가' : (isSeaCrossing ? '해상 구간 불가' : (!isBordering ? '육지 인접국만 가능' : '육로 이동'))
-      },
-      {
-        mode: 'train', icon: '🚂', label: '기차',
-        cost: isBordering ? 1 : 2,
-        enabled: !isIntercontinental && !isSeaCrossing,
-        reason: isIntercontinental ? '대륙간 이동 불가' : (isSeaCrossing ? '해상 구간 불가' : '대륙 철도 이동')
-      },
-      {
-        mode: 'plane', icon: '✈️', label: '비행기',
-        cost: isIntercontinental ? (baseCost || 3) : (isBordering ? 2 : (baseCost || 3)),
-        enabled: true,
-        reason: isIntercontinental ? '대륙간 항공 직항' : '고속 항공 이동'
-      }
-    ];
+    if (isSpaceFlight) {
+      document.getElementById('travel-route-info').innerHTML = `
+        <div><strong>${escapeHtml(fromName)}</strong> → <strong>${escapeHtml(countryName)}</strong></div>
+        <div style="margin-top:4px;color:#c084fc;font-weight:700;">🚀 지구 ↔ 달 우주 비행 구간입니다. 우주 로켓(10🪙)만 이용할 수 있습니다.</div>
+      `;
+      options = [
+        { mode: 'rocket', icon: '🚀', label: '우주 로켓', cost: 10, enabled: true, reason: '지구-달 궤도 직행 로켓' }
+      ];
+    } else if (isBothMoon) {
+      document.getElementById('travel-route-info').innerHTML = `
+        <div><strong>${escapeHtml(fromName)}</strong> → <strong>${escapeHtml(countryName)}</strong></div>
+        <div style="margin-top:4px;color:#38bdf8;font-weight:700;">🌙 달 표면 이동입니다. ${isBordering ? '인접 구역이라 월면차(2🪙)·달 셔틀(4🪙) 이용 가능!' : '원거리 구역이라 달 셔틀(4🪙)을 이용합니다.'}</div>
+      `;
+      options = [
+        { mode: 'rover', icon: '🚙', label: '월면차', cost: 2, enabled: isBordering, reason: isBordering ? '인접 달 기지 주행' : '인접 구역만 가능' },
+        { mode: 'shuttle', icon: '🛸', label: '달 셔틀', cost: 4, enabled: true, reason: '달 전역 궤도 셔틀' }
+      ];
+    } else {
+      const fromCont = COUNTRY_CONTINENT[fromId] || 'AS';
+      const toCont = COUNTRY_CONTINENT[id] || 'AS';
+      const isIntercontinental = fromCont !== toCont;
+      const isSeaCrossing = isIntercontinental || ISLAND_COUNTRIES.has(fromId) || ISLAND_COUNTRIES.has(id);
+
+      document.getElementById('travel-route-info').innerHTML = `
+        <div><strong>${escapeHtml(fromName)}</strong> (${CONTINENT_NAMES[fromCont] || fromCont}) → <strong>${escapeHtml(countryName)}</strong> (${CONTINENT_NAMES[toCont] || toCont})</div>
+        <div style="margin-top:4px;color:${isIntercontinental ? '#facc15' : '#4ade80'};font-weight:700;">
+          ${isIntercontinental ? '🌍 대륙간 이동입니다. 비행기만 이용할 수 있습니다.' : (isBordering ? '🔗 육지 인접 국가입니다. 차량·기차·비행기 이용 가능!' : (isSeaCrossing ? '🌊 해상 구간이 포함되어 비행기만 이용할 수 있습니다.' : '🚄 같은 대륙 내 이동입니다. 기차·비행기 이용 가능!'))}
+        </div>
+      `;
+
+      options = [
+        {
+          mode: 'car', icon: '🚗', label: '차량',
+          cost: 1,
+          enabled: !isIntercontinental && !isSeaCrossing && isBordering,
+          reason: isIntercontinental ? '대륙간 이동 불가' : (isSeaCrossing ? '해상 구간 불가' : (!isBordering ? '육지 인접국만 가능' : '육로 이동'))
+        },
+        {
+          mode: 'train', icon: '🚂', label: '기차',
+          cost: isBordering ? 1 : 2,
+          enabled: !isIntercontinental && !isSeaCrossing,
+          reason: isIntercontinental ? '대륙간 이동 불가' : (isSeaCrossing ? '해상 구간 불가' : '대륙 철도 이동')
+        },
+        {
+          mode: 'plane', icon: '✈️', label: '비행기',
+          cost: isIntercontinental ? (baseCost || 3) : (isBordering ? 2 : (baseCost || 3)),
+          enabled: true,
+          reason: isIntercontinental ? '대륙간 항공 직항' : '고속 항공 이동'
+        }
+      ];
+    }
 
     document.getElementById('travel-options').innerHTML = options.map(o => `
       <button class="transport-btn" ${o.enabled ? '' : 'disabled'} onclick="confirmTravelWith('${id}', '${escapeHtml(countryName)}', '${o.label}', '${o.icon}', ${o.cost})">
@@ -2538,4 +2646,4 @@
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
 </body>
-</html>  
+</html>
