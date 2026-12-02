@@ -39,18 +39,25 @@
     .l-msg { margin-top: 14px; font-size: 12px; color: #f87171; min-height: 16px; }
 
     #topbar {
-      position: absolute; top: 12px; left: 52px; right: 62px; z-index: 1000;
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none;
+      position: absolute; top: 10px; left: 10px; right: 66px; z-index: 1000;
+      display: flex; flex-direction: column; gap: 5px; align-items: flex-start; pointer-events: none;
     }
+    .top-row {
+      display: flex; align-items: center; gap: 5px;
+      max-width: 100%; overflow-x: auto; scrollbar-width: none;
+      pointer-events: none;
+    }
+    .top-row::-webkit-scrollbar { display: none; }
     .top-card {
       pointer-events: auto;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 5px 9px;
+      font-size: 11.5px;
       backdrop-filter: blur(8px);
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 5px;
+      white-space: nowrap; flex-shrink: 0;
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     }
     .top-card strong { color: #38bdf8; }
@@ -71,15 +78,22 @@
       50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
     }
 
-    #gear-btn {
-      position: absolute; top: 12px; right: 12px; z-index: 1050;
-      width: 40px; height: 40px; border-radius: 11px;
-      background: rgba(15, 23, 42, 0.94); border: 1px solid #475569;
-      color: #f8fafc; font-size: 20px; cursor: pointer;
+    #fullscreen-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 1050;
+      height: 34px; padding: 0 11px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.94); border: 1.5px solid #38bdf8;
+      color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      white-space: nowrap;
     }
-    #gear-btn:hover { border-color: #38bdf8; }
+    #fullscreen-btn:hover { background: #1e3a8a; }
+    .gear-inline-btn {
+      background: #334155; border: 1px solid #475569; border-radius: 6px;
+      color: #f8fafc; font-size: 13px; padding: 2px 6px; cursor: pointer;
+      line-height: 1.2;
+    }
+    .gear-inline-btn:hover { border-color: #38bdf8; }
 
     #conn-status {
       width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; display: inline-block;
@@ -151,7 +165,14 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .panel-header h2 { font-size: 17px; font-weight: 800; }
-    .close-btn { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; line-height: 1; }
+    .close-btn {
+      background: #dc2626; border: 1.5px solid #fca5a5; color: #ffffff;
+      width: 34px; height: 34px; border-radius: 9px;
+      font-size: 19px; font-weight: 900; cursor: pointer; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.45);
+    }
+    .close-btn:hover { background: #b91c1c; }
     .panel-body { flex: 1; overflow-y: auto; padding: 14px 18px; }
 
     .info-row {
@@ -288,8 +309,10 @@
     }
     #chat-send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     @media (max-width: 768px) {
-      #bottom-left-dock { left: 10px; right: 10px; bottom: 10px; width: auto; max-width: none; }
-      #chat-messages { height: 130px; }
+      #bottom-left-dock { left: 10px; right: 56px; bottom: 10px; width: auto; max-width: none; }
+      #chat-messages { height: 125px; }
+      .top-card { padding: 4px 7px; font-size: 11px; }
+      .btn-mini { padding: 4px 6px; font-size: 10.5px; }
     }
     .rank-row {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -438,9 +461,9 @@
     </p>
     <div class="avatar-stage" id="create-avatar-preview"></div>
 
-    <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="color:#94a3b8;">고정 플레이어 ID</span>
-      <strong style="color:#38bdf8;font-size:14px;" id="create-fixed-id">-</strong>
+    <div class="form-row">
+      <label>게임에서 사용할 별명 (2~12자 · 공개 표시)</label>
+      <input id="c-nickname" type="text" maxlength="12" placeholder="별명을 입력하세요 (이메일 ID는 비공개)" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid #38bdf8;background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;outline:none;" />
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -514,24 +537,36 @@
   </div>
 </div>
 
-<!-- 상단 ID 클릭 시 표시되는 읽기 전용 상태창 (국적 + 누적 표시) -->
+<!-- 상단 별명 클릭 시 표시되는 플레이어 상태창 -->
 <div class="modal-bg" id="status-modal">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <h3 style="margin:0;">📋 플레이어 상태창</h3>
-      <button class="close-btn" onclick="closeModal('status-modal')">×</button>
+      <button class="close-btn" onclick="closeModal('status-modal')">✕</button>
     </div>
 
     <div class="avatar-stage" id="status-avatar-view"></div>
 
     <div class="stat-box">
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-        <span style="color:#94a3b8;">플레이어 ID (고정)</span>
+        <span style="color:#94a3b8;">별명</span>
         <strong style="color:#38bdf8;" id="st-fixed-id">-</strong>
       </div>
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-        <span style="color:#94a3b8;">명성 (도시×10 + 대통령×100)</span>
+        <span style="color:#94a3b8;">세계 랭킹 · 명성</span>
         <strong style="color:#c084fc;" id="st-reputation">⭐ 0점</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="color:#94a3b8;">일일 총 수익</span>
+        <strong style="color:#4ade80;" id="st-daily-usd">+$0/day</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="color:#94a3b8;">현재 위치 · 연기권</span>
+        <strong style="color:#e2e8f0;" id="st-loc-delay">-</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="color:#94a3b8;">주사위 대결 전적</span>
+        <strong style="color:#facc15;" id="st-duel-stats">0승 0패</strong>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
         <span style="color:#94a3b8;white-space:nowrap;">보유 국적</span>
@@ -539,7 +574,13 @@
       </div>
       <div style="display:flex;justify-content:space-between;">
         <span style="color:#94a3b8;">주권 통치 국가</span>
-        <strong style="color:#f8fafc;" id="st-owned-names">없음</strong>
+        <strong style="color:#f8fafc;text-align:right;" id="st-owned-names">없음</strong>
+      </div>
+      <div id="st-color-row" style="display:none;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
+        <span style="color:#94a3b8;">🎨 내 통치 국가 색상</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="color" id="status-color-picker" value="#2563eb" onchange="changeMyCountryColor(this.value)" style="width:36px;height:26px;border:1px solid #475569;border-radius:6px;background:transparent;cursor:pointer;padding:0;" />
+        </div>
       </div>
     </div>
 
@@ -568,43 +609,44 @@
 <div id="app">
   <div id="map"></div>
 
-  <button id="gear-btn" onclick="openSettingsModal()" title="Settings">⚙️</button>
+  <button id="fullscreen-btn" onclick="toggleFullscreen()" title="전체화면 전환">전체</button>
 
   <div id="start-banner" class="hidden">
     🚩 <span id="txt-start-banner">처음 오셨군요! 지도에서 시작할 국가를 선택하면 그 나라 국민이 되어 수도에 자동 정착합니다</span>
   </div>
 
   <div id="topbar">
-    <div class="top-card">
-      <span id="conn-status"></span>
-      <span>🌍 <strong id="txt-title">랜드리치</strong></span>
-      <span id="user-badge" style="cursor:pointer;text-decoration:underline;color:#facc15;font-weight:800;" onclick="openStatusModal()" title="상태창 보기">...</span>
-      <input type="color" id="my-color-picker" value="#2563eb" onchange="changeMyCountryColor(this.value)" title="대통령 권한: 내 나라 색깔 변경" style="display:none;width:22px;height:20px;border:1px solid #475569;border-radius:4px;background:transparent;cursor:pointer;padding:0;" />
+    <div class="top-row">
+      <div class="top-card">
+        <span id="conn-status"></span>
+        <span style="display:none;" id="txt-title">랜드리치</span>
+        <span id="user-badge" style="cursor:pointer;text-decoration:underline;color:#facc15;font-weight:800;" onclick="openStatusModal()" title="상태창 보기">...</span>
+        <button type="button" class="gear-inline-btn" onclick="openSettingsModal()" title="설정">⚙️</button>
+      </div>
+      <div class="top-card" style="cursor:pointer;" onclick="openCoinChartModal()" title="코인 시세 차트 보기">
+        <span>🪙 <strong id="coin-display">0</strong></span>
+        <span style="color:#4ade80;font-weight:800;">💵 $<span id="prod-usd-display">0.00</span></span>
+        <span style="display:none;" id="usd-display">0</span>
+        <span style="display:none;" id="owned-display">0</span>
+      </div>
     </div>
-    <div class="top-card">
-      <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
-      <button class="btn-mini" onclick="zoomWorld()" id="btn-world">🌐 세계전도</button>
-      <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
-    </div>
-    <div class="top-card" style="cursor:pointer;" onclick="openCoinChartModal()" title="코인 시세 차트 보기">
-      <span>🪙 <strong id="coin-display">0</strong> <small style="color:#94a3b8">($<span id="usd-display">0</span>)</small></span>
-      <button class="btn-mini teal" type="button">📈 차트</button>
-    </div>
-    <div class="top-card">
-      <span>🚩 <strong id="owned-display">0</strong></span>
-      <span style="color:#4ade80;font-weight:800;" title="실시간 생산 누적 달러">💵 $<span id="prod-usd-display">0.00</span></span>
-      <button class="btn-mini gold" id="btn-daily" onclick="claimDailyIncome()" disabled>+$183,100 → 1🪙</button>
-    </div>
-    <div class="top-card">
-      <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list">🎲 12:00 대결</button>
-      <button class="btn-mini gold" onclick="openRankingModal()" id="btn-ranking">🏆 랭킹</button>
+    <div class="top-row">
+      <div class="top-card">
+        <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
+        <button class="btn-mini" onclick="zoomWorld()" id="btn-world">🌐 세계전도</button>
+        <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
+        <button class="btn-mini teal" onclick="openCoinChartModal()">📈 차트</button>
+        <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list">🎲 대결</button>
+        <button class="btn-mini gold" onclick="openRankingModal()" id="btn-ranking">🏆 랭킹</button>
+        <button class="btn-mini gold" id="btn-daily" onclick="claimDailyIncome()" disabled>정산</button>
+      </div>
     </div>
   </div>
 
   <div id="panel" class="hidden">
     <div class="panel-header">
       <h2 id="panel-title">국가 정보</h2>
-      <button class="close-btn" onclick="closePanel()">×</button>
+      <button class="close-btn" onclick="closePanel()">✕</button>
     </div>
     <div class="panel-body" id="panel-body"></div>
   </div>
@@ -665,7 +707,11 @@
       <label>🌍 기타 전 세계 언어 자동 번역 (130+개국)</label>
       <div id="google_translate_element"></div>
     </div>
-    <div style="display:flex; gap:8px; margin-top:14px;">
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:9px;padding:9px 12px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+      <span style="color:#94a3b8;">로그인 계정 ID</span>
+      <strong style="color:#38bdf8;" id="settings-account-id">-</strong>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:10px;">
       <button class="action btn-secondary" style="flex:1;background:#991b1b;" onclick="logoutUser()" id="btn-logout">로그아웃</button>
       <button class="action btn-claim" style="flex:1" onclick="closeModal('settings-modal')" id="btn-close-set">닫기</button>
     </div>
@@ -1237,8 +1283,10 @@
     if (map) return;
     map = L.map('map', {
       center: [36, 127], zoom: 3, minZoom: 2, maxZoom: 4,
+      zoomControl: false,
       worldCopyJump: true, maxBounds: [[-86, -Infinity], [86, Infinity]], maxBoundsViscosity: 1.0
     });
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri', maxZoom: 8
     }).addTo(map);
@@ -1325,22 +1373,16 @@
     if (data.coinUsdRate) COIN_USD = Number(data.coinUsdRate);
     const u = data.user;
 
-    const cleanId = formatDisplayId(u.nickname);
-    document.getElementById('user-badge').textContent = `👤 ${cleanId}`;
+    const displayNick = u.nickname ? formatDisplayId(u.nickname) : '신규지휘관';
+    document.getElementById('user-badge').textContent = `👤 ${displayNick}`;
     document.getElementById('coin-display').textContent = Number(u.coins || 0).toLocaleString();
     document.getElementById('usd-display').textContent = (Number(u.coins || 0) * COIN_USD).toLocaleString();
     document.getElementById('owned-display').textContent = data.ownedCount || 0;
     const myColor = (u && u.country_color) || '#2563eb';
-    const picker = document.getElementById('my-color-picker');
-    if (picker) {
-      picker.value = myColor;
-      picker.style.display = (data.ownedCount || 0) > 0 ? 'inline-block' : 'none';
-    }
-    const lgColor = document.getElementById('lg-mine-color');
-    if (lgColor) lgColor.style.background = myColor;
+    const stPicker = document.getElementById('status-color-picker');
+    if (stPicker) stPicker.value = myColor;
 
     if (data.needsCharacter) {
-      document.getElementById('create-fixed-id').textContent = cleanId;
       updateCreateAvatarPreview();
       document.getElementById('create-char-modal').classList.add('open');
       document.getElementById('start-banner').classList.add('hidden');
@@ -1357,7 +1399,12 @@
   }
 
   async function submitCreateCharacter() {
+    const nickname = (document.getElementById('c-nickname').value || '').trim();
+    if (nickname.length < 2 || nickname.length > 12) {
+      return gameAlert('별명은 2~12자 이내로 입력해 주세요.', '별명 확인', '✏️');
+    }
     const payload = {
+      nickname,
       gender: document.getElementById('c-gender').value,
       age: document.getElementById('c-age').value,
       skin: document.getElementById('c-skin').value,
@@ -1381,12 +1428,28 @@
     if (!meData || !meData.user) return;
     playSfx('click');
     const u = meData.user;
-    const cleanId = formatDisplayId(u.nickname);
+    const displayNick = u.nickname ? formatDisplayId(u.nickname) : '미설정';
 
     document.getElementById('status-avatar-view').innerHTML = buildCharacterSvg(u.avatar);
-    document.getElementById('st-fixed-id').textContent = cleanId;
+    document.getElementById('st-fixed-id').textContent = displayNick;
     const repScore = meData.reputation != null ? Number(meData.reputation) : (((meData.ownedCountries || []).length * 100) + ((meData.residencies || []).length * 10));
-    document.getElementById('st-reputation').textContent = `⭐ ${repScore.toLocaleString()}점`;
+    const rankStr = meData.myRank ? `🏆 ${meData.myRank}위 / ${meData.totalPlayers || meData.myRank}명 · ` : '';
+    document.getElementById('st-reputation').textContent = `${rankStr}⭐ ${repScore.toLocaleString()}점`;
+    document.getElementById('st-daily-usd').textContent = `+$${Number(meData.totalDailyUsd || 0).toLocaleString()}/day`;
+
+    const curCid = u.current_city_id || 'KOR';
+    const curCountryName = countryMap[curCid] ? getLocalizedCountryName(curCid, countryMap[curCid].name_ko) : curCid;
+    document.getElementById('st-loc-delay').textContent = `📍 ${getFlagEmoji(curCid)} ${curCountryName} · ⏳ ${Number(u.delay_items || 0)}개`;
+
+    const ds = meData.duelStats || { wins: 0, losses: 0, pending: 0 };
+    document.getElementById('st-duel-stats').textContent = `🎲 ${ds.wins}승 ${ds.losses}패` + (ds.pending > 0 ? ` (진행중 ${ds.pending}건)` : '');
+
+    const colorRow = document.getElementById('st-color-row');
+    const stPicker = document.getElementById('status-color-picker');
+    if (colorRow && stPicker) {
+      stPicker.value = u.country_color || '#2563eb';
+      colorRow.style.display = (meData.ownedCount || 0) > 0 ? 'flex' : 'none';
+    }
 
     // 국적란: 취득한 모든 국적을 '+' 로 이어서 누적 표시
     const nats = meData.nationalities || [];
@@ -1845,8 +1908,42 @@
     playSfx('click');
     updateAudioButtons();
     document.getElementById('settings-lang-select').value = curLang;
+    const accEl = document.getElementById('settings-account-id');
+    if (accEl) {
+      const emailId = (meData && meData.user && meData.user.email_id) ? meData.user.email_id : '-';
+      accEl.textContent = emailId;
+    }
     document.getElementById('settings-modal').classList.add('open');
   }
+
+  function updateFullscreenButtonLabel() {
+    const btn = document.getElementById('fullscreen-btn');
+    if (!btn) return;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    btn.textContent = isFs ? '축소' : '전체';
+  }
+
+  async function toggleFullscreen() {
+    playSfx('click');
+    const doc = document;
+    const el = doc.documentElement;
+    const isFs = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+    try {
+      if (!isFs) {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else return gameAlert('이 브라우저에서는 전체화면 기능을 지원하지 않습니다.', '전체화면 안내', '📱');
+      } else {
+        if (doc.exitFullscreen) await doc.exitFullscreen();
+        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+      }
+      updateFullscreenButtonLabel();
+    } catch (e) {
+      gameAlert('현재 브라우저(인앱 브라우저 등)에서는 전체화면 전환이 제한되어 있습니다. 크롬이나 삼성 인터넷으로 열면 전체화면이 동작합니다.', '전체화면 안내', '📱');
+    }
+  }
+  document.addEventListener('fullscreenchange', updateFullscreenButtonLabel);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenButtonLabel);
 
   function renderCoinChartCanvas(history, pct) {
     const labels = history.map(p => {
