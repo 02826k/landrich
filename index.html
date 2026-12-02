@@ -389,6 +389,37 @@
       background: #0f172a; border: 1px solid #334155; border-radius: 10px;
       padding: 10px 12px; margin-bottom: 10px; font-size: 13px;
     }
+    .special-coin-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; line-height: 1;
+      filter: drop-shadow(0 0 6px #f472b6) drop-shadow(0 0 10px #38bdf8);
+      animation: specialShine 1.8s ease-in-out infinite;
+    }
+    @keyframes specialShine {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 5px #f472b6) drop-shadow(0 0 8px #38bdf8); }
+      50% { transform: scale(1.18) rotate(8deg); filter: drop-shadow(0 0 10px #facc15) drop-shadow(0 0 14px #e879f9); }
+    }
+    .starship-map-marker {
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; pointer-events: auto;
+      filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.75));
+      animation: starshipFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes starshipFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .starship-label {
+      margin-top: -2px;
+      background: linear-gradient(90deg, #1e1b4b, #312e81);
+      border: 1.5px solid #e879f9;
+      color: #fdf4ff;
+      font-size: 10px; font-weight: 900;
+      padding: 1px 6px; border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(232, 121, 249, 0.5);
+    }
+    .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
     .stat-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .stat-mini-card {
       background: #0f172a; border: 1px solid #334155; border-radius: 10px;
@@ -567,7 +598,7 @@
 <div class="modal-bg" id="status-modal">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;">📋 플레이어 상태창</h3>
+      <h3 style="margin:0;" id="status-modal-title">📋 플레이어 상태창</h3>
       <button class="close-btn" onclick="closeModal('status-modal')">✕</button>
     </div>
 
@@ -610,14 +641,18 @@
       </div>
     </div>
 
-    <div class="stat-grid-2">
+    <div class="stat-grid-3">
       <div class="stat-mini-card">
-        <div style="font-size:11px;color:#94a3b8;">보유 달러 (가치 + 생산누적)</div>
-        <div style="font-size:16px;font-weight:900;color:#4ade80;margin-top:4px;" id="st-usd">$0</div>
+        <div style="font-size:10.5px;color:#94a3b8;">보유 달러</div>
+        <div style="font-size:14px;font-weight:900;color:#4ade80;margin-top:4px;" id="st-usd">$0</div>
       </div>
       <div class="stat-mini-card">
-        <div style="font-size:11px;color:#94a3b8;">보유 코인</div>
-        <div style="font-size:16px;font-weight:900;color:#facc15;margin-top:4px;" id="st-coins">0 🪙</div>
+        <div style="font-size:10.5px;color:#94a3b8;">일반 코인</div>
+        <div style="font-size:14px;font-weight:900;color:#facc15;margin-top:4px;" id="st-coins">0 🪙</div>
+      </div>
+      <div class="stat-mini-card" style="border-color:#e879f9;background:rgba(168,85,247,0.12);">
+        <div style="font-size:10.5px;color:#f5d0fe;">스페셜코인</div>
+        <div style="font-size:14px;font-weight:900;color:#f472b6;margin-top:4px;" id="st-special-coins">0 💠</div>
       </div>
     </div>
 
@@ -650,6 +685,7 @@
         <button type="button" class="gear-inline-btn" onclick="openSettingsModal()" title="설정">⚙️</button>
       </div>
       <div class="top-card" style="cursor:pointer;" onclick="openCoinChartModal()" title="코인 시세 차트 보기">
+        <span title="스페셜코인"><span class="special-coin-badge">💠</span> <strong id="special-coin-display" style="color:#f472b6;">0</strong></span>
         <span>🪙 <strong id="coin-display">0</strong></span>
         <span style="color:#4ade80;font-weight:800;">💵 $<span id="prod-usd-display">0.00</span></span>
         <button type="button" id="btn-admin-menu" class="btn-mini red" style="display:none;animation:none;" onclick="event.stopPropagation(); openAdminModal()">🛡️ 관리자</button>
@@ -754,7 +790,7 @@
     </div>
 
     <button type="button" onclick="toggleShopPaySection()" style="width:100%;background:linear-gradient(90deg, rgba(220,38,38,0.28), rgba(217,119,6,0.28));border:1.5px solid #facc15;border-radius:10px;padding:10px 12px;text-align:center;margin-bottom:10px;cursor:pointer;color:#fff;">
-      <div style="font-size:14px;font-weight:900;color:#fde047;">🔥 운영자 특가세일 · 1🪙 = $444 <span id="shop-pay-arrow" style="font-size:11px;color:#fff;margin-left:4px;">▼</span></div>
+      <div style="font-size:14px;font-weight:900;color:#fde047;">🔥 운영자 특가세일 · 1🪙 + 1💠 = $444 <span id="shop-pay-arrow" style="font-size:11px;color:#fff;margin-left:4px;">▼</span></div>
       <div style="font-size:11px;color:#fde68a;margin-top:2px;">여기를 클릭하면 PayPal QR / Wise 송금 안내가 열립니다</div>
     </button>
 
@@ -816,9 +852,13 @@
     <div id="admin-user-list" style="max-height:190px;overflow-y:auto;background:#0f172a;border:1px solid #334155;border-radius:9px;padding:6px;margin-bottom:10px;"></div>
     <div id="admin-selected-box" style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:9px;padding:10px;margin-bottom:10px;font-size:12.5px;">
       <div style="margin-bottom:8px;">선택된 유저: <strong id="admin-target-label" style="color:#facc15;">목록에서 유저를 선택하세요</strong></div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <input id="admin-add-coins" type="number" placeholder="+ 할 코인 수량" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:13px;font-weight:700;outline:none;" />
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">
+        <input id="admin-add-coins" type="number" placeholder="+ 할 일반 코인 수량" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:13px;font-weight:700;outline:none;" />
         <button class="btn-mini gold" style="padding:9px 14px;font-size:13px;" onclick="applyAdminAddCoins()">반영</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input id="admin-add-special-coins" type="number" placeholder="+ 할 스페셜코인(💠) 수량" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #e879f9;background:#1e293b;color:#fdf4ff;font-size:13px;font-weight:700;outline:none;" />
+        <button class="btn-mini purple" style="padding:9px 14px;font-size:13px;" onclick="applyAdminAddSpecialCoins()">반영</button>
       </div>
     </div>
     <button class="action btn-secondary" style="width:100%;" onclick="closeModal('admin-modal')">닫기</button>
@@ -862,6 +902,45 @@
       <canvas id="coin-chart-canvas"></canvas>
     </div>
     <button class="action btn-secondary" style="width:100%;margin-top:12px;" onclick="closeModal('coin-chart-modal')">닫기</button>
+  </div>
+</div>
+
+<!-- 🚀 SpaceX 스타십 투자 모달 -->
+<div class="modal-bg" id="starship-modal">
+  <div class="modal-box" style="max-width:440px;border-color:#e879f9;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;color:#f472b6;">🚀 SpaceX 스타십 (보카치카)</h3>
+      <button class="close-btn" onclick="closeModal('starship-modal')">✕</button>
+    </div>
+    <div style="background:radial-gradient(circle at 50% 35%, #1e1b4b 0%, #090d16 100%);border:1.5px solid #38bdf8;border-radius:14px;padding:14px;text-align:center;margin-bottom:10px;">
+      <svg viewBox="0 0 140 120" width="120" height="104" style="filter:drop-shadow(0 0 12px rgba(56,189,248,0.5));">
+        <rect x="28" y="16" width="14" height="92" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="28" y1="30" x2="64" y2="30" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="28" y1="54" x2="64" y2="54" stroke="#94a3b8" stroke-width="3"/>
+        <polygon points="75,8 88,36 62,36" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="62" y="36" width="26" height="58" rx="3" fill="url(#shipGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
+        <polygon points="62,76 50,94 62,94" fill="#475569"/>
+        <polygon points="88,76 100,94 88,94" fill="#475569"/>
+        <polygon points="66,94 84,94 75,114" fill="#f97316" opacity="0.9"/>
+        <polygon points="70,94 80,94 75,108" fill="#fef08a"/>
+        <rect x="18" y="106" width="104" height="6" rx="3" fill="#475569"/>
+        <defs>
+          <linearGradient id="shipGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8"/>
+            <stop offset="50%" stop-color="#f8fafc"/>
+            <stop offset="100%" stop-color="#64748b"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div style="font-size:12px;color:#38bdf8;font-weight:800;margin-top:4px;">텍사스 스타베이스 (25.99°N, 97.15°W)</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">스페셜코인(💠) 전용 초대형 우주선 투자 프로젝트</div>
+    </div>
+    <div id="starship-info-box" class="stat-box">불러오는 중...</div>
+    <button class="action btn-start" style="width:100%;background:linear-gradient(90deg,#9333ea,#ec4899);margin-bottom:8px;" onclick="investStarship()">
+      <span class="special-coin-badge">💠</span> 스페셜코인 1개로 스타십 투자하기
+    </button>
+    <div id="starship-investors-list" class="stat-box" style="max-height:140px;overflow-y:auto;"></div>
+    <button class="action btn-secondary" style="width:100%;" onclick="closeModal('starship-modal')">닫기</button>
   </div>
 </div>
 
@@ -1470,6 +1549,8 @@
 
     const displayNick = u.nickname ? formatDisplayId(u.nickname) : '신규지휘관';
     document.getElementById('user-badge').textContent = `👤 ${displayNick}`;
+    const spEl = document.getElementById('special-coin-display');
+    if (spEl) spEl.textContent = Number(u.special_coins || 0).toLocaleString();
     document.getElementById('coin-display').textContent = Number(u.coins || 0).toLocaleString();
     document.getElementById('usd-display').textContent = (Number(u.coins || 0) * COIN_USD).toLocaleString();
     document.getElementById('owned-display').textContent = data.ownedCount || 0;
@@ -1521,52 +1602,72 @@
     await refreshAll();
   }
 
-  function openStatusModal() {
-    if (!meData || !meData.user) return;
-    playSfx('click');
-    const u = meData.user;
+  function renderStatusModalData(profile, isReadOnly) {
+    const u = profile.user;
     const displayNick = u.nickname ? formatDisplayId(u.nickname) : '미설정';
 
+    document.getElementById('status-modal-title').textContent = isReadOnly
+      ? `👀 ${displayNick}님의 상태창 (구경하기)`
+      : '📋 플레이어 상태창';
     document.getElementById('status-avatar-view').innerHTML = buildCharacterSvg(u.avatar);
     document.getElementById('st-fixed-id').textContent = displayNick;
-    const repScore = meData.reputation != null ? Number(meData.reputation) : (((meData.ownedCountries || []).length * 100) + ((meData.residencies || []).length * 10));
-    const rankStr = meData.myRank ? `🏆 ${meData.myRank}위 / ${meData.totalPlayers || meData.myRank}명 · ` : '';
+    const repScore = profile.reputation != null ? Number(profile.reputation) : 0;
+    const rankStr = profile.myRank ? `🏆 ${profile.myRank}위 / ${profile.totalPlayers || profile.myRank}명 · ` : '';
     document.getElementById('st-reputation').textContent = `${rankStr}⭐ ${repScore.toLocaleString()}점`;
-    document.getElementById('st-daily-usd').textContent = `+$${Number(meData.totalDailyUsd || 0).toLocaleString()}/day`;
+    document.getElementById('st-daily-usd').textContent = `+$${Number(profile.totalDailyUsd || 0).toLocaleString()}/day`;
 
     const curCid = u.current_city_id || 'KOR';
     const curCountryName = countryMap[curCid] ? getLocalizedCountryName(curCid, countryMap[curCid].name_ko) : curCid;
-    document.getElementById('st-loc-delay').textContent = `📍 ${getFlagEmoji(curCid)} ${curCountryName} · ⏳ ${Number(u.delay_items || 0)}개`;
+    const shipShares = Number(profile.starshipShares || 0);
+    document.getElementById('st-loc-delay').textContent = `📍 ${getFlagEmoji(curCid)} ${curCountryName}` + (shipShares > 0 ? ` · 🚀 ${shipShares}주` : '');
 
-    const ds = meData.duelStats || { wins: 0, losses: 0, pending: 0 };
+    const ds = profile.duelStats || { wins: 0, losses: 0, pending: 0 };
     document.getElementById('st-duel-stats').textContent = `🎲 ${ds.wins}승 ${ds.losses}패` + (ds.pending > 0 ? ` (진행중 ${ds.pending}건)` : '');
 
     const colorRow = document.getElementById('st-color-row');
     const stPicker = document.getElementById('status-color-picker');
     if (colorRow && stPicker) {
       stPicker.value = u.country_color || '#2563eb';
-      colorRow.style.display = (meData.ownedCount || 0) > 0 ? 'flex' : 'none';
+      colorRow.style.display = (!isReadOnly && (profile.ownedCount || 0) > 0) ? 'flex' : 'none';
     }
 
-    // 국적란: 취득한 모든 국적을 '+' 로 이어서 누적 표시
-    const nats = meData.nationalities || [];
+    const nats = profile.nationalities || [];
     document.getElementById('st-nationalities').textContent = nats.length > 0
       ? nats.map(n => `${getFlagEmoji(n.city_id)} ${getLocalizedCountryName(n.city_id, n.name_ko)}`).join(' + ')
-      : '미취득 (첫 국가를 선택하세요)';
+      : '미취득';
 
-    const ownedNames = (meData.ownedCountries || []).map(c => getLocalizedCountryName(c.city_id, c.name_ko));
+    const ownedNames = (profile.ownedCountries || []).map(c => getLocalizedCountryName(c.city_id, c.name_ko));
     document.getElementById('st-owned-names').textContent = ownedNames.length > 0 ? ownedNames.join(', ') : '없음';
 
     const coinUsd = Number(u.coins || 0) * COIN_USD;
-    const prodUsd = getCurrentLiveProducedUsd();
+    const prodUsd = isReadOnly ? Number(profile.producedUsd || 0) : getCurrentLiveProducedUsd();
     document.getElementById('st-usd').textContent = `$${(coinUsd + prodUsd).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
     document.getElementById('st-coins').textContent = `${Number(u.coins || 0).toLocaleString()} 🪙`;
+    document.getElementById('st-special-coins').textContent = `${Number(u.special_coins || 0).toLocaleString()} 💠`;
 
     const listEl = document.getElementById('st-territory-list');
-    let html = '';
+    let listHtml = '';
 
-    (meData.ownedCountries || []).forEach(c => {
-      html += `
+    if (shipShares > 0) {
+      listHtml += `
+        <div class="territory-item" style="border-left:3px solid #e879f9;">
+          <div><strong>🚀 SpaceX 스타십 (보카치카)</strong> <span style="color:#f5d0fe;">(${shipShares}주 투자)</span></div>
+          <span style="color:#4ade80;">+$${(shipShares * 40 * COIN_USD).toLocaleString()}/day</span>
+        </div>
+      `;
+    }
+
+    (profile.companyInvestments || []).forEach(ci => {
+      listHtml += `
+        <div class="territory-item" style="border-left:3px solid #f472b6;">
+          <div><strong>🏭 ${escapeHtml(ci.company_name)}</strong> <span style="color:#f5d0fe;">(${ci.shares}주)</span></div>
+          <span style="color:#4ade80;">+$${Number(ci.daily_usd || 0).toLocaleString()}/day</span>
+        </div>
+      `;
+    });
+
+    (profile.ownedCountries || []).forEach(c => {
+      listHtml += `
         <div class="territory-item" style="border-left:3px solid #3b82f6;">
           <div><strong>👑 ${escapeHtml(getLocalizedCountryName(c.city_id, c.name_ko))}</strong> <span style="color:#94a3b8;">(주권 국가)</span></div>
           <span style="color:#4ade80;">+$${c.daily_usd.toLocaleString()}/day</span>
@@ -1574,8 +1675,8 @@
       `;
     });
 
-    (meData.residencies || []).forEach(r => {
-      html += `
+    (profile.residencies || []).forEach(r => {
+      listHtml += `
         <div class="territory-item" style="border-left:3px solid ${r.rescued ? '#ef4444' : '#f59e0b'};">
           <div>
             <strong>${r.rescued ? '🚨' : '📈'} ${escapeHtml(getLocalizedCountryName(r.city_id, r.country_name))}</strong> · ${escapeHtml(r.city_name)}
@@ -1586,8 +1687,29 @@
       `;
     });
 
-    listEl.innerHTML = html || '<div style="color:#64748b;font-size:12px;padding:8px 0;">보유 국가 및 투자 중인 시티가 없습니다.</div>';
+    listEl.innerHTML = listHtml || '<div style="color:#64748b;font-size:12px;padding:8px 0;">보유 국가 및 투자 중인 시티가 없습니다.</div>';
     document.getElementById('status-modal').classList.add('open');
+  }
+
+  function openStatusModal() {
+    if (!meData || !meData.user) return;
+    playSfx('click');
+    renderStatusModalData(meData, false);
+  }
+
+  async function openPlayerProfileModal(userId) {
+    playSfx('click');
+    if (meData && meData.user && Number(meData.user.id) === Number(userId)) {
+      return renderStatusModalData(meData, false);
+    }
+    try {
+      const res = await fetch(`${API}/users/${encodeURIComponent(userId)}/profile`, { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok) return gameAlert(data.error || '유저 정보를 불러올 수 없습니다.', '오류', '⚠️');
+      renderStatusModalData(data, true);
+    } catch (e) {
+      gameAlert('서버 연결 오류', '오류', '⚠️');
+    }
   }
 
   async function loadCountries() {
@@ -1605,6 +1727,7 @@
 
     if (!geoJsonLayer) renderWorldPolygons();
     else geoJsonLayer.setStyle(getCountryStyle);
+    renderStarshipMarker();
     renderCountryLabels();
     return true;
   }
@@ -1744,7 +1867,7 @@
         actionBtnHtml = `<button class="btn-mini ${isCap ? 'gold' : ''}" onclick="investOrRescueCity('${country.city_id}', ${s.slot_index}, ${s.cost_coins}, false, '')">투자 (${s.cost_coins}🪙)</button>`;
       }
 
-      return `
+      const rowHtml = `
         <div class="city-slot-row ${dis ? 'disaster-row' : (isCap ? 'capital' : '')} ${s.is_joined ? 'joined' : ''}">
           <div>
             <div style="font-weight:800;color:${dis ? '#fca5a5' : (isCap ? '#fcd34d' : '#f8fafc')};">
@@ -1764,6 +1887,26 @@
           <div>${actionBtnHtml}</div>
         </div>
       `;
+      if (isCap && Array.isArray(country.company_slots) && country.company_slots.length > 0) {
+        const compCards = country.company_slots.map(cs => `
+          <div class="city-slot-row" style="border:1.5px solid #e879f9;background:linear-gradient(90deg, rgba(147,51,234,0.16), rgba(236,72,153,0.14));">
+            <div>
+              <div style="font-weight:900;color:#fdf4ff;">
+                🏭 ${escapeHtml(cs.name)}
+                <span style="color:#f472b6;font-size:11px;">(내 지분 ${cs.my_shares}주 · 총 ${cs.total_shares}주)</span>
+              </div>
+              <div style="font-size:11px;color:#4ade80;margin-top:2px;">
+                1💠 투자 시 +$${Number(cs.daily_usd_per_share || 0).toLocaleString()}/day · 명성 +50점
+              </div>
+            </div>
+            <div>
+              <button class="btn-mini purple" style="background:linear-gradient(90deg,#9333ea,#ec4899);" onclick="investCompanySlot('${country.city_id}', ${cs.index}, '${escapeHtml(cs.name)}', ${Number(cs.daily_coins_per_share || 0)})"><span class="special-coin-badge">💠</span> 1 투자</button>
+            </div>
+          </div>
+        `).join('');
+        return rowHtml + compCards;
+      }
+      return rowHtml;
     }).join('');
 
     const isHere = meData && meData.user && meData.user.current_city_id === country.city_id && !country.needs_start_selection;
@@ -2065,7 +2208,7 @@
             <strong style="color:#f8fafc;">${escapeHtml(u.nickname || '(미생성)')}</strong>
             <span style="color:#94a3b8;font-size:11px;margin-left:4px;">(${escapeHtml(u.email_id || u.email || '')})</span>
           </div>
-          <span style="color:#facc15;font-weight:800;">${Number(u.coins || 0).toLocaleString()} 🪙</span>
+          <span style="font-weight:800;"><span style="color:#f472b6;">${Number(u.special_coins || 0).toLocaleString()} 💠</span> · <span style="color:#facc15;">${Number(u.coins || 0).toLocaleString()} 🪙</span></span>
         </div>
       `).join('');
     } catch (e) {
@@ -2101,6 +2244,130 @@
     await gameAlert(data.message, '코인 반영 완료', '🪙');
     await searchAdminUsers();
     await refreshAll();
+  }
+
+  async function applyAdminAddSpecialCoins() {
+    if (!adminSelectedUserId) {
+      return gameAlert('먼저 목록에서 스페셜코인을 지급할 유저를 선택해 주세요.', '선택 필요', '⚠️');
+    }
+    const addSpecialCoins = Math.floor(Number(document.getElementById('admin-add-special-coins').value));
+    if (!Number.isFinite(addSpecialCoins) || addSpecialCoins === 0) {
+      return gameAlert('+ 할 스페셜코인 수량을 정확히 입력해 주세요.', '수량 확인', '⚠️');
+    }
+    const res = await fetch(`${API}/admin/add-special-coins`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ targetUserId: adminSelectedUserId, addSpecialCoins })
+    });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error || '반영 실패', '오류', '⚠️');
+    playSfx('coin');
+    document.getElementById('admin-add-special-coins').value = '';
+    await gameAlert(data.message, '스페셜코인 반영 완료', '💠');
+    await searchAdminUsers();
+    await refreshAll();
+  }
+
+  let starshipMarker = null;
+  function renderStarshipMarker() {
+    if (!map) return;
+    if (starshipMarker) return;
+    const shipHtml = `
+      <div class="starship-map-marker" title="SpaceX 스타십 투자 (보카치카)">
+        <svg viewBox="0 0 60 64" width="38" height="40">
+          <polygon points="30,3 38,20 22,20" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="22" y="20" width="16" height="28" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+          <polygon points="22,38 14,48 22,48" fill="#475569"/>
+          <polygon points="38,38 46,48 38,48" fill="#475569"/>
+          <polygon points="25,48 35,48 30,61" fill="#f97316"/>
+          <polygon points="27,48 33,48 30,57" fill="#fef08a"/>
+        </svg>
+        <div class="starship-label">🚀 스타십 💠</div>
+      </div>
+    `;
+    const icon = L.divIcon({
+      className: '',
+      html: shipHtml,
+      iconSize: [74, 56],
+      iconAnchor: [37, 46]
+    });
+    starshipMarker = L.marker([25.99, -97.15], { icon, interactive: true, zIndexOffset: 900 }).addTo(map);
+    starshipMarker.on('click', () => { playSfx('click'); openStarshipModal(); });
+  }
+
+  async function openStarshipModal() {
+    playSfx('click');
+    document.getElementById('starship-modal').classList.add('open');
+    const infoBox = document.getElementById('starship-info-box');
+    const listBox = document.getElementById('starship-investors-list');
+    infoBox.textContent = '불러오는 중...';
+    listBox.innerHTML = '';
+    try {
+      const res = await fetch(`${API}/starship`, { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.ok) {
+        infoBox.textContent = data.error || '정보를 불러오지 못했습니다.';
+        return;
+      }
+      infoBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span style="color:#94a3b8;">보유 스페셜코인</span>
+          <strong style="color:#f472b6;">${Number(data.mySpecialCoins || 0).toLocaleString()} 💠</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span style="color:#94a3b8;">내 스타십 투자 지분</span>
+          <strong style="color:#38bdf8;">${Number(data.myShares || 0).toLocaleString()}주 (+$${Number((data.myShares || 0) * data.dailyUsdPerShare).toLocaleString()}/day)</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:#94a3b8;">1💠 투자 혜택</span>
+          <strong style="color:#4ade80;">매일 +${data.dailyCoinsPerShare}🪙 상당 · 명성 +50점</strong>
+        </div>
+      `;
+      if (!data.investors.length) {
+        listBox.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;">아직 투자자가 없습니다. 첫 투자자가 되어 보세요!</div>';
+      } else {
+        listBox.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:#38bdf8;margin-bottom:5px;">🏆 스타십 주요 투자자 (총 ' + data.totalShares + '주)</div>' +
+          data.investors.map((inv, idx) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid #1e293b;"><span>${idx+1}. ${escapeHtml(formatDisplayId(inv.nickname))}</span><strong style="color:#f472b6;">${inv.shares}주 🚀</strong></div>`).join('');
+      }
+    } catch (e) {
+      infoBox.textContent = '서버 연결 오류';
+    }
+  }
+
+  async function investStarship() {
+    const ok = await gameConfirm(
+      '🚀 SpaceX 스타십(보카치카)에 스페셜코인 1개(💠)를 투자하시겠습니까?\n(투자 시 매일 +40코인 상당 달러 생산 & 명성 +50점)',
+      '🚀 스타십 투자 확인',
+      '💠'
+    );
+    if (!ok) return;
+    const res = await fetch(`${API}/starship/invest`, { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error || '투자 실패', '투자 불가', '⚠️');
+    playSfx('coin');
+    await gameAlert(data.message, '스타십 투자 완료', '🚀');
+    await openStarshipModal();
+    await refreshAll();
+  }
+
+  async function investCompanySlot(cityId, companyIndex, companyName, dailyCoins) {
+    const ok = await gameConfirm(
+      `🏭 [${companyName}]에 스페셜코인 1개(💠)를 투자하시겠습니까?\n(투자 시 매일 +${dailyCoins}🪙 상당 달러 생산 & 명성 +50점)`,
+      '🏭 대표 기업 스페셜 투자',
+      '💠'
+    );
+    if (!ok) return;
+    const res = await fetch(`${API}/cities/${encodeURIComponent(cityId)}/company-invest`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ company_index: companyIndex })
+    });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error || '투자 실패', '투자 불가', '⚠️');
+    playSfx('coin');
+    await gameAlert(data.message, '기업 투자 완료', '🏭');
+    await refreshAll();
+    selectCountry(cityId);
   }
 
   function openSettingsModal() {
@@ -2264,7 +2531,7 @@
       listEl.innerHTML = data.rankings.map(r => {
         const medal = r.rank === 1 ? '🥇' : (r.rank === 2 ? '🥈' : (r.rank === 3 ? '🥉' : `${r.rank}위`));
         return `
-          <div class="rank-row ${r.is_me ? 'me' : ''}">
+          <div class="rank-row ${r.is_me ? 'me' : ''}" onclick="openPlayerProfileModal(${r.id})" style="cursor:pointer;" title="클릭하면 상태창을 구경합니다">
             <div>
               <div style="font-weight:800;">
                 <span style="margin-right:4px;">${medal}</span>
