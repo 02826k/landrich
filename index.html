@@ -240,7 +240,7 @@
       padding: 2px 7px; border-radius: 999px; white-space: nowrap;
     }
     #news-ticker-text {
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; flex: 1; min-width: 0;
+      white-space: normal; word-break: keep-all; line-height: 1.35; font-weight: 700; flex: 1; min-width: 0;
     }
     #chat-box {
       pointer-events: auto;
@@ -311,7 +311,7 @@
     }
     #chat-send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     @media (max-width: 768px) {
-      #bottom-left-dock { left: 10px; right: 56px; bottom: 10px; width: auto; max-width: none; }
+      #bottom-left-dock { left: 10px; right: 10px; bottom: 10px; width: auto; max-width: none; }
       #chat-messages { height: 125px; }
       .top-card { padding: 4px 7px; font-size: 11px; }
       .btn-mini { padding: 4px 6px; font-size: 10.5px; }
@@ -1507,7 +1507,6 @@
       zoomControl: false,
       worldCopyJump: true, maxBounds: [[-86, -Infinity], [86, Infinity]], maxBoundsViscosity: 1.0
     });
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri', maxZoom: 8
     }).addTo(map);
