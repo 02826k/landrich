@@ -154,6 +154,18 @@
     .country-label.adj { border: 1.5px dashed #4ade80; }
     .country-label.here { border: 2px solid #facc15; color: #fef08a; }
     .country-label.disaster { border-color: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); }
+    .country-label.top-leader { border: 2px solid #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.85); }
+    .disaster-pulse-ring {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2.5px solid #ef4444;
+      background: rgba(239, 68, 68, 0.22);
+      animation: radarPulse 1.8s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.45); opacity: 0.95; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
 
     #panel {
       width: 405px; max-width: 100vw;
@@ -1511,8 +1523,6 @@
       attribution: '&copy; Esri', maxZoom: 8
     }).addTo(map);
     map.on('zoomend', renderCountryLabels);
-    updateDayNightTerminator();
-    setInterval(updateDayNightTerminator, 5 * 60 * 1000);
 
     try {
       const geoRes = await fetch(WORLD_GEOJSON_URL);
@@ -1767,6 +1777,7 @@
     const data = await res.json();
     if (!data.ok) return false;
     countries = data.cities || [];
+    window.topLeaderId = Number(data.topOwnerId || 0);
     if (Array.isArray(data.news)) {
       worldNews = data.news;
       renderNewsTicker();
@@ -1873,18 +1884,32 @@
       const isHereCountry = !!(meData && meData.user && meData.user.current_city_id === c.city_id && !meData.needsStartSelection);
       if (isHereCountry) cls += ' here';
       if (c.disaster_count > 0) cls += ' disaster';
+      const isTopLeader = Boolean(c.owner_id && window.topLeaderId && Number(c.owner_id) === Number(window.topLeaderId));
+      if (isTopLeader) cls += ' top-leader';
+
+      if (c.disaster_count > 0) {
+        const pulseIcon = L.divIcon({
+          className: '',
+          html: '<div class="disaster-pulse-ring"></div>',
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
+        });
+        labelMarkers.push(L.marker(pos, { icon: pulseIcon, interactive: false, zIndexOffset: -50 }).addTo(map));
+      }
 
       const localName = getLocalizedCountryName(c.city_id, c.name_ko);
       const ownerClean = formatDisplayId(c.owner_name);
-      const ownerTag = c.owner_id && !c.is_mine ? ` · ${escapeHtml(ownerClean)}` : '';
+      const crownTag = isTopLeader ? '👑 ' : '';
+      const ownerTag = c.owner_id && !c.is_mine ? ` · ${crownTag}${escapeHtml(ownerClean)}` : (isTopLeader ? ' · 👑' : '');
+      const stockTag = c.stock_hot ? ' 📈' : '';
       const disTag = c.disaster_count > 0 ? ` ⚠️` : '';
       const labelBg = c.is_mine
         ? ((meData && meData.user && meData.user.country_color) || '#2563eb')
         : (c.owner_id ? (c.owner_color || '#ea580c') : '');
       const myLabelStyle = labelBg ? ` style="background:${labelBg};"` : '';
       const labelHtml = isHereCountry
-        ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(meData.user.avatar, 38, 42)}</div><div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${disTag}</div></div>`
-        : `<div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${disTag}</div>`;
+        ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(meData.user.avatar, 38, 42)}</div><div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div></div>`
+        : `<div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div>`;
       const icon = L.divIcon({
         className: '',
         html: labelHtml,
@@ -2173,9 +2198,11 @@
       headers: authHeaders(),
       body: JSON.stringify({ transport: transportLabel, expected_cost: cost })
     });
+    const fromIdBefore = (meData && meData.user && meData.user.current_city_id) || 'KOR';
     const data = await res.json();
     if (!data.ok) return gameAlert(data.error, '이동 불가', '⚠️');
     playSfx('click');
+    playTravelArcAnimation(fromIdBefore, id, transportLabel);
     await gameAlert(`[${countryName}]에 ${transportLabel}(으)로 도착 완료! (-${data.cost} 코인)`, '방문 시작', transportIcon);
     await refreshAll();
     selectCountry(id);
@@ -2978,37 +3005,6 @@
   // ==========================================
   // 🌓 지구 실시간 낮/밤 그림자 + 국가별 현지 시각 + 실제 거리 계산
   // ==========================================
-  let terminatorLayer = null;
-
-  function updateDayNightTerminator() {
-    if (!map) return;
-    const now = new Date();
-    const startOfYear = Date.UTC(now.getUTCFullYear(), 0, 0);
-    const dayOfYear = (now.getTime() - startOfYear) / 86400000;
-    const declRad = -23.44 * (Math.PI / 180) * Math.cos((2 * Math.PI / 365) * (dayOfYear + 10));
-    const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
-    const subsolarLng = (12 - utcHours) * 15;
-
-    const coords = [];
-    const tanDecl = Math.tan(declRad);
-    for (let lng = -180; lng <= 180; lng += 4) {
-      const ha = ((lng - subsolarLng) * Math.PI) / 180;
-      let lat = Math.atan(-Math.cos(ha) / (tanDecl || 1e-6)) * (180 / Math.PI);
-      lat = Math.max(-85, Math.min(85, lat));
-      coords.push([lat, lng]);
-    }
-    const nightPoleLat = declRad >= 0 ? -85 : 85;
-    const polyCoords = [[nightPoleLat, -180], ...coords, [nightPoleLat, 180]];
-
-    if (terminatorLayer) map.removeLayer(terminatorLayer);
-    terminatorLayer = L.polygon(polyCoords, {
-      fillColor: '#020617',
-      fillOpacity: 0.30,
-      stroke: false,
-      interactive: false
-    }).addTo(map);
-  }
-
   function getCountryLocalTimeStr(lng) {
     const offsetHours = Math.max(-12, Math.min(14, Math.round(Number(lng || 0) / 15)));
     const localMs = Date.now() + offsetHours * 3600 * 1000;
@@ -3025,6 +3021,42 @@
     const dLng = toRad(Number(lng2 || 0) - Number(lng1 || 0));
     const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(Number(lat1 || 0))) * Math.cos(toRad(Number(lat2 || 0))) * Math.sin(dLng / 2) ** 2;
     return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function playTravelArcAnimation(fromId, toId, transportLabel) {
+    if (!map) return;
+    const fObj = countryMap[fromId];
+    const tObj = countryMap[toId];
+    const p1 = polygonCenters[fromId] || (fObj ? [fObj.lat, fObj.lng] : null);
+    const p2 = polygonCenters[toId] || (tObj ? [tObj.lat, tObj.lng] : null);
+    if (!p1 || !p2) return;
+
+    const arcPoints = [];
+    const steps = 28;
+    const dLat = p2[0] - p1[0];
+    const dLng = p2[1] - p1[1];
+    const dist = Math.sqrt(dLat * dLat + dLng * dLng);
+    const curveHeight = Math.min(22, dist * 0.25);
+
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const lat = p1[0] + dLat * t + Math.sin(Math.PI * t) * curveHeight;
+      const lng = p1[1] + dLng * t;
+      arcPoints.push([lat, lng]);
+    }
+    const lineColor = transportLabel === '비행기' ? '#38bdf8' : (transportLabel === '기차' ? '#facc15' : '#4ade80');
+    const arcLine = L.polyline([], { color: lineColor, weight: 3.5, opacity: 0.9, dashArray: '7, 6' }).addTo(map);
+    map.flyTo(p2, Math.max(3, map.getZoom()), { duration: 1.0 });
+
+    let idx = 0;
+    const anim = setInterval(() => {
+      idx += 2;
+      arcLine.setLatLngs(arcPoints.slice(0, Math.min(arcPoints.length, idx)));
+      if (idx >= arcPoints.length) {
+        clearInterval(anim);
+        setTimeout(() => { if (map.hasLayer(arcLine)) map.removeLayer(arcLine); }, 1400);
+      }
+    }, 35);
   }
 
   (async function boot() {
