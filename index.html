@@ -1487,7 +1487,7 @@
   async function initMapOnce() {
     if (map) return;
     map = L.map('map', {
-      center: [36, 127], zoom: 3, minZoom: 2, maxZoom: 4,
+      center: [36, 127], zoom: 3, minZoom: 2, maxZoom: 8,
       zoomControl: false,
       worldCopyJump: true, maxBounds: [[-86, -Infinity], [86, Infinity]], maxBoundsViscosity: 1.0
     });
