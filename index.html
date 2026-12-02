@@ -881,25 +881,45 @@
   </div>
 </div>
 
-<!-- 📈 코인 시세 차트 모달 -->
+<!-- 📈 코인 & 스페셜코인 시세 일차트 모달 -->
 <div class="modal-bg" id="coin-chart-modal">
-  <div class="modal-box" style="max-width:500px;">
+  <div class="modal-box" style="max-width:780px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;">📈 코인 일차트</h3>
-      <button class="close-btn" onclick="closeModal('coin-chart-modal')">×</button>
+      <h3 style="margin:0;">📈 코인 · 스페셜코인 일차트</h3>
+      <button class="close-btn" onclick="closeModal('coin-chart-modal')">✕</button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
-      <div>
-        <div style="font-size:12px;color:#94a3b8;">종목명</div>
-        <div style="font-size:16px;font-weight:900;color:#facc15;">🪙 코인</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:10px;">
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px;color:#94a3b8;">실시간 BTC 시세 연동</div>
+            <div style="font-size:15px;font-weight:900;color:#facc15;">🪙 코인</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:16px;font-weight:900;color:#4ade80;" id="chart-current-usd">$0</div>
+            <div style="font-size:11.5px;font-weight:700;" id="chart-change-pct">0.00%</div>
+          </div>
+        </div>
+        <div style="position:relative;height:210px;">
+          <canvas id="coin-chart-canvas"></canvas>
+        </div>
       </div>
-      <div style="text-align:right;">
-        <div style="font-size:18px;font-weight:900;color:#4ade80;" id="chart-current-usd">$183,100</div>
-        <div style="font-size:12px;font-weight:700;" id="chart-change-pct">0.00%</div>
+
+      <div style="background:#0f172a;border:1.5px solid #e879f9;border-radius:10px;padding:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px;color:#f5d0fe;">실시간 02826K 시세 연동</div>
+            <div style="font-size:15px;font-weight:900;color:#f472b6;"><span class="special-coin-badge">💠</span> 스페셜코인</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:16px;font-weight:900;color:#38bdf8;" id="sp-chart-current-usd">$0</div>
+            <div style="font-size:11.5px;font-weight:700;" id="sp-chart-change-pct">0.00%</div>
+          </div>
+        </div>
+        <div style="position:relative;height:210px;">
+          <canvas id="special-coin-chart-canvas"></canvas>
+        </div>
       </div>
-    </div>
-    <div style="position:relative;height:240px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;">
-      <canvas id="coin-chart-canvas"></canvas>
     </div>
     <button class="action btn-secondary" style="width:100%;margin-top:12px;" onclick="closeModal('coin-chart-modal')">닫기</button>
   </div>
@@ -977,7 +997,8 @@
   const SERVER_ORIGIN = 'https://02826k.duckdns.org';
   const API = SERVER_ORIGIN + '/api/landrich';
   const TOKEN_KEY = 'landrich_google_token';
-  let COIN_USD = 183100;
+  let COIN_USD = 60000;
+  let SPECIAL_COIN_USD = 184100;
   const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
 
   // 게임 중앙 커스텀 알림/확인 모달 함수 (Enter/Space=확인, ESC=취소)
@@ -1360,6 +1381,7 @@
   let liveUsdBase = 0, liveDailyUsd = 0, liveSyncTime = Date.now(), liveTicker = null;
   let worldNews = [], newsIndex = 0, newsRotateTimer = null;
   let coinChartInstance = null;
+  let specialCoinChartInstance = null;
 
   function formatDisplayId(str) {
     return String(str ?? '').replace(/@gmail\.com$/i, '').split('@')[0];
@@ -1545,6 +1567,7 @@
     if (!data.ok) return false;
     meData = data;
     if (data.coinUsdRate) COIN_USD = Number(data.coinUsdRate);
+    if (data.specialCoinUsdRate) SPECIAL_COIN_USD = Number(data.specialCoinUsdRate);
     const u = data.user;
 
     const displayNick = u.nickname ? formatDisplayId(u.nickname) : '신규지휘관';
@@ -1639,7 +1662,7 @@
     const ownedNames = (profile.ownedCountries || []).map(c => getLocalizedCountryName(c.city_id, c.name_ko));
     document.getElementById('st-owned-names').textContent = ownedNames.length > 0 ? ownedNames.join(', ') : '없음';
 
-    const coinUsd = Number(u.coins || 0) * COIN_USD;
+    const coinUsd = (Number(u.coins || 0) * COIN_USD) + (Number(u.special_coins || 0) * SPECIAL_COIN_USD);
     const prodUsd = isReadOnly ? Number(profile.producedUsd || 0) : getCurrentLiveProducedUsd();
     document.getElementById('st-usd').textContent = `$${(coinUsd + prodUsd).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
     document.getElementById('st-coins').textContent = `${Number(u.coins || 0).toLocaleString()} 🪙`;
@@ -2411,25 +2434,27 @@
   document.addEventListener('fullscreenchange', updateFullscreenButtonLabel);
   document.addEventListener('webkitfullscreenchange', updateFullscreenButtonLabel);
 
-  function renderCoinChartCanvas(history, pct) {
+  function drawSingleChart(canvasId, prevInst, label, history, pct, upColor, downColor) {
     const labels = history.map(p => {
       if (p.date && p.date.length >= 10) return p.date.slice(5).replace('-', '/');
       const d = new Date(p.ts);
       return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
     });
     const values = history.map(p => p.price_usd);
-    const canvas = document.getElementById('coin-chart-canvas');
-    if (coinChartInstance) coinChartInstance.destroy();
+    const canvas = document.getElementById(canvasId);
+    if (prevInst) prevInst.destroy();
     if (window.Chart && canvas) {
-      coinChartInstance = new Chart(canvas.getContext('2d'), {
+      const color = pct >= 0 ? upColor : downColor;
+      const bg = pct >= 0 ? 'rgba(74, 222, 128, 0.14)' : 'rgba(248, 113, 113, 0.14)';
+      return new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: {
           labels,
           datasets: [{
-            label: '코인 ($)',
+            label,
             data: values,
-            borderColor: pct >= 0 ? '#4ade80' : '#f87171',
-            backgroundColor: pct >= 0 ? 'rgba(74, 222, 128, 0.14)' : 'rgba(248, 113, 113, 0.14)',
+            borderColor: color,
+            backgroundColor: bg,
             borderWidth: 2,
             pointRadius: 4,
             fill: true,
@@ -2447,39 +2472,55 @@
         }
       });
     }
+    return null;
   }
 
   async function openCoinChartModal() {
     playSfx('click');
     document.getElementById('coin-chart-modal').classList.add('open');
     document.getElementById('chart-current-usd').textContent = `$${COIN_USD.toLocaleString()}`;
+    document.getElementById('sp-chart-current-usd').textContent = `$${SPECIAL_COIN_USD.toLocaleString()}`;
     const pctEl = document.getElementById('chart-change-pct');
+    const spPctEl = document.getElementById('sp-chart-change-pct');
     pctEl.textContent = '';
+    spPctEl.textContent = '';
 
-    let history = [];
-    let pct = 0;
+    const kst = new Date(Date.now() + 9 * 3600 * 1000);
+    const todayStr = kst.toISOString().slice(0, 10);
+    let coinHist = [{ date: todayStr, ts: Date.now(), price_usd: COIN_USD }];
+    let coinPct = 0;
+    let spHist = [{ date: todayStr, ts: Date.now(), price_usd: SPECIAL_COIN_USD }];
+    let spPct = 0;
+
     try {
       const res = await fetch(API + '/coin-chart', { headers: authHeaders() });
       if (res.ok) {
         const data = await res.json();
         if (data && data.ok) {
-          COIN_USD = Number(data.currentUsd || COIN_USD);
-          document.getElementById('chart-current-usd').textContent = `$${COIN_USD.toLocaleString()}`;
-          pct = Number(data.changePct || 0);
-          history = Array.isArray(data.history) ? data.history : [];
+          if (data.coin) {
+            COIN_USD = Number(data.coin.currentUsd || COIN_USD);
+            coinPct = Number(data.coin.changePct || 0);
+            if (Array.isArray(data.coin.history) && data.coin.history.length) coinHist = data.coin.history;
+          }
+          if (data.specialCoin) {
+            SPECIAL_COIN_USD = Number(data.specialCoin.currentUsd || SPECIAL_COIN_USD);
+            spPct = Number(data.specialCoin.changePct || 0);
+            if (Array.isArray(data.specialCoin.history) && data.specialCoin.history.length) spHist = data.specialCoin.history;
+          }
         }
       }
     } catch (e) {}
 
-    if (history.length === 0) {
-      const kst = new Date(Date.now() + 9 * 3600 * 1000);
-      const todayStr = kst.toISOString().slice(0, 10);
-      history = [{ date: todayStr, ts: Date.now(), price_usd: COIN_USD }];
-    }
+    document.getElementById('chart-current-usd').textContent = `$${COIN_USD.toLocaleString()}`;
+    pctEl.textContent = `${coinPct >= 0 ? '▲ +' : '▼ '}${coinPct.toFixed(2)}%`;
+    pctEl.style.color = coinPct >= 0 ? '#4ade80' : '#f87171';
 
-    pctEl.textContent = `${pct >= 0 ? '▲ +' : '▼ '}${pct.toFixed(2)}%`;
-    pctEl.style.color = pct >= 0 ? '#4ade80' : '#f87171';
-    renderCoinChartCanvas(history, pct);
+    document.getElementById('sp-chart-current-usd').textContent = `$${SPECIAL_COIN_USD.toLocaleString()}`;
+    spPctEl.textContent = `${spPct >= 0 ? '▲ +' : '▼ '}${spPct.toFixed(2)}%`;
+    spPctEl.style.color = spPct >= 0 ? '#38bdf8' : '#f87171';
+
+    coinChartInstance = drawSingleChart('coin-chart-canvas', coinChartInstance, '코인 ($)', coinHist, coinPct, '#4ade80', '#f87171');
+    specialCoinChartInstance = drawSingleChart('special-coin-chart-canvas', specialCoinChartInstance, '스페셜코인 ($)', spHist, spPct, '#38bdf8', '#f87171');
   }
 
   function renderNewsTicker() {
