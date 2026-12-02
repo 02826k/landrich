@@ -901,7 +901,7 @@
   let COIN_USD = 183100;
   const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
 
-  // 게임 중앙 커스텀 알림/확인 모달 함수 (웹 기본 alert/confirm 완전 대체)
+  // 게임 중앙 커스텀 알림/확인 모달 함수 (Enter/Space=확인, ESC=취소)
   function gameAlert(msg, title = '알림', icon = '🌍') {
     return new Promise(resolve => {
       const bg = document.getElementById('game-dialog-bg');
@@ -911,11 +911,21 @@
       const btns = document.getElementById('gd-btns');
       btns.innerHTML = `<button class="gd-btn-ok" id="gd-ok-btn">확인</button>`;
       bg.classList.add('open');
-      document.getElementById('gd-ok-btn').onclick = () => {
+      const close = () => {
+        document.removeEventListener('keydown', onKey, true);
         playSfx('click');
         bg.classList.remove('open');
         resolve(true);
       };
+      const onKey = (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        }
+      };
+      document.addEventListener('keydown', onKey, true);
+      document.getElementById('gd-ok-btn').onclick = close;
     });
   }
 
@@ -931,16 +941,26 @@
         <button class="gd-btn-ok" id="gd-yes-btn">확인</button>
       `;
       bg.classList.add('open');
-      document.getElementById('gd-cancel-btn').onclick = () => {
+      const finish = (val) => {
+        document.removeEventListener('keydown', onKey, true);
         playSfx('click');
         bg.classList.remove('open');
-        resolve(false);
+        resolve(val);
       };
-      document.getElementById('gd-yes-btn').onclick = () => {
-        playSfx('click');
-        bg.classList.remove('open');
-        resolve(true);
+      const onKey = (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(true);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(false);
+        }
       };
+      document.addEventListener('keydown', onKey, true);
+      document.getElementById('gd-cancel-btn').onclick = () => finish(false);
+      document.getElementById('gd-yes-btn').onclick = () => finish(true);
     });
   }
 
@@ -1762,8 +1782,14 @@
     } else if (country.my_queue_pos > 0) {
       primaryActionHtml = `<div style="background:rgba(37,99,235,0.2);border:1.5px solid #38bdf8;border-radius:8px;padding:10px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#fde047;">📋 도전 대기열 등록됨 · 내 순번: ${country.my_queue_pos}번 / 총 ${country.queue_total}명</div>`;
     } else {
-      const qInfo = country.queue_total > 0 ? ` · 대기 ${country.queue_total}명` : '';
-      primaryActionHtml = `<button class="action btn-challenge" onclick="challengeCountry('${country.city_id}')">🎲 대통령 도전 대결 신청 (${duelCost}🪙${qInfo})</button>`;
+      const invCnt = country.invested_count || 0;
+      const totCnt = country.tenant_slots || (country.city_slots ? country.city_slots.length : 1);
+      if (invCnt < totCnt) {
+        primaryActionHtml = `<button class="action btn-secondary" disabled>🔒 전 시티 투자 시 대통령 도전 가능 (${invCnt} / ${totCnt} 완료)</button>`;
+      } else {
+        const qInfo = country.queue_total > 0 ? ` · 대기 ${country.queue_total}명` : '';
+        primaryActionHtml = `<button class="action btn-challenge" onclick="challengeCountry('${country.city_id}')">🎲 대통령 도전 대결 신청 (${duelCost}🪙${qInfo})</button>`;
+      }
     }
 
     document.getElementById('panel-body').innerHTML = `
