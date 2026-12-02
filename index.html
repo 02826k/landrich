@@ -195,27 +195,101 @@
       background: rgba(220, 38, 38, 0.14);
     }
 
+    #bottom-left-dock {
+      position: absolute; bottom: 14px; left: 12px; z-index: 1000;
+      width: 350px; max-width: calc(100vw - 24px);
+      display: flex; flex-direction: column; gap: 6px;
+      pointer-events: none;
+    }
     #news-ticker {
-      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 1000;
-      width: max-content; max-width: min(680px, calc(100vw - 260px));
+      pointer-events: auto;
+      width: 100%;
       background: rgba(15, 23, 42, 0.95); border: 1.5px solid #38bdf8;
-      border-radius: 999px; padding: 10px 20px;
-      display: flex; align-items: center; gap: 10px;
-      font-size: 13.5px; color: #f8fafc; cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+      border-radius: 12px; padding: 8px 12px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12.5px; color: #f8fafc; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
       backdrop-filter: blur(8px);
     }
     #news-ticker:hover { border-color: #facc15; }
     .news-badge {
-      background: #dc2626; color: #fff; font-size: 12px; font-weight: 800;
-      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+      background: #dc2626; color: #fff; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
     }
     #news-ticker-text {
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; flex: 1; min-width: 0;
     }
+    #chat-box {
+      pointer-events: auto;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.93);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+      backdrop-filter: blur(8px);
+    }
+    #chat-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 11px;
+      background: rgba(30, 41, 59, 0.95);
+      border-bottom: 1px solid #334155;
+      font-size: 12px; font-weight: 800; color: #38bdf8;
+      cursor: pointer; user-select: none;
+    }
+    #chat-toggle-btn {
+      background: #334155; color: #e2e8f0; border: none; border-radius: 6px;
+      padding: 2px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    #chat-body {
+      display: flex; flex-direction: column;
+    }
+    #chat-box.collapsed #chat-body { display: none; }
+    #chat-messages {
+      height: 165px; overflow-y: auto; padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 5px;
+      font-size: 12px; line-height: 1.4;
+    }
+    .chat-row {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      border-radius: 8px; padding: 5px 8px;
+      cursor: pointer; word-break: break-word;
+    }
+    .chat-row:hover { border-color: #38bdf8; }
+    .chat-row.mine {
+      background: rgba(29, 78, 216, 0.25);
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+    .chat-sender {
+      font-weight: 800; color: #facc15; margin-right: 5px; font-size: 11.5px;
+    }
+    .chat-row.mine .chat-sender { color: #60a5fa; }
+    .chat-text { color: #f1f5f9; }
+    .chat-orig-tag {
+      font-size: 10px; color: #94a3b8; margin-left: 4px;
+    }
+    #chat-form {
+      display: flex; gap: 6px; padding: 7px 8px;
+      border-top: 1px solid #334155; background: rgba(15, 23, 42, 0.98);
+    }
+    #chat-input {
+      flex: 1; min-width: 0;
+      background: #0f172a; color: #f8fafc;
+      border: 1px solid #475569; border-radius: 8px;
+      padding: 6px 9px; font-size: 12px; outline: none;
+    }
+    #chat-input:focus { border-color: #38bdf8; }
+    #chat-send-btn {
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
+    #chat-send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     @media (max-width: 768px) {
-      #news-ticker { left: 12px; right: 12px; bottom: 12px; transform: none; width: auto; max-width: none; padding: 9px 14px; font-size: 12.5px; }
-      #legend { bottom: 64px; }
+      #bottom-left-dock { left: 10px; right: 10px; bottom: 10px; width: auto; max-width: none; }
+      #chat-messages { height: 130px; }
     }
     .rank-row {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -223,13 +297,7 @@
       padding: 9px 11px; margin-bottom: 7px; font-size: 12px;
     }
     .rank-row.me { border-color: #38bdf8; background: rgba(37, 99, 235, 0.16); }
-    #legend {
-      position: absolute; bottom: 28px; left: 12px; z-index: 1000;
-      background: rgba(15, 23, 42, 0.92); border: 1px solid #334155;
-      border-radius: 10px; padding: 8px 12px; font-size: 11px;
-    }
-    .legend-item { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
-    .legend-color { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); }
+
 
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.8);
@@ -541,16 +609,26 @@
     <div class="panel-body" id="panel-body"></div>
   </div>
 
-  <div id="legend">
-    <div class="legend-item"><div class="legend-color" id="lg-mine-color" style="background:#2563eb"></div><span id="lg-mine">내 국가</span></div>
-    <div class="legend-item"><div class="legend-color" style="background:#ea580c"></div><span id="lg-enemy">상대/AI 국가 (주황)</span></div>
-    <div class="legend-item"><div class="legend-color" style="background:#16a34a"></div><span id="lg-neutral">중립 국가 (초록)</span></div>
-    <div class="legend-item"><div class="legend-color" style="border:1.5px dashed #4ade80"></div><span>육지 인접국 (점선 테두리)</span></div>
-  </div>
-
-  <div id="news-ticker" onclick="onNewsTickerClick()" title="클릭하면 해당 국가로 이동합니다">
-    <span class="news-badge">📡 세계 속보</span>
-    <span id="news-ticker-text">실시간 세계 뉴스를 불러오는 중...</span>
+  <div id="bottom-left-dock">
+    <div id="news-ticker" onclick="onNewsTickerClick()" title="클릭하면 해당 국가로 이동합니다">
+      <span class="news-badge">📡 세계 속보</span>
+      <span id="news-ticker-text">실시간 세계 뉴스를 불러오는 중...</span>
+    </div>
+    <div id="chat-box">
+      <div id="chat-header" onclick="toggleChatBox()">
+        <span>💬 글로벌 채팅 · 자동번역</span>
+        <button type="button" id="chat-toggle-btn">접기</button>
+      </div>
+      <div id="chat-body">
+        <div id="chat-messages">
+          <div style="color:#64748b;font-size:11.5px;text-align:center;padding:12px 0;">채팅을 불러오는 중...</div>
+        </div>
+        <form id="chat-form" onsubmit="sendChatMessage(event)">
+          <input id="chat-input" type="text" maxlength="200" placeholder="메시지 입력 (각국 언어로 자동번역)..." autocomplete="off" />
+          <button id="chat-send-btn" type="submit">전송</button>
+        </form>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1008,6 +1086,7 @@
     applyTranslations();
     renderCountryLabels();
     if (selectedId) selectCountry(selectedId);
+    if (getToken() && typeof initChat === 'function') initChat();
   }
 
   function applyTranslations() {
@@ -1017,9 +1096,6 @@
     document.getElementById('btn-shop').textContent = t('shop');
     document.getElementById('btn-duel-list').textContent = t('duel');
     document.getElementById('txt-start-banner').textContent = t('startBanner');
-    document.getElementById('lg-mine').textContent = t('lgMine');
-    document.getElementById('lg-enemy').textContent = t('lgEnemy');
-    document.getElementById('lg-neutral').textContent = t('lgNeutral');
     document.getElementById('txt-settings-title').textContent = t('settings');
     document.getElementById('txt-sfx-label').textContent = t('sfx');
     document.getElementById('txt-bgm-label').textContent = t('bgm');
@@ -1139,6 +1215,7 @@
   function logoutUser() {
     clearToken();
     if (syncTimer) clearInterval(syncTimer);
+    if (chatEventSource) { chatEventSource.close(); chatEventSource = null; }
     location.reload();
   }
 
@@ -1184,6 +1261,7 @@
     }
     if (syncTimer) clearInterval(syncTimer);
     syncTimer = setInterval(refreshAll, 10000);
+    initChat();
 
     if (liveTicker) clearInterval(liveTicker);
     liveTicker = setInterval(updateLiveUsdTicker, 1000);
@@ -1959,6 +2037,118 @@
   function googleTranslateElementInit() {
     if (window.google && google.translate) {
       new google.translate.TranslateElement({ pageLanguage: 'ko', autoDisplay: false }, 'google_translate_element');
+    }
+  }
+
+  // ==========================================
+  // 💬 글로벌 자동번역 실시간 채팅 (SSE 이벤트 수신)
+  // ==========================================
+  let chatEventSource = null;
+  let chatMessagesList = [];
+
+  function toggleChatBox() {
+    const box = document.getElementById('chat-box');
+    const btn = document.getElementById('chat-toggle-btn');
+    if (!box || !btn) return;
+    const collapsed = box.classList.toggle('collapsed');
+    btn.textContent = collapsed ? '열기' : '접기';
+  }
+
+  function renderChatMessages() {
+    const container = document.getElementById('chat-messages');
+    if (!container) return;
+    if (!chatMessagesList.length) {
+      container.innerHTML = '<div style="color:#64748b;font-size:11.5px;text-align:center;padding:12px 0;">첫 채팅을 남겨보세요! (모든 나라 말로 자동 번역됩니다)</div>';
+      return;
+    }
+    const myId = meData && meData.user ? Number(meData.user.id) : 0;
+    container.innerHTML = chatMessagesList.map((m, idx) => {
+      const isMine = myId && Number(m.user_id) === myId;
+      const flag = m.country_id ? getFlagEmoji(m.country_id) : '🌍';
+      const showOrig = Boolean(m._showOriginal);
+      const displayText = showOrig ? m.original_text : (m.translated_text || m.original_text);
+      const hasDiff = m.translated_text && m.original_text && m.translated_text !== m.original_text;
+      const tag = hasDiff ? `<span class="chat-orig-tag">${showOrig ? '[번역보기]' : '[원문보기]'}</span>` : '';
+      return `
+        <div class="chat-row ${isMine ? 'mine' : ''}" onclick="toggleChatOriginal(${idx})" title="클릭하면 원문/번역 전환">
+          <span class="chat-sender">${flag} ${escapeHtml(formatDisplayId(m.nickname))}</span>
+          <span class="chat-text">${escapeHtml(displayText)}</span>${tag}
+        </div>
+      `;
+    }).join('');
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function toggleChatOriginal(idx) {
+    if (!chatMessagesList[idx]) return;
+    chatMessagesList[idx]._showOriginal = !chatMessagesList[idx]._showOriginal;
+    renderChatMessages();
+  }
+
+  async function loadRecentChat() {
+    try {
+      const res = await fetch(`${API}/chat/recent?lang=${encodeURIComponent(curLang)}`, { headers: authHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.messages)) {
+        chatMessagesList = data.messages;
+        renderChatMessages();
+      }
+    } catch (e) {}
+  }
+
+  function connectChatStream() {
+    if (chatEventSource) {
+      chatEventSource.close();
+      chatEventSource = null;
+    }
+    const token = getToken();
+    if (!token) return;
+    const url = `${API}/chat/stream?token=${encodeURIComponent(token)}&lang=${encodeURIComponent(curLang)}`;
+    chatEventSource = new EventSource(url);
+    chatEventSource.addEventListener('chat_msg', (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (!chatMessagesList.some(x => x.id === msg.id)) {
+          chatMessagesList.push(msg);
+          if (chatMessagesList.length > 50) chatMessagesList = chatMessagesList.slice(-50);
+          renderChatMessages();
+        }
+      } catch (e) {}
+    });
+  }
+
+  async function initChat() {
+    await loadRecentChat();
+    connectChatStream();
+  }
+
+  async function sendChatMessage(e) {
+    if (e) e.preventDefault();
+    const input = document.getElementById('chat-input');
+    const btn = document.getElementById('chat-send-btn');
+    if (!input || !btn) return;
+    const text = input.value.trim();
+    if (!text) return;
+
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${API}/chat`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ text, lang: curLang })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        await gameAlert(data.error || '채팅 전송 실패', '채팅 안내', '💬');
+      } else {
+        input.value = '';
+      }
+    } catch (err) {
+      await gameAlert('서버 연결 오류로 채팅을 보내지 못했습니다.', '오류', '⚠️');
+    } finally {
+      btn.disabled = false;
+      input.focus();
     }
   }
 
