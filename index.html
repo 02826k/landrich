@@ -2811,6 +2811,7 @@
       return;
     }
     const myId = meData && meData.user ? Number(meData.user.id) : 0;
+    const isAdmin = Boolean(meData && meData.isAdmin);
     container.innerHTML = chatMessagesList.map((m, idx) => {
       const isMine = myId && Number(m.user_id) === myId;
       const flag = m.country_id ? getFlagEmoji(m.country_id) : '🌍';
@@ -2818,9 +2819,12 @@
       const displayText = showOrig ? m.original_text : (m.translated_text || m.original_text);
       const hasDiff = m.translated_text && m.original_text && m.translated_text !== m.original_text;
       const tag = hasDiff ? `<span class="chat-orig-tag">${showOrig ? '[번역보기]' : '[원문보기]'}</span>` : '';
+      const delBtn = isAdmin
+        ? `<button type="button" onclick="event.stopPropagation(); deleteAdminChat(${m.id})" title="관리자 채팅 삭제" style="float:right;background:#991b1b;color:#fff;border:none;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;margin-left:5px;">🗑️</button>`
+        : '';
       return `
         <div class="chat-row ${isMine ? 'mine' : ''}" onclick="toggleChatOriginal(${idx})" title="클릭하면 원문/번역 전환">
-          <span class="chat-sender">${flag} ${escapeHtml(formatDisplayId(m.nickname))}</span>
+          ${delBtn}<span class="chat-sender">${flag} ${escapeHtml(formatDisplayId(m.nickname))}</span>
           <span class="chat-text">${escapeHtml(displayText)}</span>${tag}
         </div>
       `;
@@ -2865,6 +2869,34 @@
         }
       } catch (e) {}
     });
+    chatEventSource.addEventListener('chat_del', (ev) => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (d && d.id) {
+          chatMessagesList = chatMessagesList.filter(x => Number(x.id) !== Number(d.id));
+          renderChatMessages();
+        }
+      } catch (e) {}
+    });
+  }
+
+  async function deleteAdminChat(msgId) {
+    if (!meData || !meData.isAdmin) return;
+    const ok = await gameConfirm('이 채팅 메시지를 삭제하시겠습니까?\n(모든 유저 화면에서 즉시 삭제됩니다)', '🗑️ 관리자 채팅 삭제', '🗑️');
+    if (!ok) return;
+    try {
+      const res = await fetch(`${API}/admin/chat/delete`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ messageId: msgId })
+      });
+      const data = await res.json();
+      if (!data.ok) return gameAlert(data.error || '삭제 실패', '오류', '⚠️');
+      chatMessagesList = chatMessagesList.filter(x => Number(x.id) !== Number(msgId));
+      renderChatMessages();
+    } catch (e) {
+      gameAlert('서버 연결 오류', '오류', '⚠️');
+    }
   }
 
   async function initChat() {
