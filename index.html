@@ -1790,8 +1790,34 @@
     };
   }
 
+  function ensureKoreaIslandsInGeoJson() {
+    if (!worldGeoData || !Array.isArray(worldGeoData.features) || worldGeoData._koreaIslandsAdded) return;
+    worldGeoData._koreaIslandsAdded = true;
+    const korFeature = worldGeoData.features.find(f => f.id === 'KOR' || (f.properties && (f.properties.ISO_A3 === 'KOR' || f.properties.name === 'South Korea' || f.properties.name === 'Korea, Republic of')));
+    if (!korFeature || !korFeature.geometry) return;
+
+    // 제주도 폴리곤 + 독도(동도·서도) 폴리곤 추가
+    const jejuRing = [
+      [126.16, 33.30], [126.28, 33.48], [126.55, 33.56], [126.86, 33.52],
+      [126.97, 33.38], [126.82, 33.24], [126.52, 33.21], [126.25, 33.23], [126.16, 33.30]
+    ];
+    const dokdoRing = [
+      [131.78, 37.20], [131.96, 37.20], [131.96, 37.29], [131.78, 37.29], [131.78, 37.20]
+    ];
+
+    if (korFeature.geometry.type === 'Polygon') {
+      korFeature.geometry = {
+        type: 'MultiPolygon',
+        coordinates: [korFeature.geometry.coordinates, [jejuRing], [dokdoRing]]
+      };
+    } else if (korFeature.geometry.type === 'MultiPolygon') {
+      korFeature.geometry.coordinates.push([jejuRing], [dokdoRing]);
+    }
+  }
+
   function renderWorldPolygons() {
     if (!worldGeoData) return;
+    ensureKoreaIslandsInGeoJson();
     if (geoJsonLayer) map.removeLayer(geoJsonLayer);
     polygonCenters = {};
     const USE_DB_CENTER = new Set(['RUS','USA','FRA','NOR','GBR','NLD','DNK','IDN','PHL','JPN','CAN','CHL','GRL','ATA']);
@@ -1853,11 +1879,36 @@
       m.on('click', () => { playSfx('click'); selectCountry(c.city_id); });
       labelMarkers.push(m);
     });
+
+    // 한국(KOR) 선택 중이거나 4배 이상 확대 시 제주도·독도 표시
+    const korCountry = countryMap['KOR'];
+    if (korCountry && (zoom >= 4 || selectedId === 'KOR')) {
+      const korBg = korCountry.is_mine
+        ? ((meData && meData.user && meData.user.country_color) || '#2563eb')
+        : (korCountry.owner_id ? (korCountry.owner_color || '#ea580c') : 'rgba(22, 163, 74, 0.9)');
+      const korBorder = selectedId === 'KOR' ? '#facc15' : '#93c5fd';
+      const islands = [
+        { name: '제주도', pos: [33.38, 126.55] },
+        { name: '🇰🇷 독도', pos: [37.24, 131.87] }
+      ];
+      islands.forEach(isl => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="country-label" style="background:${korBg};border:1.5px solid ${korBorder};font-size:10px;padding:1px 5px;">${isl.name}</div>`,
+          iconSize: [64, 18],
+          iconAnchor: [32, 9]
+        });
+        const im = L.marker(isl.pos, { icon, interactive: true }).addTo(map);
+        im.on('click', () => { playSfx('click'); selectCountry('KOR'); });
+        labelMarkers.push(im);
+      });
+    }
   }
 
   async function selectCountry(countryId) {
     selectedId = countryId;
     if (geoJsonLayer) geoJsonLayer.setStyle(getCountryStyle);
+    renderCountryLabels();
     document.getElementById('panel').classList.remove('hidden');
 
     try {
@@ -2003,6 +2054,7 @@
     document.getElementById('panel').classList.add('hidden');
     selectedId = null;
     if (geoJsonLayer) geoJsonLayer.setStyle(getCountryStyle);
+    renderCountryLabels();
   }
 
   async function chooseStartCountry(id) {
