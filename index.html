@@ -1511,7 +1511,7 @@
       return;
     }
     if (syncTimer) clearInterval(syncTimer);
-    syncTimer = setInterval(refreshAll, 10000);
+    syncTimer = setInterval(() => { if (!document.hidden) refreshAll(); }, 30000);
     initChat();
 
     if (liveTicker) clearInterval(liveTicker);
@@ -1755,10 +1755,18 @@
     countryMap = {};
     countries.forEach(c => { countryMap[c.city_id] = c; });
 
-    if (!geoJsonLayer) renderWorldPolygons();
-    else geoJsonLayer.setStyle(getCountryStyle);
-    renderStarshipMarker();
-    renderCountryLabels();
+    const sig = countries.map(c => `${c.city_id}:${c.owner_id||0}:${c.disaster_count||0}:${c.is_adjacent_to_me?1:0}:${c.owner_color||''}`).join('|') + '@' + ((meData && meData.user && meData.user.current_city_id) || '') + '@' + ((meData && meData.user && meData.user.country_color) || '');
+    if (!geoJsonLayer) {
+      renderWorldPolygons();
+      renderStarshipMarker();
+      renderCountryLabels();
+      window._lastMapSig = sig;
+    } else if (window._lastMapSig !== sig) {
+      window._lastMapSig = sig;
+      geoJsonLayer.setStyle(getCountryStyle);
+      renderStarshipMarker();
+      renderCountryLabels();
+    }
     return true;
   }
 
