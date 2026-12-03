@@ -154,6 +154,39 @@
     .country-label.adj { border: 1.5px dashed #4ade80; }
     .country-label.here { border: 2px solid #facc15; color: #fef08a; }
     .country-label.disaster { border-color: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); }
+    .city-cap-label {
+      background: rgba(120, 53, 15, 0.94);
+      border: 1.5px solid #facc15;
+      border-radius: 7px;
+      padding: 2px 7px;
+      color: #fef08a;
+      font-size: 10.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(250, 204, 21, 0.55);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .city-dot-wrap {
+      display: flex; align-items: center; gap: 4px;
+      pointer-events: auto; cursor: pointer;
+    }
+    .city-dot-pin {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #38bdf8; border: 1.5px solid #fff;
+      box-shadow: 0 0 6px #38bdf8;
+      flex-shrink: 0;
+    }
+    .city-dot-label {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #38bdf8;
+      border-radius: 999px;
+      padding: 1px 7px;
+      color: #e0f2fe;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
     .country-label.top-leader { border: 2px solid #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.85); }
     .disaster-pulse-ring {
       width: 44px; height: 44px; border-radius: 50%;
@@ -714,7 +747,7 @@
         <button class="btn-mini" onclick="zoomWorld()" id="btn-world">🌐 세계전도</button>
         <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
         <button class="btn-mini teal" onclick="openCoinChartModal()">📈 차트</button>
-        <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list" title="6시간마다 자동 정산 (클릭하여 대결현황 보기)">🎲 --:--:--</button>
+        <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list" title="최근 주사위 대결 기록 보기">🎲 대결 기록</button>
         <button class="btn-mini gold" onclick="openRankingModal()" id="btn-ranking">🏆 랭킹</button>
         <button class="btn-mini gold" id="btn-daily" onclick="claimDailyIncome()" disabled>정산</button>
       </div>
@@ -856,6 +889,15 @@
     </div>
 
 
+    <div style="margin-top:12px;background:#0f172a;border:1.5px solid #e879f9;border-radius:10px;padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;color:#f5d0fe;">🛡️ 1일 방어권 (24시간)</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">내 국가 정보창에서 사용 시 24시간 도전 방어 · 보유: <strong style="color:#facc15;" id="shop-shield-count">0</strong>개</div>
+        </div>
+        <button class="btn-mini purple" style="background:linear-gradient(90deg,#9333ea,#ec4899);padding:7px 12px;font-size:12px;" onclick="buyShieldItem()">구매 (1💠)</button>
+      </div>
+    </div>
     <button class="action btn-secondary" style="width:100%;margin-top:12px;" onclick="closeModal('shop-modal')">닫기</button>
   </div>
 </div>
@@ -902,18 +944,14 @@
   </div>
 </div>
 
-<!-- 6시간마다 자동 정산 주사위 대결 현황 모달 -->
+<!-- 최근 주사위 대결 기록 모달 -->
 <div class="modal-bg" id="ch-modal">
   <div class="modal-box" style="max-width:460px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <h3 style="margin:0">🎲 주사위 대결 (6시간 정산)</h3>
+      <h3 style="margin:0">🎲 최근 주사위 대결 기록</h3>
       <button class="close-btn" onclick="closeModal('ch-modal')">✕</button>
     </div>
-    <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:9px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-      <span style="color:#94a3b8;">⏳ 다음 정산까지 (00·06·12·18시)</span>
-      <strong style="color:#facc15;font-size:14px;" id="ch-modal-countdown">--:--:--</strong>
-    </div>
-    <div id="ch-list" style="max-height:58dvh;overflow-y:auto;"></div>
+    <div id="ch-list" style="max-height:62dvh;overflow-y:auto;"></div>
     <button class="action btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal('ch-modal')">닫기</button>
   </div>
 </div>
@@ -1372,7 +1410,6 @@
     document.getElementById('btn-my-loc').textContent = t('myLoc');
     document.getElementById('btn-world').textContent = t('world');
     document.getElementById('btn-shop').textContent = t('shop');
-    updateDuelCountdown();
     document.getElementById('txt-start-banner').textContent = t('startBanner');
     document.getElementById('txt-settings-title').textContent = t('settings');
     document.getElementById('txt-sfx-label').textContent = t('sfx');
@@ -1709,7 +1746,7 @@
 
     if (shipShares > 0) {
       listHtml += `
-        <div class="territory-item" style="border-left:3px solid #e879f9;">
+        <div class="territory-item" onclick="jumpFromStatusToStarship()" style="border-left:3px solid #e879f9;cursor:pointer;" title="클릭하면 보카치카 스타십으로 이동합니다">
           <div><strong>🚀 SpaceX 스타십 (보카치카)</strong> <span style="color:#f5d0fe;">(${shipShares}주 투자)</span></div>
           <span style="color:#4ade80;">+$${(shipShares * 20 * COIN_USD).toLocaleString()}/day</span>
         </div>
@@ -1718,7 +1755,7 @@
 
     (profile.companyInvestments || []).forEach(ci => {
       listHtml += `
-        <div class="territory-item" style="border-left:3px solid #f472b6;">
+        <div class="territory-item" onclick="jumpFromStatusToLocation('${ci.city_id}', null, null, 4)" style="border-left:3px solid #f472b6;cursor:pointer;" title="클릭하면 해당 국가로 이동합니다">
           <div><strong>🏭 ${escapeHtml(ci.company_name)}</strong> <span style="color:#f5d0fe;">(${ci.shares}주)</span></div>
           <span style="color:#4ade80;">+$${Number(ci.daily_usd || 0).toLocaleString()}/day</span>
         </div>
@@ -1727,7 +1764,7 @@
 
     (profile.ownedCountries || []).forEach(c => {
       listHtml += `
-        <div class="territory-item" style="border-left:3px solid #3b82f6;">
+        <div class="territory-item" onclick="jumpFromStatusToLocation('${c.city_id}', null, null, 4)" style="border-left:3px solid #3b82f6;cursor:pointer;" title="클릭하면 해당 국가로 이동합니다">
           <div><strong>👑 ${escapeHtml(getLocalizedCountryName(c.city_id, c.name_ko))}</strong> <span style="color:#94a3b8;">(주권 국가)</span></div>
           <span style="color:#4ade80;">+$${c.daily_usd.toLocaleString()}/day</span>
         </div>
@@ -1735,8 +1772,11 @@
     });
 
     (profile.residencies || []).forEach(r => {
+      const z = r.is_capital ? 5 : 6;
+      const latArg = r.lat != null ? r.lat : 'null';
+      const lngArg = r.lng != null ? r.lng : 'null';
       listHtml += `
-        <div class="territory-item" style="border-left:3px solid ${r.rescued ? '#ef4444' : '#f59e0b'};">
+        <div class="territory-item" onclick="jumpFromStatusToLocation('${r.city_id}', ${latArg}, ${lngArg}, ${z})" style="border-left:3px solid ${r.rescued ? '#ef4444' : '#f59e0b'};cursor:pointer;" title="클릭하면 해당 도시로 이동합니다">
           <div>
             <strong>${r.rescued ? '🚨' : '📈'} ${escapeHtml(getLocalizedCountryName(r.city_id, r.country_name))}</strong> · ${escapeHtml(r.city_name)}
             ${r.rescued ? '<span style="color:#fca5a5;font-size:10px;">(48h 구조 보너스 2x)</span>' : ''}
@@ -1748,6 +1788,26 @@
 
     listEl.innerHTML = listHtml || '<div style="color:#64748b;font-size:12px;padding:8px 0;">보유 국가 및 투자 중인 시티가 없습니다.</div>';
     document.getElementById('status-modal').classList.add('open');
+  }
+
+  function jumpFromStatusToLocation(cityId, lat, lng, zoomLv) {
+    playSfx('click');
+    closeModal('status-modal');
+    closeModal('ranking-modal');
+    if (map) {
+      let pos = (lat != null && lng != null) ? [lat, lng] : (polygonCenters[cityId] || null);
+      if (!pos && countryMap[cityId]) pos = [countryMap[cityId].lat, countryMap[cityId].lng];
+      if (pos) map.flyTo(pos, zoomLv || 5, { duration: 0.9 });
+    }
+    if (cityId) selectCountry(cityId);
+  }
+
+  function jumpFromStatusToStarship() {
+    playSfx('click');
+    closeModal('status-modal');
+    closeModal('ranking-modal');
+    if (map) map.flyTo([25.99, -97.15], 5, { duration: 0.9 });
+    openStarshipModal();
   }
 
   function openStatusModal() {
@@ -1785,7 +1845,8 @@
     countryMap = {};
     countries.forEach(c => { countryMap[c.city_id] = c; });
 
-    const sig = countries.map(c => `${c.city_id}:${c.owner_id||0}:${c.disaster_count||0}:${c.is_adjacent_to_me?1:0}:${c.owner_color||''}`).join('|') + '@' + ((meData && meData.user && meData.user.current_city_id) || '') + '@' + ((meData && meData.user && meData.user.country_color) || '');
+    const resSig = (meData && meData.residencies ? meData.residencies.map(r => `${r.city_id}:${r.slot_index}`).join(',') : '');
+    const sig = countries.map(c => `${c.city_id}:${c.owner_id||0}:${c.disaster_count||0}:${c.is_adjacent_to_me?1:0}:${c.owner_color||''}:${c.shield_until>Date.now()?1:0}`).join('|') + '@' + ((meData && meData.user && meData.user.current_city_id) || '') + '@' + ((meData && meData.user && meData.user.country_color) || '') + '@' + resSig;
     if (!geoJsonLayer) {
       renderWorldPolygons();
       renderStarshipMarker();
@@ -1920,6 +1981,36 @@
       const m = L.marker(pos, { icon, interactive: true }).addTo(map);
       m.on('click', () => { playSfx('click'); selectCountry(c.city_id); });
       labelMarkers.push(m);
+    });
+
+    // 내가 투자한 수도(zoom 4~8, 🏛️) & 도시(zoom 6~8, 이모지 없음) 표시
+    const myResidencies = (meData && Array.isArray(meData.residencies)) ? meData.residencies : [];
+    myResidencies.forEach(r => {
+      if (r.lat == null || r.lng == null) return;
+      if (r.is_capital) {
+        if (zoom < 4) return;
+        const cleanCap = String(r.city_name || '').replace(/\s*\(수도\)/g, '');
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="city-cap-label">🏛️ ${escapeHtml(cleanCap)}</div>`,
+          iconSize: [90, 22],
+          iconAnchor: [45, 11]
+        });
+        const cm = L.marker([r.lat, r.lng], { icon, interactive: true, zIndexOffset: 300 }).addTo(map);
+        cm.on('click', () => { playSfx('click'); selectCountry(r.city_id); });
+        labelMarkers.push(cm);
+      } else {
+        if (zoom < 6) return;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="city-dot-wrap"><span class="city-dot-pin"></span><span class="city-dot-label">${escapeHtml(r.city_name)}</span></div>`,
+          iconSize: [96, 20],
+          iconAnchor: [6, 10]
+        });
+        const cm = L.marker([r.lat, r.lng], { icon, interactive: true, zIndexOffset: 250 }).addTo(map);
+        cm.on('click', () => { playSfx('click'); selectCountry(r.city_id); });
+        labelMarkers.push(cm);
+      }
     });
 
     // 한국(KOR) 선택 중이거나 4배 이상 확대 시 제주도·독도 표시
@@ -2062,17 +2153,29 @@
       const totCnt = country.tenant_slots || (country.city_slots ? country.city_slots.length : 1);
       primaryActionHtml = `<button class="action btn-secondary" disabled>🏛️ 수도 포함 전 시티 투자 시 대통령 취임 (${invCnt} / ${totCnt} 완료)</button>`;
     } else if (country.is_mine) {
-      primaryActionHtml = `<button class="action btn-secondary" disabled>${t('myLand')}</button>`;
-    } else if (country.my_queue_pos > 0) {
-      primaryActionHtml = `<div style="background:rgba(37,99,235,0.2);border:1.5px solid #38bdf8;border-radius:8px;padding:10px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#fde047;">📋 도전 대기열 등록됨 · 내 순번: ${country.my_queue_pos}번 / 총 ${country.queue_total}명</div>`;
+      const shUntil = Number(country.shield_until || 0);
+      if (shUntil > Date.now()) {
+        const remMs = shUntil - Date.now();
+        const remH = Math.floor(remMs / 3600000);
+        const remM = Math.floor((remMs % 3600000) / 60000);
+        primaryActionHtml = `<button class="action btn-secondary" style="border:1.5px solid #e879f9;color:#f5d0fe;" disabled>🛡️ 1일 방어권 적용 중 (${remH}시간 ${remM}분 남음)</button>`;
+      } else {
+        const mySh = (meData && meData.user) ? Number(meData.user.shield_items || 0) : 0;
+        primaryActionHtml = `<button class="action btn-claim" style="background:linear-gradient(90deg,#7c3aed,#db2777);" onclick="activateCountryShield('${country.city_id}')">🛡️ 1일 방어권 사용하기 (보유: ${mySh}개)</button>`;
+      }
     } else {
+      const shUntil = Number(country.shield_until || 0);
       const invCnt = country.invested_count || 0;
       const totCnt = country.tenant_slots || (country.city_slots ? country.city_slots.length : 1);
-      if (invCnt < totCnt) {
+      if (shUntil > Date.now()) {
+        const remMs = shUntil - Date.now();
+        const remH = Math.floor(remMs / 3600000);
+        const remM = Math.floor((remMs % 3600000) / 60000);
+        primaryActionHtml = `<button class="action btn-secondary" style="border:1.5px solid #e879f9;color:#f5d0fe;" disabled>🛡️ 1일 방어권 보호 중 (${remH}시간 ${remM}분 남음)</button>`;
+      } else if (invCnt < totCnt) {
         primaryActionHtml = `<button class="action btn-secondary" disabled>🔒 전 시티 투자 시 대통령 도전 가능 (${invCnt} / ${totCnt} 완료)</button>`;
       } else {
-        const qInfo = country.queue_total > 0 ? ` · 대기 ${country.queue_total}명` : '';
-        primaryActionHtml = `<button class="action btn-challenge" onclick="challengeCountry('${country.city_id}')">🎲 대통령 도전 대결 신청 (${duelCost}🪙${qInfo})</button>`;
+        primaryActionHtml = `<button class="action btn-challenge" onclick="challengeCountry('${country.city_id}')">🎲 즉시 주사위 대결 도전 (${duelCost}🪙)</button>`;
       }
     }
 
@@ -2221,11 +2324,35 @@
   async function challengeCountry(id) {
     const res = await fetch(API + '/cities/' + encodeURIComponent(id) + '/challenge', { method: 'POST', headers: authHeaders() });
     const data = await res.json();
-    if (!data.ok) return gameAlert(data.error, '대결 신청 불가', '⚠️');
+    if (!data.ok) return gameAlert(data.error, '대결 불가', '⚠️');
     playSfx('coin');
-    await gameAlert(data.message, '12:00 정복 대결 접수', '🎲');
+    await gameAlert(data.message, data.won ? '👑 대통령 당선!' : '🛡️ 방어 성공', '🎲');
     await refreshAll();
     selectCountry(id);
+  }
+
+  async function buyShieldItem() {
+    const ok = await gameConfirm('🛡️ 스페셜코인 1개(💠)로 1일 방어권을 구매하시겠습니까?', '🛡️ 1일 방어권 구매', '💠');
+    if (!ok) return;
+    const res = await fetch(API + '/shop/buy-shield', { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error || '구매 실패', '구매 불가', '⚠️');
+    playSfx('coin');
+    await gameAlert(data.message, '구매 완료', '🛡️');
+    await refreshAll();
+    openShopModal();
+  }
+
+  async function activateCountryShield(cityId) {
+    const ok = await gameConfirm('🛡️ 1일 방어권 1개를 사용해 이 국가를 24시간 동안 대결로부터 보호하시겠습니까?', '🛡️ 1일 방어권 사용', '🛡️');
+    if (!ok) return;
+    const res = await fetch(`${API}/cities/${encodeURIComponent(cityId)}/shield`, { method: 'POST', headers: authHeaders() });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error || '사용 실패', '사용 불가', '⚠️');
+    playSfx('coin');
+    await gameAlert(data.message, '방어권 발동', '🛡️');
+    await refreshAll();
+    selectCountry(cityId);
   }
 
   async function investOrRescueCity(id, slotIndex, cost, isDisaster, disasterName) {
@@ -2245,6 +2372,10 @@
     const data = await res.json();
     if (!data.ok) return gameAlert(data.error, '처리 실패', '⚠️');
     playSfx('coin');
+    if (map && Array.isArray(data.slot_coords)) {
+      const targetZoom = data.is_capital ? Math.max(map.getZoom(), 5) : Math.max(map.getZoom(), 6);
+      map.flyTo(data.slot_coords, targetZoom, { duration: 0.9 });
+    }
     await gameAlert(data.message, isDisaster ? '긴급 구조 완료' : '시티 투자 완료', isDisaster ? '🚨' : '📈');
     await refreshAll();
     selectCountry(id);
@@ -2282,6 +2413,7 @@
     if (meData && meData.user) {
       document.getElementById('shop-my-coins').textContent = Number(meData.user.coins || 0).toLocaleString();
       document.getElementById('shop-my-usd').textContent = (Number(meData.user.coins || 0) * COIN_USD).toLocaleString();
+      const shEl = document.getElementById('shop-shield-count'); if (shEl) shEl.textContent = Number(meData.user.shield_items || 0);
     }
     [1, 10, 50, 100].forEach(n => {
       const el = document.getElementById(`shop-price-${n}`);
@@ -2733,121 +2865,45 @@
     }
   }
 
-  function updateDuelCountdown() {
-    // 한국 시각(UTC+9) 기준 00:00, 06:00, 12:00, 18:00 까지 남은 시간 계산
-    const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
-    const totalSecToday = kstNow.getUTCHours() * 3600 + kstNow.getUTCMinutes() * 60 + kstNow.getUTCSeconds();
-    const sixHours = 6 * 3600;
-    let rem = sixHours - (totalSecToday % sixHours);
-    if (rem === sixHours) rem = 0;
-
-    const hh = String(Math.floor(rem / 3600)).padStart(2, '0');
-    const mm = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
-    const ss = String(rem % 60).padStart(2, '0');
-    const txt = `${hh}:${mm}:${ss}`;
-
-    const topBtn = document.getElementById('btn-duel-list');
-    if (topBtn) topBtn.textContent = `🎲 ${txt}`;
-    const modEl = document.getElementById('ch-modal-countdown');
-    if (modEl) modEl.textContent = txt;
-
-    if (rem === 0 && getToken() && !window._duelAutoRefreshed) {
-      window._duelAutoRefreshed = true;
-      setTimeout(() => {
-        window._duelAutoRefreshed = false;
-        refreshAll();
-        if (document.getElementById('ch-modal').classList.contains('open')) openChallengeModal();
-      }, 2500);
-    }
-  }
-  setInterval(updateDuelCountdown, 1000);
-
   async function openChallengeModal() {
     document.getElementById('ch-modal').classList.add('open');
-    updateDuelCountdown();
     const box = document.getElementById('ch-list');
     box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px;">불러오는 중...</div>';
     try {
       const res = await fetch(API + '/challenges', { headers: authHeaders() });
       const data = await res.json();
       if (!data.ok || !data.challenges.length) {
-        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">진행 중이거나 완료된 대결이 없습니다.</div>';
+        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">최근 주사위 대결 기록이 없습니다.</div>';
         return;
       }
-      const myId = meData && meData.user ? Number(meData.user.id) : 0;
       box.innerHTML = data.challenges.map(ch => {
-        const isActive = ['pending', 'draw'].includes(ch.status);
-        const isDefended = ch.status === 'defended';
-        const canDefend = isActive && Number(ch.defender_id) === myId;
         const presName = escapeHtml(formatDisplayId(ch.defender_name || '대통령'));
         const chalName = escapeHtml(formatDisplayId(ch.challenger_name || '도전자'));
-
-        let statusBadge = '<span class="ch-status-badge resolved">완료</span>';
-        if (isDefended) statusBadge = '<span class="ch-status-badge defended">아이템방어</span>';
-        else if (isActive) statusBadge = '<span class="ch-status-badge pending">대기중</span>';
-
-        const betLabel = Number(ch.bet_amount || 0) > 0 ? `${ch.bet_amount}🪙` : '후순위 재도전';
-        const matchLine = `
-          <div style="font-size:13px;font-weight:800;margin-top:4px;color:#f8fafc;">
-            🏛️ <span style="color:#38bdf8;">${presName}</span> 대통령 ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}
-            <span style="color:#94a3b8;margin:0 4px;">vs</span>
-            ⚔️ <span style="color:#facc15;">${chalName}</span> 도전자 ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''}
-          </div>
-        `;
-
+        const betLabel = Number(ch.bet_amount || 0) > 0 ? `${ch.bet_amount}🪙` : '-';
         let resultBanner = '';
-        if (isDefended) {
-          resultBanner = `<div class="ch-result-banner defended">🛡️ ${presName} 대통령 대결방어 성공! (대통령 유지)</div>`;
-        } else if (ch.status === 'resolved' && ch.challenger_dice && ch.defender_dice) {
+        if (ch.challenger_dice && ch.defender_dice) {
           if (Number(ch.challenger_dice) > Number(ch.defender_dice)) {
             resultBanner = `<div class="ch-result-banner win-chal">👑 ${chalName} 도전자 승리 (대통령 당선)</div>`;
           } else {
             resultBanner = `<div class="ch-result-banner win-pres">🛡️ ${presName} 대통령 승리 (대통령 유지)</div>`;
           }
-        } else if (ch.result_note) {
-          resultBanner = `<div style="color:#38bdf8;font-size:12px;margin-top:5px;font-weight:700;">${escapeHtml(ch.result_note)}</div>`;
         }
-
-        const defCost = Number(ch.next_defense_cost || 0);
-        const defStep = Number(ch.defense_step || 1);
-        const defendBtnHtml = canDefend
-          ? `<button class="btn-mini purple" style="padding:5px 9px;font-size:11.5px;" onclick="defendChallenge(${ch.id}, ${defCost}, ${defStep})">🛡️ 대결방어 (${defCost.toLocaleString()}🪙)</button>`
-          : '';
-
         return `
-          <div class="ch-item" style="${canDefend ? 'border-color:#38bdf8;background:rgba(30,58,138,0.28);' : ''}">
+          <div class="ch-item">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;margin-bottom:4px;">
               <span>🚩 ${escapeHtml(getLocalizedCountryName(ch.city_id, ch.city_name))} <small style="color:#94a3b8;">(${betLabel})</small></span>
-              <div style="display:flex;align-items:center;gap:5px;">
-                ${defendBtnHtml}
-                ${statusBadge}
-              </div>
+              <span class="ch-status-badge resolved">완료</span>
             </div>
-            ${matchLine}
+            <div style="font-size:13px;font-weight:800;margin-top:4px;color:#f8fafc;">
+              🏛️ <span style="color:#38bdf8;">${presName}</span> 대통령 ${ch.defender_dice ? `(🎲 ${ch.defender_dice})` : ''}
+              <span style="color:#94a3b8;margin:0 4px;">vs</span>
+              ⚔️ <span style="color:#facc15;">${chalName}</span> 도전자 ${ch.challenger_dice ? `(🎲 ${ch.challenger_dice})` : ''}
+            </div>
             ${resultBanner}
           </div>
         `;
       }).join('');
     } catch (e) {}
-  }
-
-  async function defendChallenge(chId, defCost, defStep) {
-    const ok = await gameConfirm(
-      `🛡️ ${defCost.toLocaleString()} 코인으로 대결을 방어하시겠습니까? (${defStep}차 방어)\n\n방어 시 도전자에게 도전비 + 방어비(${defCost.toLocaleString()}🪙)가 지급되고 도전 대기열 후순위로 밀립니다.`,
-      '🛡️ 대통령 대결방어',
-      '🛡️'
-    );
-    if (!ok) return;
-    const res = await fetch(`${API}/challenges/${encodeURIComponent(chId)}/defend`, {
-      method: 'POST',
-      headers: authHeaders()
-    });
-    const data = await res.json();
-    if (!data.ok) return gameAlert(data.error || '방어 실패', '방어 불가', '⚠️');
-    playSfx('coin');
-    await gameAlert(data.message, '대결방어 완료', '🛡️');
-    await refreshAll();
-    openChallengeModal();
   }
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
