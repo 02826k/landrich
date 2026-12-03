@@ -1074,7 +1074,8 @@
   const TOKEN_KEY = 'landrich_google_token';
   let COIN_USD = 60000;
   let SPECIAL_COIN_USD = 184100;
-  const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
+  const WORLD_GEOJSON_URL = './countries.geo.json';
+  const WORLD_GEOJSON_FALLBACK_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
 
   // 게임 중앙 커스텀 알림/확인 모달 함수 (Enter/Space=확인, ESC=취소)
   function gameAlert(msg, title = '알림', icon = '🌍') {
@@ -1553,6 +1554,7 @@
     if (map) return;
     map = L.map('map', {
       center: [36, 127], zoom: 3, minZoom: 2, maxZoom: 8,
+      preferCanvas: true,
       zoomControl: false,
       worldCopyJump: true, maxBounds: [[-86, -Infinity], [86, Infinity]], maxBoundsViscosity: 1.0
     });
@@ -1562,9 +1564,15 @@
     map.on('zoomend', renderCountryLabels);
 
     try {
-      const geoRes = await fetch(WORLD_GEOJSON_URL);
+      let geoRes = await fetch(WORLD_GEOJSON_URL);
+      if (!geoRes.ok) geoRes = await fetch(WORLD_GEOJSON_FALLBACK_URL);
       worldGeoData = await geoRes.json();
-    } catch (e) {}
+    } catch (e) {
+      try {
+        const fbRes = await fetch(WORLD_GEOJSON_FALLBACK_URL);
+        worldGeoData = await fbRes.json();
+      } catch (e2) {}
+    }
   }
 
   async function startGameWorld() {
