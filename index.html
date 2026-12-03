@@ -1792,20 +1792,16 @@
 
   function jumpFromStatusToLocation(cityId, lat, lng, zoomLv) {
     playSfx('click');
-    closeModal('status-modal');
-    closeModal('ranking-modal');
     if (map) {
       let pos = (lat != null && lng != null) ? [lat, lng] : (polygonCenters[cityId] || null);
       if (!pos && countryMap[cityId]) pos = [countryMap[cityId].lat, countryMap[cityId].lng];
-      if (pos) map.flyTo(pos, zoomLv || 5, { duration: 0.9 });
+      if (pos) map.flyTo(pos, Math.max(5, zoomLv || 5), { duration: 0.9 });
     }
     if (cityId) selectCountry(cityId);
   }
 
   function jumpFromStatusToStarship() {
     playSfx('click');
-    closeModal('status-modal');
-    closeModal('ranking-modal');
     if (map) map.flyTo([25.99, -97.15], 5, { duration: 0.9 });
     openStarshipModal();
   }
@@ -1988,7 +1984,7 @@
     myResidencies.forEach(r => {
       if (r.lat == null || r.lng == null) return;
       if (r.is_capital) {
-        if (zoom < 4) return;
+        if (zoom < 5) return;
         const cleanCap = String(r.city_name || '').replace(/\s*\(수도\)/g, '');
         const icon = L.divIcon({
           className: '',
@@ -2000,7 +1996,7 @@
         cm.on('click', () => { playSfx('click'); selectCountry(r.city_id); });
         labelMarkers.push(cm);
       } else {
-        if (zoom < 6) return;
+        if (zoom < 5) return;
         const icon = L.divIcon({
           className: '',
           html: `<div class="city-dot-wrap"><span class="city-dot-pin"></span><span class="city-dot-label">${escapeHtml(r.city_name)}</span></div>`,
@@ -2373,7 +2369,7 @@
     if (!data.ok) return gameAlert(data.error, '처리 실패', '⚠️');
     playSfx('coin');
     if (map && Array.isArray(data.slot_coords)) {
-      const targetZoom = data.is_capital ? Math.max(map.getZoom(), 5) : Math.max(map.getZoom(), 6);
+      const targetZoom = Math.max(map.getZoom(), 5);
       map.flyTo(data.slot_coords, targetZoom, { duration: 0.9 });
     }
     await gameAlert(data.message, isDisaster ? '긴급 구조 완료' : '시티 투자 완료', isDisaster ? '🚨' : '📈');
