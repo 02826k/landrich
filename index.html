@@ -1269,7 +1269,8 @@
   const API = SERVER_ORIGIN + '/api/landrich';
   const TOKEN_KEY = 'landrich_google_token';
   // 🔒 스토어 등록정보에 넣은 개인정보 처리방침 주소와 같은 주소로 바꿔 주세요
-  const PRIVACY_POLICY_URL = 'https://02826k.github.io/landrich/privacy';
+  // 게임 index.html 과 같은 폴더의 privacy.html 사용
+  const PRIVACY_POLICY_URL = './privacy.html';
   let COIN_USD = 60000;
   let SPECIAL_COIN_USD = 184100;
   const WORLD_GEOJSON_URL = './countries.geo.json';
