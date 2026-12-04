@@ -515,6 +515,15 @@
       background: #0f172a; border: 1px solid #334155; border-radius: 8px;
       padding: 10px; margin-bottom: 8px; font-size: 12px;
     }
+    @keyframes adminAlertGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); background: #dc2626; }
+      50% { box-shadow: 0 0 18px rgba(248, 113, 113, 1); background: #ef4444; }
+    }
+    .admin-alert-glow {
+      animation: adminAlertGlow 1.1s infinite ease-in-out !important;
+      border: 1.5px solid #fecaca !important;
+      color: #fff !important;
+    }
   </style>
 </head>
 <body>
@@ -896,6 +905,11 @@
       <h3 style="margin:0;color:#f87171;">🛡️ 관리자 코인 지급</h3>
       <button class="close-btn" onclick="closeModal('admin-modal')">✕</button>
     </div>
+    <div id="admin-reports-box" style="display:none;background:rgba(127,29,29,0.28);border:1.5px solid #ef4444;border-radius:9px;padding:8px;margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:800;color:#fca5a5;margin-bottom:6px;">🚨 미처리 채팅 신고 내역</div>
+      <div id="admin-reports-list" style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+
     <div style="display:flex;gap:6px;margin-bottom:10px;">
       <input id="admin-search-input" type="text" placeholder="유저 별명 또는 아이디 검색..." onkeydown="if(event.key==='Enter')searchAdminUsers()" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none;" />
       <button class="btn-mini" style="padding:0 12px;font-size:12px;" onclick="searchAdminUsers()">🔍 검색</button>
@@ -1668,8 +1682,7 @@
     const myColor = (u && u.country_color) || '#2563eb';
     const stPicker = document.getElementById('status-color-picker');
     if (stPicker) stPicker.value = myColor;
-    const adminBtn = document.getElementById('btn-admin-menu');
-    if (adminBtn) adminBtn.style.display = data.isAdmin ? 'inline-block' : 'none';
+    updateAdminAlertBadge(Boolean(data.isAdmin), Number(data.pendingReportCount || 0));
 
     if (data.needsCharacter) {
       updateCreateAvatarPreview();
@@ -2561,6 +2574,66 @@
 
   let adminSelectedUserId = null;
 
+  function updateAdminAlertBadge(isAdmin, count) {
+    const adminBtn = document.getElementById('btn-admin-menu');
+    if (!adminBtn) return;
+    adminBtn.style.display = isAdmin ? 'inline-block' : 'none';
+    if (!isAdmin) return;
+    if (count > 0) {
+      adminBtn.classList.add('admin-alert-glow');
+      adminBtn.textContent = `🛡️ 관리자 (${count})`;
+    } else {
+      adminBtn.classList.remove('admin-alert-glow');
+      adminBtn.textContent = '🛡️ 관리자';
+    }
+  }
+
+  async function loadAdminChatReports() {
+    const box = document.getElementById('admin-reports-box');
+    const listEl = document.getElementById('admin-reports-list');
+    if (!box || !listEl) return;
+    try {
+      const res = await fetch(`${API}/admin/chat-reports`, { headers: authHeaders() });
+      const data = await res.json();
+      if (!res.ok || !data.ok || !data.reports || !data.reports.length) {
+        box.style.display = 'none';
+        listEl.innerHTML = '';
+        updateAdminAlertBadge(true, 0);
+        return;
+      }
+      box.style.display = 'block';
+      updateAdminAlertBadge(true, data.reports.length);
+      listEl.innerHTML = data.reports.map(r => {
+        const repLabel = `${r.reporter_nick}${r.reporter_uid ? ' (' + r.reporter_uid + ')' : ''}`;
+        const tgtLabel = `${r.target_nick}${r.target_uid ? ' (' + r.target_uid + ')' : ''}`;
+        return `
+          <div style="background:#0f172a;border:1px solid #7f1d1d;border-radius:7px;padding:7px 9px;font-size:11.5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+              <span><strong style="color:#93c5fd;">신고자:</strong> ${escapeHtml(repLabel)} → <strong style="color:#f87171;">대상:</strong> ${escapeHtml(tgtLabel)}</span>
+            </div>
+            <div style="color:#e2e8f0;background:#1e293b;padding:4px 7px;border-radius:5px;margin-bottom:5px;word-break:break-word;">"${escapeHtml(r.message_text)}"</div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <button type="button" class="btn-mini red" style="padding:3px 8px;font-size:10.5px;" onclick="resolveAdminChatReport(${r.id}, true)">🗑️ 채팅 삭제 및 처리</button>
+              <button type="button" class="btn-mini" style="padding:3px 8px;font-size:10.5px;background:#334155;" onclick="resolveAdminChatReport(${r.id}, false)">무시(처리완료)</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {}
+  }
+
+  async function resolveAdminChatReport(reportId, deleteMessage) {
+    playSfx('click');
+    const res = await fetch(`${API}/admin/chat-reports/${reportId}/resolve`, {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ deleteMessage: Boolean(deleteMessage) })
+    });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error || '처리 실패', '오류', '⚠️');
+    await loadAdminChatReports();
+  }
+
   async function openAdminModal() {
     if (!meData || !meData.isAdmin) return;
     playSfx('click');
@@ -2568,7 +2641,7 @@
     document.getElementById('admin-target-label').textContent = '목록에서 유저를 선택하세요';
     document.getElementById('admin-add-coins').value = '';
     document.getElementById('admin-modal').classList.add('open');
-    await searchAdminUsers();
+    await Promise.all([loadAdminChatReports(), searchAdminUsers()]);
   }
 
   async function searchAdminUsers() {
@@ -3028,7 +3101,15 @@
     }
     const myId = meData && meData.user ? Number(meData.user.id) : 0;
     const isAdmin = Boolean(meData && meData.isAdmin);
-    container.innerHTML = chatMessagesList.map((m, idx) => {
+    const blockedSet = getBlockedChatUsers();
+    const visibleItems = chatMessagesList
+      .map((m, idx) => ({ m, idx }))
+      .filter(({ m }) => !blockedSet.has(Number(m.user_id)));
+    if (!visibleItems.length) {
+      container.innerHTML = '<div style="color:#64748b;font-size:11.5px;text-align:center;padding:12px 0;">표시할 채팅이 없습니다.</div>';
+      return;
+    }
+    container.innerHTML = visibleItems.map(({ m, idx }) => {
       const isMine = myId && Number(m.user_id) === myId;
       const flag = m.country_id ? getFlagEmoji(m.country_id) : '🌍';
       const showOrig = Boolean(m._showOriginal);
@@ -3036,16 +3117,49 @@
       const hasDiff = m.translated_text && m.original_text && m.translated_text !== m.original_text;
       const tag = hasDiff ? `<span class="chat-orig-tag">${showOrig ? '[번역보기]' : '[원문보기]'}</span>` : '';
       const delBtn = isAdmin
-        ? `<button type="button" onclick="event.stopPropagation(); deleteAdminChat(${m.id})" title="관리자 채팅 삭제" style="float:right;background:#991b1b;color:#fff;border:none;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;margin-left:5px;">🗑️</button>`
+        ? `<button type="button" onclick="event.stopPropagation(); deleteAdminChat(${m.id})" title="관리자 채팅 삭제" style="float:right;background:#991b1b;color:#fff;border:none;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;margin-left:4px;">🗑️</button>`
+        : '';
+      const ugcBtns = !isMine
+        ? `<button type="button" onclick="event.stopPropagation(); blockChatUser(${m.user_id}, '${escapeHtml(formatDisplayId(m.nickname))}')" title="이 유저 차단" style="float:right;background:#334155;color:#cbd5e1;border:none;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;margin-left:4px;">🚫</button><button type="button" onclick="event.stopPropagation(); reportChatMsg(${m.id})" title="부적절한 채팅 신고" style="float:right;background:#7f1d1d;color:#fecaca;border:none;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;margin-left:4px;">🚨</button>`
         : '';
       return `
         <div class="chat-row ${isMine ? 'mine' : ''}" onclick="toggleChatOriginal(${idx})" title="클릭하면 원문/번역 전환">
-          ${delBtn}<span class="chat-sender">${flag} ${escapeHtml(formatDisplayId(m.nickname))}</span>
+          ${delBtn}${ugcBtns}<span class="chat-sender">${flag} ${escapeHtml(formatDisplayId(m.nickname))}</span>
           <span class="chat-text">${escapeHtml(displayText)}</span>${tag}
         </div>
       `;
     }).join('');
     container.scrollTop = container.scrollHeight;
+  }
+
+  const CHAT_BLOCK_KEY = 'landrich_blocked_chat_users';
+  function getBlockedChatUsers() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(CHAT_BLOCK_KEY) || '[]');
+      return new Set(Array.isArray(arr) ? arr.map(Number) : []);
+    } catch (e) { return new Set(); }
+  }
+
+  async function blockChatUser(userId, nick) {
+    const ok = await gameConfirm(`[${nick}] 님의 채팅을 내 화면에서 차단하시겠습니까?`, '유저 차단', '🚫');
+    if (!ok) return;
+    const set = getBlockedChatUsers();
+    set.add(Number(userId));
+    try { localStorage.setItem(CHAT_BLOCK_KEY, JSON.stringify([...set])); } catch (e) {}
+    renderChatMessages();
+  }
+
+  async function reportChatMsg(msgId) {
+    const ok = await gameConfirm('이 채팅 메시지를 부적절한 콘텐츠로 운영자에게 신고하시겠습니까?', '채팅 신고', '🚨');
+    if (!ok) return;
+    const res = await fetch(API + '/chat/report', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ messageId: msgId })
+    });
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error || '신고 접수 실패', '오류', '⚠️');
+    await gameAlert(data.message || '🚨 신고가 접수되었습니다.', '신고 완료', '🚨');
   }
 
   function toggleChatOriginal(idx) {
@@ -3084,6 +3198,14 @@
           renderChatMessages();
         }
       } catch (e) {}
+    });
+    chatEventSource.addEventListener('chat_report_alert', (ev) => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (meData && meData.isAdmin) {
+          updateAdminAlertBadge(true, Number(d.pendingReportCount || 0));
+        }
+      } catch (err) {}
     });
     chatEventSource.addEventListener('chat_del', (ev) => {
       try {
