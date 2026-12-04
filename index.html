@@ -737,8 +737,14 @@
       <input type="password" id="login-pw-input" placeholder="PASSWORD" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitIdPasswordLogin()" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none;" />
       <button type="button" onclick="submitIdPasswordLogin()" style="width:100%;padding:9px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">로그인</button>
     </div>
+    <div style="margin-top:4px;font-size:10.5px;color:#94a3b8;line-height:1.5;">
+      ※ ID / PASSWORD 로그인은 앱 심의(검수) 전용입니다.<br>일반 이용자는 위의 Google 계정 로그인을 이용해 주세요.
+    </div>
     <div class="l-msg" id="auth-msg"></div>
-    <div style="margin-top:12px;font-size:11px;color:#64748b;">관리자 문의 : 02826k@gmail.com</div>
+    <div style="margin-top:8px;font-size:11px;color:#64748b;">
+      <a href="#" onclick="openPrivacyPolicy();return false;" style="color:#93c5fd;">개인정보 처리방침</a>
+      · 관리자 문의 : 02826k@gmail.com
+    </div>
   </div>
 </div>
 
@@ -1008,6 +1014,10 @@
       <strong style="color:#38bdf8;" id="settings-account-id">-</strong>
     </div>
     <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="action btn-secondary" style="flex:1;" onclick="openPrivacyPolicy()">🔒 개인정보 처리방침</button>
+      <button class="action btn-secondary" style="flex:1;border:1px solid #ef4444;color:#fca5a5;" onclick="requestAccountDelete()">🗑️ 계정 삭제</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
       <button class="action btn-secondary" style="flex:1;background:#991b1b;" onclick="logoutUser()" id="btn-logout">로그아웃</button>
       <button class="action btn-claim" style="flex:1" onclick="closeModal('settings-modal')" id="btn-close-set">닫기</button>
     </div>
@@ -1224,6 +1234,8 @@
   const SERVER_ORIGIN = 'https://02826k.duckdns.org';
   const API = SERVER_ORIGIN + '/api/landrich';
   const TOKEN_KEY = 'landrich_google_token';
+  // 🔒 스토어 등록정보에 넣은 개인정보 처리방침 주소와 같은 주소로 바꿔 주세요
+  const PRIVACY_POLICY_URL = 'https://02826k.duckdns.org/landrich/privacy.html';
   let COIN_USD = 60000;
   let SPECIAL_COIN_USD = 184100;
   const WORLD_GEOJSON_URL = './countries.geo.json';
@@ -1977,6 +1989,35 @@
       renderCountryLabels();
       playSfx('click');
     } catch (e) {}
+  }
+
+  function openPrivacyPolicy() {
+    playSfx('click');
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.openExternal === 'function') {
+        window.AndroidBridge.openExternal(PRIVACY_POLICY_URL);
+        return;
+      }
+    } catch (e) {}
+    window.open(PRIVACY_POLICY_URL, '_blank');
+  }
+
+  async function requestAccountDelete() {
+    const ok1 = await gameConfirm('계정을 삭제하면 캐릭터, 코인, 스페셜코인, 통치 국가, 투자, 채팅 기록이 모두 삭제되며 되돌릴 수 없습니다.\n\n정말 삭제하시겠습니까?', '계정 삭제', '⚠️');
+    if (!ok1) return;
+    const ok2 = await gameConfirm('마지막 확인입니다.\n보유 중인 스페셜코인도 환불 없이 사라집니다.\n계정을 영구 삭제할까요?', '영구 삭제 확인', '🗑️');
+    if (!ok2) return;
+    try {
+      const res = await fetch(API + '/account/delete', {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify({ confirm: 'DELETE' })
+      });
+      const data = await res.json();
+      if (!data.ok) return gameAlert(data.error || '삭제 실패', '오류', '⚠️');
+      await gameAlert(data.message, '계정 삭제 완료', '👋');
+      logoutUser();
+    } catch (e) {
+      gameAlert('서버 연결 오류로 삭제하지 못했습니다. 관리자(02826k@gmail.com)에게 문의해 주세요.', '오류', '⚠️');
+    }
   }
 
   function logoutUser() {
