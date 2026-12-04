@@ -2578,10 +2578,13 @@
           if (data.won) playSfx('fanfare');
           else playSfx('coin');
 
-          document.getElementById('duel-res-title').textContent = data.won ? '👑 새로운 대통령 탄생!' : '🛡️ 대통령 방어 성공!';
+          const defLabel = data.defenderName || '상대';
+          document.getElementById('duel-res-title').textContent = data.won
+            ? '👑 도전 성공! 새로운 대통령 탄생!'
+            : `😢 도전 실패! ("${defLabel}" 대통령 방어 성공 !)`;
           document.getElementById('duel-res-flavor').textContent = data.won
-            ? '황금 주사위의 축복이 내렸습니다! 영토의 새 주인이 되셨습니다.'
-            : '아쉽습니다! 상대의 황금 방패가 도전을 막아냈습니다.';
+            ? '황금 주사위의 축복이 내렸습니다! 영토와 도전 비용을 모두 지켜냈습니다.'
+            : `아쉽습니다! "${defLabel}" 대통령의 황금 방패가 도전을 막아냈습니다.`;
           document.getElementById('duel-res-msg').textContent = data.message || '';
           card.classList.add('show');
         }, 420);
