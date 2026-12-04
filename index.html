@@ -953,7 +953,7 @@
       <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <div>
-            <div style="font-size:11px;color:#94a3b8;">실시간 BTC 시세 연동</div>
+            <div style="font-size:11px;color:#94a3b8;">실시간 코인 시세 연동</div>
             <div style="font-size:15px;font-weight:900;color:#facc15;">🪙 코인</div>
           </div>
           <div style="text-align:right;">
@@ -969,7 +969,7 @@
       <div style="background:#0f172a;border:1.5px solid #e879f9;border-radius:10px;padding:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <div>
-            <div style="font-size:11px;color:#f5d0fe;">실시간 02826K 시세 연동</div>
+            <div style="font-size:11px;color:#f5d0fe;">실시간 스페셜코인 시세 연동</div>
             <div style="font-size:15px;font-weight:900;color:#f472b6;"><span class="special-coin-badge">💠</span> 스페셜코인</div>
           </div>
           <div style="text-align:right;">
@@ -986,11 +986,11 @@
   </div>
 </div>
 
-<!-- 🚀 SpaceX 스타십 투자 모달 -->
+<!-- 🚀 스타로켓 우주항공 투자 모달 -->
 <div class="modal-bg" id="starship-modal">
   <div class="modal-box" style="max-width:440px;border-color:#e879f9;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;color:#f472b6;">🚀 SpaceX 스타십 (보카치카)</h3>
+      <h3 style="margin:0;color:#f472b6;">🚀 스타로켓 우주항공 (보카치카)</h3>
       <button class="close-btn" onclick="closeModal('starship-modal')">✕</button>
     </div>
     <div style="background:radial-gradient(circle at 50% 35%, #1e1b4b 0%, #090d16 100%);border:1.5px solid #38bdf8;border-radius:14px;padding:14px;text-align:center;margin-bottom:10px;">
@@ -1018,7 +1018,7 @@
     </div>
     <div id="starship-info-box" class="stat-box">불러오는 중...</div>
     <button class="action btn-start" style="width:100%;background:linear-gradient(90deg,#9333ea,#ec4899);margin-bottom:8px;" onclick="investStarship()">
-      <span class="special-coin-badge">💠</span> 스페셜코인 1개로 스타십 투자하기
+      <span class="special-coin-badge">💠</span> 스페셜코인 1개로 스타로켓 투자하기
     </button>
     <div id="starship-investors-list" class="stat-box" style="max-height:140px;overflow-y:auto;"></div>
     <button class="action btn-secondary" style="width:100%;" onclick="closeModal('starship-modal')">닫기</button>
@@ -1775,7 +1775,7 @@
     if (shipShares > 0) {
       listHtml += `
         <div class="territory-item" onclick="jumpFromStatusToStarship()" style="border-left:3px solid #e879f9;cursor:pointer;" title="클릭하면 보카치카 스타십으로 이동합니다">
-          <div><strong>🚀 SpaceX 스타십 (보카치카)</strong> <span style="color:#f5d0fe;">(${shipShares}주 투자)</span></div>
+          <div><strong>🚀 스타로켓 우주항공 (보카치카)</strong> <span style="color:#f5d0fe;">(${shipShares}주 투자)</span></div>
           <span style="color:#4ade80;">+$${(shipShares * 20 * COIN_USD).toLocaleString()}/day</span>
         </div>
       `;
@@ -2730,7 +2730,7 @@
     if (!map) return;
     if (starshipMarker) return;
     const shipHtml = `
-      <div class="starship-map-marker" title="SpaceX 스타십 투자 (보카치카)">
+      <div class="starship-map-marker" title="스타로켓 우주항공 투자 (보카치카)">
         <svg viewBox="0 0 60 64" width="38" height="40">
           <polygon points="30,3 38,20 22,20" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.5"/>
           <rect x="22" y="20" width="16" height="28" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
@@ -2739,7 +2739,7 @@
           <polygon points="25,48 35,48 30,61" fill="#f97316"/>
           <polygon points="27,48 33,48 30,57" fill="#fef08a"/>
         </svg>
-        <div class="starship-label">🚀 스타십 💠</div>
+        <div class="starship-label">🚀 스타로켓 💠</div>
       </div>
     `;
     const icon = L.divIcon({
@@ -2772,7 +2772,7 @@
           <strong style="color:#f472b6;">${Number(data.mySpecialCoins || 0).toLocaleString()} 💠</strong>
         </div>
         <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
-          <span style="color:#94a3b8;">내 스타십 투자 지분</span>
+          <span style="color:#94a3b8;">내 스타로켓 투자 지분</span>
           <strong style="color:#38bdf8;">${Number(data.myShares || 0).toLocaleString()}주 (+$${Number((data.myShares || 0) * data.dailyUsdPerShare).toLocaleString()}/day)</strong>
         </div>
         <div style="display:flex;justify-content:space-between;">
@@ -2783,7 +2783,7 @@
       if (!data.investors.length) {
         listBox.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;">아직 투자자가 없습니다. 첫 투자자가 되어 보세요!</div>';
       } else {
-        listBox.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:#38bdf8;margin-bottom:5px;">🏆 스타십 주요 투자자 (총 ' + data.totalShares + '주)</div>' +
+        listBox.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:#38bdf8;margin-bottom:5px;">🏆 스타로켓 주요 투자자 (총 ' + data.totalShares + '주)</div>' +
           data.investors.map((inv, idx) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid #1e293b;"><span>${idx+1}. ${escapeHtml(formatDisplayId(inv.nickname))}</span><strong style="color:#f472b6;">${inv.shares}주 🚀</strong></div>`).join('');
       }
     } catch (e) {
@@ -2793,8 +2793,8 @@
 
   async function investStarship() {
     const ok = await gameConfirm(
-      '🚀 SpaceX 스타십(보카치카)에 스페셜코인 1개(💠)를 투자하시겠습니까?\n(투자 시 매일 +40코인 상당 달러 생산 & 명성 +50점)',
-      '🚀 스타십 투자 확인',
+      '🚀 스타로켓 우주항공(보카치카)에 스페셜코인 1개(💠)를 투자하시겠습니까?\n(투자 시 매일 +40코인 상당 달러 생산 & 명성 +50점)',
+      '🚀 스타로켓 투자 확인',
       '💠'
     );
     if (!ok) return;
@@ -2802,7 +2802,7 @@
     const data = await res.json();
     if (!data.ok) return gameAlert(data.error || '투자 실패', '투자 불가', '⚠️');
     playSfx('coin');
-    await gameAlert(data.message, '스타십 투자 완료', '🚀');
+    await gameAlert(data.message, '스타로켓 투자 완료', '🚀');
     await openStarshipModal();
     await refreshAll();
   }
