@@ -19,17 +19,42 @@
     }
     #app { display: flex; height: 100dvh; position: relative; }
     #map { flex: 1; height: 100%; background: #0e2439; }
+    /* 🗺️ 지도 연출 강화 */
+    .lr-tiles { filter: brightness(0.78) saturate(1.2) contrast(1.08); }
+    .leaflet-container { background: #0b1f33 !important; }
+    #map::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 450;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(2,6,23,0.55) 100%);
+    }
+    path.lr-mine-glow {
+      filter: drop-shadow(0 0 4px var(--lr-glow, #60a5fa)) drop-shadow(0 0 10px var(--lr-glow, #60a5fa));
+      animation: lrMarch 1.6s linear infinite;
+    }
+    @keyframes lrMarch { to { stroke-dashoffset: -24; } }
+    .lr-pennant { display: inline-block; vertical-align: -2px; margin-right: 3px; }
+    .lr-pennant svg { display: block; }
+    .city-cap-label { display: flex; align-items: center; gap: 3px; }
+    .lr-travel-icon {
+      font-size: 22px; line-height: 1;
+      filter: drop-shadow(0 0 6px rgba(56,189,248,0.95)) drop-shadow(0 2px 3px rgba(0,0,0,0.8));
+    }
 
     #login-gate {
       position: fixed; inset: 0; z-index: 5000;
-      background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #090d16 100%);
+      /* 🎨 힉스필드 일러스트 배경: 같은 폴더의 bg_login.png 우선, 없으면 온라인 이미지, 둘 다 없으면 그라데이션 */
+      background:
+        linear-gradient(180deg, rgba(2,6,23,0.35) 0%, rgba(2,6,23,0.55) 100%),
+        url('./bg_login.png') center / cover no-repeat,
+        url('https://d8j0ntlcm91z4.cloudfront.net/user_3MZHs6aKpMweXxbI7PfKKyIbZID/hf_20261204_161441_edffdc63-d98b-48d5-992f-31567ec96fd0.png') center / cover no-repeat,
+        radial-gradient(circle at 50% 35%, #1e3a8a 0%, #090d16 100%);
       display: flex; justify-content: center; align-items: center; padding: 16px;
     }
     #login-gate.hidden { display: none; }
     .login-card {
       width: 100%; max-width: 370px;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1.5px solid #3b82f6;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid #facc15;
       border-radius: 18px;
       padding: 26px 22px;
       text-align: center;
@@ -426,7 +451,7 @@
     .gd-btn-cancel { background: #334155; color: #cbd5e1; }
 
     .avatar-stage {
-      width: 112px; height: 124px; margin: 0 auto 12px;
+      width: 170px; height: 184px; margin: 0 auto 12px;
       background: radial-gradient(circle, #1e3a8a 0%, #0f172a 85%);
       border: 2px solid #38bdf8; border-radius: 16px;
       display: flex; align-items: center; justify-content: center;
@@ -528,7 +553,11 @@
     #dice-duel-overlay {
       position: fixed; inset: 0; z-index: 5200;
       display: none; align-items: center; justify-content: center; flex-direction: column;
-      background: radial-gradient(circle at 50% 45%, rgba(234, 179, 8, 0.22), rgba(2, 6, 23, 0.92) 65%);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(234, 179, 8, 0.18), rgba(2, 6, 23, 0.78) 70%),
+        url('./bg_duel.png') center / cover no-repeat,
+        url('https://d8j0ntlcm91z4.cloudfront.net/user_3MZHs6aKpMweXxbI7PfKKyIbZID/hf_20261204_161450_5f644e46-cd53-4762-901c-b7a6ba65c624.png') center / cover no-repeat,
+        rgba(2, 6, 23, 0.92);
       backdrop-filter: blur(6px);
       overflow: hidden;
     }
@@ -1353,80 +1382,322 @@
     return fallbackKo;
   }
 
+  let _lrCharUid = 0;
+  function _shade(hex, amt) {
+    let h = String(hex || '#000000').replace('#', '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const n = parseInt(h, 16);
+    const f = v => Math.max(0, Math.min(255, Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)));
+    const r = f((n >> 16) & 255), g = f((n >> 8) & 255), b = f(n & 255);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  
   function buildCharacterSvg(av, w = 96, h = 106) {
-    const a = av || { gender: 'male', age: 'youth', skin: '#f8d2b0', hair: 'short', hairColor: '#1e293b', outfit: 'suit', weapon: 'flag' };
-    const isFemale = a.gender === 'female';
+    const a = av || { gender:'male', age:'youth', skin:'#f8d2b0', hair:'short', hairColor:'#1e293b', outfit:'suit', weapon:'flag' };
+    const id = 'lrc' + (++_lrCharUid);
+    const F = a.gender === 'female';
     const age = a.age || 'youth';
-    const outfitColors = {
-      suit: ['#1e3a8a', '#3b82f6'],
-      armor: ['#b45309', '#facc15'],
-      uniform: ['#0f766e', '#2dd4bf'],
-      robe: ['#7e22ce', '#c084fc']
+    const skin = a.skin || '#f8d2b0';
+    const hc = (age === 'elder' && (a.hairColor === '#1e293b' || a.hairColor === '#92400e')) ? '#d4d9e1' : (a.hairColor || '#1e293b');
+  
+    const OUT = {
+      suit:    { main:'#1e3a8a', light:'#3b82f6', trim:'#93c5fd', cape:null },
+      armor:   { main:'#a16207', light:'#fde047', trim:'#fef3c7', cape:'#b91c1c' },
+      uniform: { main:'#0f3d3e', light:'#14b8a6', trim:'#facc15', cape:'#0b2530' },
+      robe:    { main:'#991b1b', light:'#ef4444', trim:'#facc15', cape:'#b91c1c' }
     };
-    const [oMain, oTrim] = outfitColors[a.outfit] || outfitColors.suit;
-
-    // 연령대별 비율/체형 설정 (어린이/청년/어른/노인)
-    const headCy = age === 'child' ? 53 : 46;
-    const headR = age === 'child' ? 16 : (age === 'adult' ? 15.5 : 14.5);
-    const bodyTop = age === 'child' ? 72 : 66;
-    const shoulderHalf = age === 'child' ? 15 : (age === 'adult' ? (isFemale ? 18 : 22) : (isFemale ? 16 : 20));
-    const hemHalf = isFemale ? shoulderHalf + 7 : shoulderHalf + 4;
-    const hairColor = age === 'elder' && a.hairColor === '#1e293b' ? '#cbd5e1' : a.hairColor;
-
-    // 성별·연령별 헤어
-    const hTop = headCy - headR;
-    let hairSvg = isFemale
-      ? `<path d="M${50 - headR - 1} ${headCy - 2} Q50 ${hTop - 10} ${50 + headR + 1} ${headCy - 2} L${50 + headR + 4} ${headCy + 18} L${50 + headR - 2} ${headCy + 18} L${50 + headR - 3} ${headCy} Q50 ${hTop + 3} ${50 - headR + 3} ${headCy} L${50 - headR + 2} ${headCy + 18} L${50 - headR - 4} ${headCy + 18} Z" fill="${hairColor}"/>`
-      : `<path d="M${50 - headR} ${headCy - 3} Q50 ${hTop - 9} ${50 + headR} ${headCy - 3} L${50 + headR} ${headCy + 3} Q50 ${headCy - 7} ${50 - headR} ${headCy + 3} Z" fill="${hairColor}"/>`;
-
-    if (a.hair === 'spiky') {
-      hairSvg = `<polygon points="${50 - headR - 2},${headCy - 2} 40,${hTop - 9} 47,${hTop + 4} 50,${hTop - 13} 55,${hTop + 4} 62,${hTop - 9} ${50 + headR + 2},${headCy - 2}" fill="${hairColor}"/>`;
-    } else if (a.hair === 'long') {
-      hairSvg = `<path d="M${50 - headR - 2} ${headCy - 2} Q50 ${hTop - 10} ${50 + headR + 2} ${headCy - 2} L${50 + headR + 5} ${headCy + 27} L${50 + headR - 2} ${headCy + 27} L${50 + headR - 3} ${headCy + 2} Q50 ${hTop + 3} ${50 - headR + 3} ${headCy + 2} L${50 - headR + 2} ${headCy + 27} L${50 - headR - 5} ${headCy + 27} Z" fill="${hairColor}"/>`;
-    } else if (a.hair === 'crown') {
-      hairSvg = `<path d="M${50 - headR} ${headCy - 3} Q50 ${hTop - 5} ${50 + headR} ${headCy - 3} Z" fill="${hairColor}"/><polygon points="36,${hTop + 2} 40,${hTop - 12} 46,${hTop - 2} 50,${hTop - 15} 54,${hTop - 2} 60,${hTop - 12} 64,${hTop + 2}" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>`;
+    const o = OUT[a.outfit] || OUT.suit;
+  
+    // 체형
+    const sh = F ? 13 : 15.5;                 // 어깨 반폭
+    const hh = F ? 19 : 15;                   // 밑단 반폭
+    const scale = age === 'child' ? 0.84 : (age === 'adult' ? 1.04 : (age === 'elder' ? 0.97 : 1));
+    const headScale = age === 'child' ? 1.12 : 1;
+    const hx = 50, hy = 39, hr = 17.5;        // 머리 중심/반지름
+  
+    // ---------- defs ----------
+    const defs = `
+      <defs>
+        <radialGradient id="${id}sk" cx="40%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="${_shade(skin, 0.28)}"/>
+          <stop offset="65%" stop-color="${skin}"/>
+          <stop offset="100%" stop-color="${_shade(skin, -0.22)}"/>
+        </radialGradient>
+        <linearGradient id="${id}body" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${_shade(o.main, -0.35)}"/>
+          <stop offset="38%" stop-color="${o.light}"/>
+          <stop offset="62%" stop-color="${o.main}"/>
+          <stop offset="100%" stop-color="${_shade(o.main, -0.45)}"/>
+        </linearGradient>
+        <linearGradient id="${id}hair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${_shade(hc, 0.25)}"/>
+          <stop offset="100%" stop-color="${_shade(hc, -0.35)}"/>
+        </linearGradient>
+        <linearGradient id="${id}gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#facc15"/><stop offset="100%" stop-color="#a16207"/>
+        </linearGradient>
+        <linearGradient id="${id}steel" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#94a3b8"/><stop offset="45%" stop-color="#ffffff"/><stop offset="55%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/>
+        </linearGradient>
+        <linearGradient id="${id}cape" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${_shade(o.cape || '#000', 0.1)}"/><stop offset="100%" stop-color="${_shade(o.cape || '#000', -0.5)}"/>
+        </linearGradient>
+        <radialGradient id="${id}gem" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/>
+        </radialGradient>
+        <linearGradient id="${id}beard" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/>
+        </linearGradient>
+        <radialGradient id="${id}glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.9"/><stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+        </radialGradient>
+      </defs>`;
+  
+    const OL = 'stroke="#0b1220" stroke-width="1.2" stroke-linejoin="round"';
+  
+    // ---------- 망토 (뒤) ----------
+    let capeSvg = '';
+    if (o.cape) {
+      const len = a.outfit === 'uniform' ? 96 : 104;
+      capeSvg = `
+        <path d="M${hx-sh-1} 59 Q${hx} 54 ${hx+sh+1} 59 L${hx+hh+9} ${len} Q${hx} ${len+5} ${hx-hh-9} ${len} Z" fill="url(#${id}cape)" ${OL}>
+          <animate attributeName="d" dur="3s" repeatCount="indefinite"
+            values="M${hx-sh-1} 59 Q${hx} 54 ${hx+sh+1} 59 L${hx+hh+9} ${len} Q${hx} ${len+5} ${hx-hh-9} ${len} Z;
+                    M${hx-sh-1} 59 Q${hx} 54 ${hx+sh+1} 59 L${hx+hh+11} ${len-1} Q${hx+2} ${len+3} ${hx-hh-8} ${len+1} Z;
+                    M${hx-sh-1} 59 Q${hx} 54 ${hx+sh+1} 59 L${hx+hh+9} ${len} Q${hx} ${len+5} ${hx-hh-9} ${len} Z"/>
+        </path>`;
     }
-
-    // 성별·연령별 얼굴 디테일
-    const eyeY = headCy;
-    const eyeR = age === 'child' ? 2.4 : 2.0;
-    const lashSvg = isFemale
-      ? `<line x1="42" y1="${eyeY - 2}" x2="45" y2="${eyeY - 1}" stroke="#0f172a" stroke-width="1.3"/><line x1="58" y1="${eyeY - 2}" x2="55" y2="${eyeY - 1}" stroke="#0f172a" stroke-width="1.3"/>`
-      : '';
-    const blushSvg = (age === 'child' || isFemale)
-      ? `<circle cx="41" cy="${eyeY + 4}" r="2.2" fill="#fb7185" opacity="0.45"/><circle cx="59" cy="${eyeY + 4}" r="2.2" fill="#fb7185" opacity="0.45"/>`
-      : '';
-    const elderSvg = age === 'elder'
-      ? (!isFemale
-          ? `<path d="M41 ${headCy + 5} Q50 ${headCy + 16} 59 ${headCy + 5} Q50 ${headCy + 11} 41 ${headCy + 5} Z" fill="#e2e8f0"/>`
-          : `<path d="M40 ${eyeY - 4} Q44 ${eyeY - 6} 47 ${eyeY - 4}" stroke="#cbd5e1" stroke-width="1.4" fill="none"/><path d="M53 ${eyeY - 4} Q56 ${eyeY - 6} 60 ${eyeY - 4}" stroke="#cbd5e1" stroke-width="1.4" fill="none"/>`)
-      : '';
-    const mouthSvg = isFemale
-      ? `<path d="M47 ${headCy + 6} Q50 ${headCy + 9} 53 ${headCy + 6}" stroke="#e11d48" stroke-width="1.6" fill="none"/>`
-      : `<path d="M46 ${headCy + 6} Q50 ${headCy + 9} 54 ${headCy + 6}" stroke="#0f172a" stroke-width="1.5" fill="none"/>`;
-
-    let weaponSvg = `<line x1="82" y1="30" x2="82" y2="104" stroke="#cbd5e1" stroke-width="3"/><polygon points="82,32 100,40 82,48" fill="#ef4444"/>`;
+  
+    // ---------- 다리/부츠 ----------
+    const bootC = a.outfit === 'armor' ? `url(#${id}gold)` : '#1f2937';
+    const legC = a.outfit === 'suit' ? '#172554' : (a.outfit === 'armor' ? '#44403c' : (a.outfit === 'robe' ? '#292524' : '#f1f5f9'));
+    // 좌우 대칭 다리 + 바깥쪽을 향한 부츠
+    const legsSvg = `
+      <rect x="${hx-7.5}" y="86" width="6.5" height="17" rx="2" fill="${legC}" ${OL}/>
+      <rect x="${hx+1}" y="86" width="6.5" height="17" rx="2" fill="${legC}" ${OL}/>
+      <path d="M${hx-7.8} 100.5 h7 v5.5 q0 1.5 -1.5 1.5 h-7.5 q-1.8 0 -1.2 -1.8 q0.6 -1.6 3.2 -2.2 z" fill="${bootC}" ${OL}/>
+      <path d="M${hx+0.8} 100.5 h7 l0 3 q2.6 0.6 3.2 2.2 q0.6 1.8 -1.2 1.8 h-7.5 q-1.5 0 -1.5 -1.5 z" fill="${bootC}" ${OL}/>`;
+  
+    // ---------- 몸통 ----------
+    const torsoD = `M${hx-sh} 60 Q${hx} 54 ${hx+sh} 60 L${hx+hh} 91 Q${hx} 95 ${hx-hh} 91 Z`;
+    const bw = sh + (hh - sh) * 0.66;
+    let detail = '';
+    if (a.outfit === 'suit') {
+      detail = `
+        <path d="M${hx-6} 57 L${hx} 70 L${hx+6} 57 Z" fill="#f8fafc"/>
+        <path d="M${hx-1.6} 60 L${hx+1.6} 60 L${hx+2.2} 72 L${hx} 75 L${hx-2.2} 72 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.6"/>
+        <path d="M${hx-6} 57 L${hx-1} 72 M${hx+6} 57 L${hx+1} 72" stroke="${_shade(o.main,-0.5)}" stroke-width="1.4"/>
+        <circle cx="${hx-3}" cy="80" r="0.9" fill="#cbd5e1"/><circle cx="${hx-3}" cy="85" r="0.9" fill="#cbd5e1"/>
+        <path d="M${hx+sh-6} 65 l3 -1.5 l1 2.5 l-3 1 z" fill="#f8fafc"/>`;
+    } else if (a.outfit === 'armor') {
+      detail = `
+        <path d="M${hx-10} 62 Q${hx} 58 ${hx+10} 62 L${hx+9} 76 Q${hx} 81 ${hx-9} 76 Z" fill="url(#${id}gold)" ${OL}/>
+        <path d="M${hx-6} 64 Q${hx-3} 62 ${hx} 63" stroke="#fffbeb" stroke-width="1.4" fill="none" opacity="0.9"/>
+        <path d="M${hx} 65 l2 3.5 l-2 3.5 l-2 -3.5 z" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.5"/>
+        <ellipse cx="${hx-sh}" cy="61" rx="6" ry="4.5" fill="url(#${id}gold)" ${OL}/>
+        <ellipse cx="${hx+sh}" cy="61" rx="6" ry="4.5" fill="url(#${id}gold)" ${OL}/>`;
+    } else if (a.outfit === 'uniform') {
+      const btn = y => `<circle cx="${hx-3.5}" cy="${y}" r="1.1" fill="url(#${id}gold)"/><circle cx="${hx+3.5}" cy="${y}" r="1.1" fill="url(#${id}gold)"/>`;
+      detail = `
+        <rect x="${hx-4}" y="56" width="8" height="4" rx="1" fill="${_shade(o.main,-0.3)}" stroke="#facc15" stroke-width="0.7"/>
+        ${btn(65)}${btn(70)}${btn(75)}
+        <path d="M${hx-sh-4} 59 Q${hx-sh} 55 ${hx-sh+5} 59 L${hx-sh+4} 62 L${hx-sh-3} 62 Z" fill="url(#${id}gold)" ${OL}/>
+        <path d="M${hx+sh-5} 59 Q${hx+sh} 55 ${hx+sh+4} 59 L${hx+sh+3} 62 L${hx+sh-4} 62 Z" fill="url(#${id}gold)" ${OL}/>
+        <path d="M${hx-sh-3} 62 v2.5 M${hx-sh-1} 62 v2.5 M${hx-sh+1} 62 v2.5 M${hx-sh+3} 62 v2.5 M${hx+sh-3} 62 v2.5 M${hx+sh-1} 62 v2.5 M${hx+sh+1} 62 v2.5 M${hx+sh+3} 62 v2.5" stroke="#facc15" stroke-width="0.8"/>
+        <rect x="${hx-11}" y="63" width="2.2" height="3.5" fill="#dc2626"/><rect x="${hx-8.4}" y="63" width="2.2" height="3.5" fill="#2563eb"/>
+        <circle cx="${hx-9.7}" cy="68.5" r="1.6" fill="url(#${id}gold)"/>
+        <path d="M${hx-sh+1} 63 L${hx+bw-2} 84" stroke="#facc15" stroke-width="1.6" opacity="0.85"/>`;
+    } else if (a.outfit === 'robe') {
+      detail = `
+        <path d="M${hx-sh-2} 60 Q${hx} 66 ${hx+sh+2} 60 Q${hx+sh} 55 ${hx} 56 Q${hx-sh} 55 ${hx-sh-2} 60 Z" fill="#f8fafc" ${OL}/>
+        <circle cx="${hx-8}" cy="59.5" r="0.8" fill="#0f172a"/><circle cx="${hx}" cy="61.5" r="0.8" fill="#0f172a"/><circle cx="${hx+8}" cy="59.5" r="0.8" fill="#0f172a"/>
+        <path d="M${hx-9} 63 Q${hx} 72 ${hx+9} 63" stroke="url(#${id}gold)" stroke-width="1.4" fill="none"/>
+        <circle cx="${hx}" cy="69.5" r="2.4" fill="url(#${id}gem)" stroke="#a16207" stroke-width="0.8"/>
+        <path d="M${hx} 74 V92" stroke="#facc15" stroke-width="1.2"/>`;
+    }
+    const beltSvg = `
+      <rect x="${hx-bw}" y="80" width="${bw*2}" height="4" fill="${_shade(o.main,-0.6)}"/>
+      <rect x="${hx-2.6}" y="79.4" width="5.2" height="5.2" rx="1" fill="url(#${id}gold)" stroke="#78350f" stroke-width="0.6"/>`;
+    const hemSvg = `<path d="M${hx-hh} 91 Q${hx} 95 ${hx+hh} 91" stroke="${o.trim}" stroke-width="1.6" fill="none"/>`;
+  
+    // ---------- 팔 ----------
+    const armC = `url(#${id}body)`;
+    const leftArm = `
+      <path d="M${hx-sh+1} 62 Q${hx-sh-5} 72 ${hx-sh-2} 82" stroke="#0b1220" stroke-width="8.4" stroke-linecap="round" fill="none"/>
+      <path d="M${hx-sh+1} 62 Q${hx-sh-5} 72 ${hx-sh-2} 82" stroke="${o.main}" stroke-width="6.2" stroke-linecap="round" fill="none"/>
+      <circle cx="${hx-sh-2}" cy="84" r="3.4" fill="url(#${id}sk)" ${OL}/>`;
+    const handX = 81, handY = 72;
+    const rightArm = `
+      <path d="M${hx+sh-1} 62 Q${hx+sh+8} 66 ${handX-2} ${handY}" stroke="#0b1220" stroke-width="8.4" stroke-linecap="round" fill="none"/>
+      <path d="M${hx+sh-1} 62 Q${hx+sh+8} 66 ${handX-2} ${handY}" stroke="${o.main}" stroke-width="6.2" stroke-linecap="round" fill="none"/>`;
+    const rightHand = `<circle cx="${handX}" cy="${handY}" r="3.5" fill="url(#${id}sk)" ${OL}/>`;
+  
+    // ---------- 상징 아이템 ----------
+    let weapon = '';
     if (a.weapon === 'scepter') {
-      weaponSvg = `<line x1="82" y1="42" x2="82" y2="104" stroke="#facc15" stroke-width="3.5"/><circle cx="82" cy="38" r="6" fill="#38bdf8" stroke="#facc15" stroke-width="2"/>`;
+      weapon = `
+        <circle cx="${handX}" cy="30" r="11" fill="url(#${id}glow)">
+          <animate attributeName="r" values="9;12.5;9" dur="1.8s" repeatCount="indefinite"/>
+        </circle>
+        <rect x="${handX-1.6}" y="34" width="3.2" height="66" rx="1.5" fill="url(#${id}gold)" ${OL}/>
+        <path d="M${handX-5} 35 Q${handX} 40 ${handX+5} 35 L${handX+3} 38 Q${handX} 41 ${handX-3} 38 Z" fill="url(#${id}gold)" ${OL}/>
+        <circle cx="${handX}" cy="29" r="5.6" fill="url(#${id}gem)" ${OL}/>
+        <circle cx="${handX-1.8}" cy="27" r="1.3" fill="#fff" opacity="0.9"/>
+        <circle cx="${handX}" cy="98" r="2.2" fill="url(#${id}gold)" ${OL}/>`;
     } else if (a.weapon === 'sword') {
-      weaponSvg = `<polygon points="82,22 86,76 78,76" fill="#e2e8f0"/><rect x="74" y="76" width="16" height="4" fill="#facc15"/><rect x="80" y="80" width="4" height="14" fill="#78350f"/>`;
+      weapon = `
+        <path d="M${handX} 16 L${handX+3.4} 22 L${handX+3} 64 L${handX-3} 64 L${handX-3.4} 22 Z" fill="url(#${id}steel)" ${OL}/>
+        <path d="M${handX} 19 V62" stroke="#94a3b8" stroke-width="0.7"/>
+        <path d="M${handX-9} 64 Q${handX} 61 ${handX+9} 64 L${handX+9} 67.5 Q${handX} 65 ${handX-9} 67.5 Z" fill="url(#${id}gold)" ${OL}/>
+        <circle cx="${handX}" cy="65.6" r="1.5" fill="#dc2626"/>
+        <rect x="${handX-1.8}" y="67" width="3.6" height="11" rx="1" fill="#78350f" ${OL}/>
+        <circle cx="${handX}" cy="80" r="2.6" fill="url(#${id}gold)" ${OL}/>
+        <path d="M${handX+2} 24 l1.5 -3 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 z" fill="#fff">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" repeatCount="indefinite"/>
+        </path>`;
+    } else {
+      // 제비꼬리형 정복 깃발 (색상은 a.flagColor = 내 통치국 색상, 없으면 로열 블루)
+      const flagC = a.flagColor || '#1d4ed8';
+      const X = handX;
+      const fA = `M${X} 23 Q${X+11} 19 ${X+23} 24 L${X+17} 31.5 L${X+23} 40 Q${X+11} 35 ${X} 40 Z`;
+      const fB = `M${X} 23 Q${X+11} 27 ${X+23} 22 L${X+18} 30 L${X+23} 38 Q${X+11} 43 ${X} 40 Z`;
+      const cA = `M${X+5} 34 L${X+5} 28.5 L${X+7.5} 31 L${X+10} 27 L${X+12.5} 31 L${X+15} 28.5 L${X+15} 34 Z`;
+      const cB = `M${X+5} 35 L${X+5} 29.5 L${X+7.5} 32 L${X+10} 28 L${X+12.5} 32 L${X+15} 29.5 L${X+15} 35 Z`;
+      weapon = `
+        <rect x="${X-1.4}" y="20" width="2.8" height="84" rx="1.2" fill="url(#${id}steel)" ${OL}/>
+        <path d="M${X-3} 20 L${X} 13 L${X+3} 20 Z" fill="url(#${id}gold)" ${OL}/>
+        <path d="${fA}" fill="${flagC}" stroke="#facc15" stroke-width="1.3" stroke-linejoin="round">
+          <animate attributeName="d" values="${fA};${fB};${fA}" dur="1.6s" repeatCount="indefinite"/>
+        </path>
+        <path d="${cA}" fill="#facc15" stroke="#78350f" stroke-width="0.6" stroke-linejoin="round">
+          <animate attributeName="d" values="${cA};${cB};${cA}" dur="1.6s" repeatCount="indefinite"/>
+        </path>`;
     }
-
+  
+    // ---------- 머리카락 (뒤) ----------
+    let backHair = '';
+    if (a.hair === 'long' || (F && a.hair !== 'spiky')) {
+      const len = a.hair === 'long' ? 76 : 58;
+      backHair = `<path d="M${hx-hr-2} ${hy} Q${hx-hr-3} ${hy-hr-4} ${hx} ${hy-hr-3} Q${hx+hr+3} ${hy-hr-4} ${hx+hr+2} ${hy} L${hx+hr+4} ${len} Q${hx} ${len+5} ${hx-hr-4} ${len} Z" fill="url(#${id}hair)" ${OL}/>`;
+    }
+  
+    // ---------- 얼굴 ----------
+    const ex1 = hx - 6.5, ex2 = hx + 6.5, ey = hy + 2;
+    const eyeRy = age === 'child' ? 4.2 : 3.7;
+    const irisC = F ? '#4c1d95' : '#1e293b';
+    const blinkV = `${eyeRy};${eyeRy};0.4;${eyeRy}`;
+    const eye = x => `
+      <ellipse cx="${x}" cy="${ey}" rx="3.2" ry="${eyeRy}" fill="#fff" stroke="#0b1220" stroke-width="0.8">
+        <animate attributeName="ry" values="${blinkV}" keyTimes="0;0.92;0.96;1" dur="4.5s" repeatCount="indefinite"/>
+      </ellipse>
+      <ellipse cx="${x+0.3}" cy="${ey+0.4}" rx="2.3" ry="${eyeRy-0.9}" fill="${irisC}">
+        <animate attributeName="ry" values="${eyeRy-0.9};${eyeRy-0.9};0.2;${eyeRy-0.9}" keyTimes="0;0.92;0.96;1" dur="4.5s" repeatCount="indefinite"/>
+      </ellipse>
+      <circle cx="${x+1.1}" cy="${ey-1}" r="1" fill="#fff"/>`;
+    const browC = age === 'elder' ? '#cbd5e1' : _shade(hc, -0.3);
+    const brows = F
+      ? `<path d="M${ex1-3} ${ey-5.5} Q${ex1} ${ey-7} ${ex1+3} ${ey-5.8}" stroke="${browC}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+         <path d="M${ex2-3} ${ey-5.8} Q${ex2} ${ey-7} ${ex2+3} ${ey-5.5}" stroke="${browC}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+         <path d="M${ex1-3.4} ${ey-2.8} l-1.4 -1 M${ex2+3.4} ${ey-2.8} l1.4 -1" stroke="#0b1220" stroke-width="0.9" stroke-linecap="round"/>`
+      : `<path d="M${ex1-3.2} ${ey-5.2} L${ex1+3} ${ey-6.2}" stroke="${browC}" stroke-width="1.9" stroke-linecap="round"/>
+         <path d="M${ex2-3} ${ey-6.2} L${ex2+3.2} ${ey-5.2}" stroke="${browC}" stroke-width="1.9" stroke-linecap="round"/>`;
+    const blush = `<ellipse cx="${ex1-2}" cy="${ey+5}" rx="2.6" ry="1.4" fill="#fb7185" opacity="${F || age === 'child' ? 0.5 : 0.25}"/>
+                   <ellipse cx="${ex2+2}" cy="${ey+5}" rx="2.6" ry="1.4" fill="#fb7185" opacity="${F || age === 'child' ? 0.5 : 0.25}"/>`;
+    const nose = `<path d="M${hx-0.6} ${ey+4.2} q0.8 0.8 1.6 0" stroke="${_shade(skin,-0.35)}" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
+    const mouth = F
+      ? `<path d="M${hx-2.6} ${ey+7.6} Q${hx} ${ey+10} ${hx+2.6} ${ey+7.6} Q${hx} ${ey+8.6} ${hx-2.6} ${ey+7.6} Z" fill="#e11d48" stroke="#9f1239" stroke-width="0.6"/>`
+      : `<path d="M${hx-3} ${ey+7.4} Q${hx} ${ey+10} ${hx+3} ${ey+7.4}" stroke="#7c2d12" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+    let elderSvg = '';
+    if (age === 'elder') {
+      elderSvg = `
+        <circle cx="${ex1}" cy="${ey}" r="4.3" fill="#ffffff" fill-opacity="0.12" stroke="#a16207" stroke-width="1"/>
+        <circle cx="${ex2}" cy="${ey}" r="4.3" fill="#ffffff" fill-opacity="0.12" stroke="#a16207" stroke-width="1"/>
+        <path d="M${ex1+4.3} ${ey} H${ex2-4.3}" stroke="#a16207" stroke-width="1"/>`;
+      // 남자 노인: 볼에서 턱까지 이어지는 풍성한 흰 수염 + 콧수염 + 입
+      if (!F) elderSvg += `
+        <path d="M${hx-12.5} ${ey+1} Q${hx-14} ${ey+12} ${hx-8.5} ${ey+17.5} Q${hx-6.5} ${ey+21.5} ${hx-3} ${ey+19.5}
+                 Q${hx} ${ey+23.5} ${hx+3} ${ey+19.5} Q${hx+6.5} ${ey+21.5} ${hx+8.5} ${ey+17.5}
+                 Q${hx+14} ${ey+12} ${hx+12.5} ${ey+1} Q${hx+10} ${ey+9.5} ${hx} ${ey+9.5} Q${hx-10} ${ey+9.5} ${hx-12.5} ${ey+1} Z"
+              fill="url(#${id}beard)" ${OL}/>
+        <path d="M${hx-7} ${ey+12} q1 3 0 6 M${hx-2.5} ${ey+13} q0.8 3 0 6 M${hx+2.5} ${ey+13} q-0.8 3 0 6 M${hx+7} ${ey+12} q-1 3 0 6"
+              stroke="#cbd5e1" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+        <path d="M${hx-2.2} ${ey+10.6} Q${hx} ${ey+12} ${hx+2.2} ${ey+10.6}" stroke="#9a3412" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="M${hx} ${ey+6.6} C${hx-3} ${ey+4.8} ${hx-7} ${ey+5.4} ${hx-8.8} ${ey+8.6} C${hx-6} ${ey+9.8} ${hx-3} ${ey+9.2} ${hx} ${ey+8.2}
+                 C${hx+3} ${ey+9.2} ${hx+6} ${ey+9.8} ${hx+8.8} ${ey+8.6} C${hx+7} ${ey+5.4} ${hx+3} ${ey+4.8} ${hx} ${ey+6.6} Z"
+              fill="#f8fafc" stroke="#0b1220" stroke-width="0.8" stroke-linejoin="round"/>`;
+    }
+  
+    // ---------- 머리카락 (앞) ----------
+    const top = hy - hr;
+    let frontHair = `
+      <path d="M${hx-hr-1} ${hy+2} Q${hx-hr-3} ${top-3} ${hx} ${top-3} Q${hx+hr+3} ${top-3} ${hx+hr+1} ${hy+2}
+               Q${hx+hr-3} ${hy-8} ${hx+8} ${hy-9} Q${hx+3} ${hy-4} ${hx-3} ${hy-8} Q${hx-8} ${hy-5} ${hx-12} ${hy-7} Q${hx-hr+1} ${hy-5} ${hx-hr-1} ${hy+2} Z"
+            fill="url(#${id}hair)" ${OL}/>`;
+    if (a.hair === 'spiky') {
+      frontHair = `
+        <path d="M${hx-hr-2} ${hy+1} L${hx-hr-5} ${top+4} L${hx-11} ${top+1} L${hx-12} ${top-9} L${hx-4} ${top-1} L${hx} ${top-12} L${hx+4} ${top-1} L${hx+12} ${top-9} L${hx+11} ${top+1} L${hx+hr+5} ${top+4} L${hx+hr+2} ${hy+1}
+                 Q${hx+hr-3} ${hy-8} ${hx+7} ${hy-8} L${hx+4} ${hy-4} L${hx} ${hy-9} L${hx-4} ${hy-4} L${hx-7} ${hy-8} Q${hx-hr+3} ${hy-8} ${hx-hr-2} ${hy+1} Z"
+              fill="url(#${id}hair)" ${OL}/>`;
+    } else if (a.hair === 'long' || F) {
+      frontHair = `
+        <path d="M${hx-hr-2} ${hy+8} Q${hx-hr-4} ${top-4} ${hx} ${top-3} Q${hx+hr+4} ${top-4} ${hx+hr+2} ${hy+8}
+                 Q${hx+hr-2} ${hy-2} ${hx+hr-5} ${hy-6} Q${hx+4} ${hy-5} ${hx-2} ${hy-10} Q${hx-6} ${hy-4} ${hx-hr+4} ${hy-5} Q${hx-hr-1} ${hy-1} ${hx-hr-2} ${hy+8} Z"
+              fill="url(#${id}hair)" ${OL}/>`;
+    }
+    const hairShine = `<path d="M${hx-9} ${top+3} Q${hx-3} ${top-1} ${hx+4} ${top+1}" stroke="#ffffff" stroke-width="1.6" fill="none" opacity="0.45" stroke-linecap="round"/>`;
+  
+    let crown = '';
+    if (a.hair === 'crown') {
+      crown = `
+        <g>
+          <path d="M${hx-12} ${top+2} L${hx-14} ${top-11} L${hx-7} ${top-4} L${hx} ${top-14} L${hx+7} ${top-4} L${hx+14} ${top-11} L${hx+12} ${top+2} Z" fill="url(#${id}gold)" ${OL}/>
+          <rect x="${hx-12.5}" y="${top-1}" width="25" height="4" rx="1" fill="url(#${id}gold)" ${OL}/>
+          <circle cx="${hx}" cy="${top+1}" r="1.6" fill="#dc2626"/>
+          <circle cx="${hx-7}" cy="${top+1}" r="1.2" fill="#2563eb"/><circle cx="${hx+7}" cy="${top+1}" r="1.2" fill="#16a34a"/>
+          <circle cx="${hx}" cy="${top-14}" r="1.7" fill="url(#${id}gem)"/>
+          <circle cx="${hx-14}" cy="${top-11}" r="1.3" fill="#fef9c3"/><circle cx="${hx+14}" cy="${top-11}" r="1.3" fill="#fef9c3"/>
+          <path d="M${hx+4} ${top-8} l1 -2 l1 2 l2 1 l-2 1 l-1 2 l-1 -2 l-2 -1 z" fill="#fff">
+            <animate attributeName="opacity" values="0;1;0" dur="2.6s" repeatCount="indefinite"/>
+          </path>
+        </g>`;
+    }
+  
+    // 귀
+    const ears = `<ellipse cx="${hx-hr+0.5}" cy="${hy+3}" rx="2.8" ry="3.6" fill="url(#${id}sk)" ${OL}/>
+                  <ellipse cx="${hx+hr-0.5}" cy="${hy+3}" rx="2.8" ry="3.6" fill="url(#${id}sk)" ${OL}/>`;
+    const headTf = `translate(${hx} ${hy + hr}) scale(${headScale}) translate(${-hx} ${-(hy + hr)})`;
+  
+    const headGroup = `
+      <g transform="${headTf}">
+        <rect x="${hx-4}" y="${hy+14}" width="8" height="6" fill="${_shade(skin,-0.2)}"/>
+        ${ears}
+        <circle cx="${hx}" cy="${hy}" r="${hr}" fill="url(#${id}sk)" ${OL}/>
+        ${blush}${brows}${eye(ex1)}${eye(ex2)}${nose}${mouth}${elderSvg}
+        ${frontHair}${hairShine}${crown}
+      </g>`;
+  
     return `
-      <svg viewBox="0 0 110 120" width="${w}" height="${h}">
-        <path d="M${50 - shoulderHalf} ${bodyTop} Q50 ${bodyTop - 7} ${50 + shoulderHalf} ${bodyTop} L${50 + hemHalf} 106 L${50 - hemHalf} 106 Z" fill="${oMain}" stroke="${oTrim}" stroke-width="2"/>
-        <line x1="50" y1="${bodyTop - 2}" x2="50" y2="105" stroke="${oTrim}" stroke-width="2.5"/>
-        <circle cx="50" cy="${headCy}" r="${headR}" fill="${a.skin}"/>
-        ${blushSvg}
-        <circle cx="45" cy="${eyeY}" r="${eyeR}" fill="#0f172a"/>
-        <circle cx="55" cy="${eyeY}" r="${eyeR}" fill="#0f172a"/>
-        ${lashSvg}
-        ${mouthSvg}
-        ${elderSvg}
-        ${hairSvg}
-        ${weaponSvg}
-      </svg>
-    `;
+      <svg viewBox="0 0 110 120" width="${w}" height="${h}" style="overflow:visible">
+        ${defs}
+        <ellipse cx="${hx+4}" cy="110" rx="26" ry="4.5" fill="#000" opacity="0.35"/>
+        <g transform="translate(50 110) scale(${scale}) translate(-50 -110)">
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.2;0 0" dur="2.4s" repeatCount="indefinite"/>
+            ${capeSvg}
+            <g transform="${headTf}">${backHair}</g>
+          </g>
+          ${legsSvg}
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.2;0 0" dur="2.4s" repeatCount="indefinite"/>
+            ${leftArm}
+            <path d="${torsoD}" fill="url(#${id}body)" ${OL}/>
+            ${detail}${beltSvg}${hemSvg}
+            ${weapon}
+            ${rightArm}${rightHand}
+            ${headGroup}
+          </g>
+        </g>
+      </svg>`;
   }
 
   function updateCreateAvatarPreview() {
@@ -1439,7 +1710,7 @@
       outfit: document.getElementById('c-outfit').value,
       weapon: document.getElementById('c-weapon').value
     };
-    document.getElementById('create-avatar-preview').innerHTML = buildCharacterSvg(av);
+    document.getElementById('create-avatar-preview').innerHTML = buildCharacterSvg(av, 150, 164);
   }
 
   let sfxOn = localStorage.getItem('landrich_sfx') !== 'false';
@@ -1738,7 +2009,7 @@
       worldCopyJump: true, maxBounds: [[-86, -Infinity], [86, Infinity]], maxBoundsViscosity: 1.0
     });
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
-      attribution: '&copy; Esri', maxZoom: 8
+      attribution: '&copy; Esri', maxZoom: 8, className: 'lr-tiles'
     }).addTo(map);
     map.on('zoomend', renderCountryLabels);
 
@@ -1892,7 +2163,7 @@
     document.getElementById('status-modal-title').textContent = isReadOnly
       ? `👀 ${displayNick}님의 상태창 (구경하기)`
       : '📋 플레이어 상태창';
-    document.getElementById('status-avatar-view').innerHTML = buildCharacterSvg(u.avatar);
+    document.getElementById('status-avatar-view').innerHTML = buildCharacterSvg(Object.assign({}, u.avatar || {}, { flagColor: u.country_color || undefined }), 150, 164);
     document.getElementById('st-fixed-id').textContent = displayNick;
     const repScore = profile.reputation != null ? Number(profile.reputation) : 0;
     const rankStr = profile.myRank ? `🏆 ${profile.myRank}위 / ${profile.totalPlayers || profile.myRank}명 · ` : '';
@@ -2032,12 +2303,14 @@
     const sig = countries.map(c => `${c.city_id}:${c.owner_id||0}:${c.disaster_count||0}:${c.is_adjacent_to_me?1:0}:${c.owner_color||''}:${c.shield_until>Date.now()?1:0}`).join('|') + '@' + ((meData && meData.user && meData.user.current_city_id) || '') + '@' + ((meData && meData.user && meData.user.country_color) || '') + '@' + resSig;
     if (!geoJsonLayer) {
       renderWorldPolygons();
+      renderMineGlowLayer();
       renderStarshipMarker();
       renderCountryLabels();
       window._lastMapSig = sig;
     } else if (window._lastMapSig !== sig) {
       window._lastMapSig = sig;
       geoJsonLayer.setStyle(getCountryStyle);
+      renderMineGlowLayer();
       renderStarshipMarker();
       renderCountryLabels();
     }
@@ -2085,6 +2358,48 @@
     } else if (korFeature.geometry.type === 'MultiPolygon') {
       korFeature.geometry.coordinates.push([jejuRing], [dokdoRing]);
     }
+  }
+
+  // ✨ 내가 통치 중인 국가 테두리에 빛나는 행진 점선 (SVG 렌더러 별도 레이어)
+  let mineGlowLayer = null, mineGlowRenderer = null;
+  function renderMineGlowLayer() {
+    if (!map || !worldGeoData) return;
+    if (mineGlowLayer) { map.removeLayer(mineGlowLayer); mineGlowLayer = null; }
+    const glowColor = (meData && meData.user && meData.user.country_color) || '#60a5fa';
+    const feats = worldGeoData.features.filter(f => {
+      const iso3 = resolveIso3(f);
+      return iso3 && countryMap[iso3] && countryMap[iso3].is_mine;
+    });
+    if (!feats.length) return;
+    if (!mineGlowRenderer) mineGlowRenderer = L.svg({ padding: 0.5 });
+    mineGlowLayer = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+      renderer: mineGlowRenderer,
+      interactive: false,
+      style: () => ({
+        className: 'lr-mine-glow', fill: false,
+        color: '#ffffff', weight: 2.2, opacity: 0.95, dashArray: '8 4'
+      })
+    }).addTo(map);
+    const pane = map.getPane('overlayPane');
+    if (pane) pane.style.setProperty('--lr-glow', glowColor);
+  }
+
+  // 🚩 소유국 라벨용 작은 깃발 (소유자 색상)
+  function lrPennantSvg(color) {
+    const c = color || '#ea580c';
+    return `<span class="lr-pennant"><svg viewBox="0 0 14 14" width="12" height="12">
+      <rect x="1.5" y="1" width="1.4" height="12.5" rx="0.6" fill="#e2e8f0"/>
+      <path d="M2.9 1.6 Q8 0.4 13 2.4 L10.6 5 L13 7.6 Q8 5.8 2.9 7.4 Z" fill="${c}" stroke="#fde047" stroke-width="0.8" stroke-linejoin="round"/>
+    </svg></span>`;
+  }
+
+  // 🏰 수도 성 아이콘
+  function lrCastleSvg() {
+    return `<svg viewBox="0 0 20 18" width="15" height="14" style="display:block">
+      <path d="M2 17 V7 H4 V5 H6 V7 H8 V4 H9 V2 L12 3 L9 4 V4 H12 V7 H14 V5 H16 V7 H18 V17 Z" fill="#facc15" stroke="#78350f" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M8.5 17 V13 Q10 11 11.5 13 V17 Z" fill="#78350f"/>
+      <rect x="4.2" y="10" width="1.8" height="2.4" fill="#78350f"/><rect x="14" y="10" width="1.8" height="2.4" fill="#78350f"/>
+    </svg>`;
   }
 
   function renderWorldPolygons() {
@@ -2151,14 +2466,15 @@
         ? ((meData && meData.user && meData.user.country_color) || '#2563eb')
         : (c.owner_id ? (c.owner_color || '#ea580c') : '');
       const myLabelStyle = labelBg ? ` style="background:${labelBg};"` : '';
+      const pennant = c.owner_id ? lrPennantSvg(c.is_mine ? '#ffffff' : '#fde047') : '';
       const labelHtml = isHereCountry
-        ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(meData.user.avatar, 38, 42)}</div><div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div></div>`
-        : `<div class="${cls}"${myLabelStyle}>${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div>`;
+        ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(Object.assign({}, meData.user.avatar || {}, { flagColor: meData.user.country_color || undefined }), 50, 55)}</div><div class="${cls}"${myLabelStyle}>${pennant}${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div></div>`
+        : `<div class="${cls}"${myLabelStyle}>${pennant}${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div>`;
       const icon = L.divIcon({
         className: '',
         html: labelHtml,
-        iconSize: isHereCountry ? [110, 62] : [96, 20],
-        iconAnchor: isHereCountry ? [55, 52] : [48, 10]
+        iconSize: isHereCountry ? [110, 76] : [96, 20],
+        iconAnchor: isHereCountry ? [55, 66] : [48, 10]
       });
 
       const m = L.marker(pos, { icon, interactive: true }).addTo(map);
@@ -2175,7 +2491,7 @@
         const cleanCap = String(r.city_name || '').replace(/\s*\(수도\)/g, '');
         const icon = L.divIcon({
           className: '',
-          html: `<div class="city-cap-label">🏛️ ${escapeHtml(cleanCap)}</div>`,
+          html: `<div class="city-cap-label">${lrCastleSvg()}${escapeHtml(cleanCap)}</div>`,
           iconSize: [90, 22],
           iconAnchor: [45, 11]
         });
@@ -3580,15 +3896,26 @@
     const arcLine = L.polyline([], { color: lineColor, weight: 3.5, opacity: 0.9, dashArray: '7, 6' }).addTo(map);
     map.flyTo(p2, Math.max(3, map.getZoom()), { duration: 1.0 });
 
+    const vEmoji = transportLabel === '비행기' ? '✈️' : (transportLabel === '기차' ? '🚂' : '🚗');
+    const vehicle = L.marker(arcPoints[0], {
+      icon: L.divIcon({ className: '', html: `<div class="lr-travel-icon">${vEmoji}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }),
+      interactive: false, zIndexOffset: 2000
+    }).addTo(map);
+
     let idx = 0;
     const anim = setInterval(() => {
-      idx += 2;
-      arcLine.setLatLngs(arcPoints.slice(0, Math.min(arcPoints.length, idx)));
+      idx += 1;
+      const n = Math.min(arcPoints.length, idx);
+      arcLine.setLatLngs(arcPoints.slice(0, n));
+      vehicle.setLatLng(arcPoints[n - 1]);
       if (idx >= arcPoints.length) {
         clearInterval(anim);
-        setTimeout(() => { if (map.hasLayer(arcLine)) map.removeLayer(arcLine); }, 1400);
+        setTimeout(() => {
+          if (map.hasLayer(arcLine)) map.removeLayer(arcLine);
+          if (map.hasLayer(vehicle)) map.removeLayer(vehicle);
+        }, 1400);
       }
-    }, 35);
+    }, 45);
   }
 
   (async function boot() {
