@@ -2185,6 +2185,7 @@
     map = L.map('map', {
       center: [36, 127], zoom: 3, minZoom: 2, maxZoom: 8,
       preferCanvas: true,
+      doubleClickZoom: false, // 더블클릭/더블탭 확대 끔 (걷기 중 탭 이동과 겹치지 않게)
       zoomControl: false,
       worldCopyJump: true, maxBounds: [[-86, -Infinity], [86, Infinity]], maxBoundsViscosity: 1.0
     });
