@@ -569,6 +569,51 @@
       border: 1.5px solid #fecaca !important;
       color: #fff !important;
     }
+
+    /* 🧳 세계 관광 */
+    .tour-dot-wrap { display: flex; align-items: center; gap: 4px; pointer-events: none; }
+    .tour-dot-wrap.done { pointer-events: auto; cursor: pointer; }
+    .tour-dot-pin { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 1.5px solid #fff; box-shadow: 0 0 7px #ef4444; flex-shrink: 0; animation: tourPulse 1.6s ease-in-out infinite; }
+    .tour-dot-wrap.done .tour-dot-pin { background: #facc15; box-shadow: 0 0 7px #facc15; animation: none; }
+    @keyframes tourPulse { 50% { box-shadow: 0 0 0 5px rgba(239,68,68,0.25), 0 0 9px #ef4444; } }
+    .tour-dot-label { background: rgba(127, 29, 29, 0.9); border: 1px solid #f87171; border-radius: 999px; padding: 1px 7px; color: #fee2e2; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .tour-dot-wrap.done .tour-dot-label { background: rgba(113, 63, 18, 0.92); border-color: #facc15; color: #fef9c3; }
+    .walk-avatar { position: relative; width: 50px; height: 60px; }
+    .walk-avatar .walk-body { position: absolute; left: 0; top: 0; transform-origin: 50% 90%; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.8)); }
+    .walk-avatar.left .walk-body { transform: scaleX(-1); }
+    .walk-avatar .walk-shadow { position: absolute; left: 12px; bottom: 2px; width: 26px; height: 7px; border-radius: 50%; background: rgba(0,0,0,0.45); }
+    .walk-avatar.moving .walk-body { animation: walkHop 0.34s ease-in-out infinite; }
+    .walk-avatar.moving.left .walk-body { animation: walkHopL 0.34s ease-in-out infinite; }
+    @keyframes walkHop { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+    @keyframes walkHopL { 0%,100% { transform: scaleX(-1) translateY(0) rotate(-3deg); } 50% { transform: scaleX(-1) translateY(-5px) rotate(3deg); } }
+    #walk-banner { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1060; display: none;
+      background: rgba(15, 23, 42, 0.94); border: 1.5px solid #f87171; color: #f8fafc; border-radius: 999px; padding: 6px 14px;
+      font-size: 12px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,0.55); pointer-events: none; text-align: center; }
+    #walk-banner.show { display: block; }
+    #walk-banner small { display: block; font-size: 10.5px; color: #94a3b8; font-weight: 700; }
+    #walk-toast { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); z-index: 1070; opacity: 0; transition: opacity 0.25s;
+      background: rgba(15, 23, 42, 0.95); border: 1.5px solid #facc15; color: #fef9c3; border-radius: 12px; padding: 8px 14px; font-size: 12.5px; font-weight: 800;
+      pointer-events: none; max-width: 92vw; text-align: center; }
+    #walk-toast.show { opacity: 1; }
+    body.walking #bottom-left-dock { display: none; }
+    .tour-progress { height: 9px; border-radius: 999px; background: #0f172a; border: 1px solid #334155; overflow: hidden; }
+    .tour-progress i { display: block; height: 100%; background: linear-gradient(90deg, #f87171, #facc15); }
+    .tour-country { background: #0f172a; border: 1px solid #334155; border-radius: 11px; padding: 9px; margin-bottom: 9px; opacity: 0.88; }
+    .tour-country.has { border-color: #facc15; opacity: 1; }
+    .tour-country-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; margin-bottom: 7px; }
+    .tour-cnt { font-size: 11.5px; color: #94a3b8; } .tour-cnt.full { color: #4ade80; }
+    .tour-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 7px; }
+    .tour-card { border-radius: 9px; overflow: hidden; border: 1.5px solid #334155; background: #1e293b; cursor: pointer; }
+    .tour-card.done { border-color: #facc15; box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
+    .tour-card-art { position: relative; line-height: 0; }
+    .tour-card-art svg { width: 100%; height: auto; }
+    .tour-card:not(.done) .tour-card-art svg { filter: grayscale(1) brightness(0.16) blur(1.5px); }
+    .tour-q { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: #64748b; line-height: 1; }
+    .tour-card-name { font-size: 11.5px; font-weight: 800; padding: 5px 6px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tour-card:not(.done) .tour-card-name { color: #64748b; }
+    .tour-art-big { border-radius: 12px; overflow: hidden; border: 2px solid #facc15; line-height: 0; margin-bottom: 10px; }
+    .tour-art-big svg { width: 100%; height: auto; }
+    #tour-found .modal-box { border: 2px solid #facc15; box-shadow: 0 0 40px rgba(250, 204, 21, 0.35); text-align: center; animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
     /* 🎲 황금 주사위 대결 시네마틱 오버레이 */
     #dice-duel-overlay {
       position: fixed; inset: 0; z-index: 5200;
@@ -949,6 +994,9 @@
     🚩 <span id="txt-start-banner">처음 오셨군요! 지도에서 시작할 국가를 선택하면 그 나라 국민이 되어 수도에 자동 정착합니다</span>
   </div>
 
+  <div id="walk-banner">🚶 <span id="walk-banner-count">관광 걷기 모드</span><small>화면을 누른 곳으로 걸어가요 · PC는 방향키/WASD · 축소하면 종료</small></div>
+  <div id="walk-toast"></div>
+
   <div id="topbar">
     <div class="top-row">
       <div class="top-card">
@@ -968,6 +1016,7 @@
     </div>
     <div class="top-row">
       <div class="top-card">
+        <button class="btn-mini" style="background:linear-gradient(90deg,#dc2626,#f59e0b);" onclick="openTourModal()" id="btn-tour">🧳 관광</button>
         <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
         <button class="btn-mini" onclick="zoomWorld()" id="btn-world">🌐 세계전도</button>
         <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
@@ -1261,6 +1310,41 @@
   </div>
 </div>
 
+
+<!-- 🧳 관광 도감 -->
+<div class="modal-bg" id="tour-modal">
+  <div class="modal-box" style="max-width:560px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">🧳 세계 관광 도감</h3>
+      <button class="close-btn" onclick="closeModal('tour-modal')">✕</button>
+    </div>
+    <div id="tour-summary" class="stat-box"></div>
+    <div id="tour-list" style="max-height:58dvh;overflow-y:auto;"></div>
+    <button class="action btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('tour-modal')">닫기</button>
+  </div>
+</div>
+<!-- 📸 다녀온 관광지 다시 보기 -->
+<div class="modal-bg" id="tour-detail" style="z-index:2700;">
+  <div class="modal-box" style="max-width:400px;text-align:center;">
+    <div class="tour-art-big" id="td-art"></div>
+    <div id="td-name" style="font-size:19px;font-weight:900;color:#facc15;"></div>
+    <div id="td-country" style="font-size:12.5px;color:#94a3b8;font-weight:800;margin:3px 0 10px;"></div>
+    <div id="td-desc" style="font-size:13.5px;line-height:1.65;color:#e2e8f0;text-align:left;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 12px;"></div>
+    <div id="td-date" style="font-size:11.5px;color:#4ade80;font-weight:800;margin-top:8px;"></div>
+    <button class="action btn-claim" style="width:100%;margin-top:12px;" onclick="closeModal('tour-detail')">닫기</button>
+  </div>
+</div>
+<!-- ✨ 관광지 발견 -->
+<div class="modal-bg" id="tour-found" style="z-index:2800;">
+  <div class="modal-box" style="max-width:400px;">
+    <div style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:8px;">✨ 관광지를 발견했어요!</div>
+    <div class="tour-art-big" id="tf-art"></div>
+    <div id="tf-name" style="font-size:20px;font-weight:900;color:#facc15;"></div>
+    <div id="tf-country" style="font-size:12.5px;color:#94a3b8;font-weight:800;margin:3px 0 10px;"></div>
+    <div id="tf-desc" style="font-size:13.5px;line-height:1.65;color:#e2e8f0;text-align:left;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 12px;"></div>
+    <button class="action btn-start" id="tf-done-btn" style="width:100%;margin-top:12px;font-size:15px;" onclick="completeTourFound()">✅ 관광 완료</button>
+  </div>
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
@@ -2096,6 +2180,8 @@
       attribution: '&copy; Esri', maxZoom: 8, className: 'lr-tiles'
     }).addTo(map);
     map.on('zoomend', renderCountryLabels);
+    map.on('zoomend', onTourZoomEnd);
+    bindWalkPointer();
 
     try {
       let geoRes = await fetch(WORLD_GEOJSON_URL);
@@ -2122,6 +2208,7 @@
     if (syncTimer) clearInterval(syncTimer);
     syncTimer = setInterval(() => { if (!document.hidden) refreshAll(); }, 30000);
     initChat();
+    loadTourVisited();
 
     if (liveTicker) clearInterval(liveTicker);
     liveTicker = setInterval(updateLiveUsdTicker, 1000);
@@ -2551,14 +2638,15 @@
         : (c.owner_id ? (c.owner_color || '#ea580c') : '');
       const myLabelStyle = labelBg ? ` style="background:${labelBg};"` : '';
       const pennant = c.owner_id ? lrPennantSvg(c.is_mine ? '#ffffff' : '#fde047') : '';
-      const labelHtml = isHereCountry
+      const showStandAvatar = isHereCountry && !WALK.on;
+      const labelHtml = showStandAvatar
         ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(Object.assign({}, meData.user.avatar || {}, { flagColor: meData.user.country_color || undefined }), 50, 55)}</div><div class="${cls}"${myLabelStyle}>${pennant}${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div></div>`
         : `<div class="${cls}"${myLabelStyle}>${pennant}${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div>`;
       const icon = L.divIcon({
         className: '',
         html: labelHtml,
-        iconSize: isHereCountry ? [110, 76] : [96, 20],
-        iconAnchor: isHereCountry ? [55, 66] : [48, 10]
+        iconSize: showStandAvatar ? [110, 76] : [96, 20],
+        iconAnchor: showStandAvatar ? [55, 66] : [48, 10]
       });
 
       const m = L.marker(pos, { icon, interactive: true }).addTo(map);
@@ -2894,6 +2982,7 @@
     const data = await res.json();
     if (!data.ok) return gameAlert(data.error, '이동 불가', '⚠️');
     playSfx('click');
+    if (WALK.on) exitWalk();
     playTravelArcAnimation(fromIdBefore, id, transportLabel);
     await gameAlert(`[${countryName}]에 ${transportLabel}(으)로 도착 완료! (-${data.cost} 코인)`, '방문 시작', transportIcon);
     await refreshAll();
@@ -4006,6 +4095,829 @@
         }, 1400);
       }
     }, 45);
+  }
+
+  const TOUR_SPOTS = [
+    {"id": "kor1", "c": "KOR", "n": "경복궁", "lat": 37.5796, "lng": 126.977, "cat": "palace", "d": "조선 왕조의 첫 법궁으로 1395년에 세워졌어요. 근정전과 연못 위의 경회루가 대표 건물이고, 수문장 교대식이 볼거리예요."},
+    {"id": "kor2", "c": "KOR", "n": "설악산", "lat": 38.119, "lng": 128.465, "cat": "mountain", "d": "강원도를 대표하는 명산이에요. 울산바위 같은 기암괴석과 가을 단풍이 특히 아름다워요."},
+    {"id": "kor3", "c": "KOR", "n": "경주 불국사", "lat": 35.79, "lng": 129.332, "cat": "temple", "d": "신라 불교 예술의 걸작으로 다보탑과 석가탑이 나란히 서 있어요. 석굴암과 함께 유네스코 세계유산이에요."},
+    {"id": "kor4", "c": "KOR", "n": "부산 해운대", "lat": 35.1587, "lng": 129.1604, "cat": "beach", "d": "부산을 대표하는 해변으로 여름이면 사람들로 가득해요. 밤에는 근처 광안대교 야경이 반짝여요."},
+    {"id": "kor5", "c": "KOR", "n": "제주 한라산", "lat": 33.3617, "lng": 126.5292, "cat": "volcano", "d": "제주도 한가운데 솟은 남한 최고봉(1,947m)이에요. 정상에는 백록담이라는 화구호가 있어요."},
+    {"id": "kor6", "c": "KOR", "n": "독도", "lat": 37.2417, "lng": 131.865, "cat": "island", "d": "동해 한가운데 동도와 서도, 여러 바위섬으로 이뤄진 섬이에요. 괭이갈매기 같은 바닷새들의 보금자리예요."},
+    {"id": "prk1", "c": "PRK", "n": "금강산", "lat": 38.65, "lng": 128.1, "cat": "mountain", "d": "일만 이천 봉우리로 불릴 만큼 봉우리가 많은 명산이에요. 계절마다 금강산, 봉래산, 풍악산, 개골산으로 이름이 바뀌어요."},
+    {"id": "prk2", "c": "PRK", "n": "묘향산", "lat": 40.04, "lng": 126.21, "cat": "mountain", "d": "깊은 계곡과 폭포가 어우러진 산이에요. 고려 시대에 세워진 보현사가 자리하고 있어요."},
+    {"id": "jpn1", "c": "JPN", "n": "후지산", "lat": 35.3606, "lng": 138.7274, "cat": "volcano", "d": "일본에서 가장 높은 산(3,776m)으로 완벽한 원뿔 모양이 유명해요. 여름에는 정상까지 오르는 등산객이 많아요."},
+    {"id": "jpn2", "c": "JPN", "n": "교토 기요미즈데라", "lat": 34.9949, "lng": 135.785, "cat": "temple", "d": "절벽 위에 나무 기둥만으로 받쳐 세운 무대가 유명한 절이에요. 봄 벚꽃과 가을 단풍 때 특히 붐벼요."},
+    {"id": "jpn3", "c": "JPN", "n": "히로시마 이쓰쿠시마 신사", "lat": 34.2959, "lng": 132.3197, "cat": "gate", "d": "바다 위에 떠 있는 듯한 붉은 도리이로 유명해요. 밀물 때는 도리이가 물 위에 서 있는 것처럼 보여요."},
+    {"id": "jpn4", "c": "JPN", "n": "삿포로 시계탑", "lat": 43.0626, "lng": 141.3536, "cat": "city", "d": "홋카이도 개척 시대에 지어진 하얀 목조 시계탑이에요. 겨울에는 눈축제로 도시 전체가 하얗게 꾸며져요."},
+    {"id": "jpn5", "c": "JPN", "n": "오키나와 슈리성", "lat": 26.2172, "lng": 127.7195, "cat": "castle", "d": "옛 류큐 왕국의 왕궁이에요. 붉은 지붕과 중국·일본 양식이 섞인 독특한 건축이 특징이에요."},
+    {"id": "chn1", "c": "CHN", "n": "만리장성 바다링", "lat": 40.354, "lng": 116.02, "cat": "wall", "d": "산등성이를 따라 끝없이 이어지는 성벽이에요. 바다링은 베이징에서 가장 가까운 구간이라 늘 붐벼요."},
+    {"id": "chn2", "c": "CHN", "n": "시안 병마용", "lat": 34.3841, "lng": 109.2785, "cat": "ruins", "d": "진시황 무덤을 지키도록 만든 수천 개의 흙 병사 인형이에요. 얼굴 표정이 모두 달라 놀라워요."},
+    {"id": "chn3", "c": "CHN", "n": "장자제", "lat": 29.3249, "lng": 110.4343, "cat": "mountain", "d": "하늘을 찌를 듯한 돌기둥 봉우리들이 숲처럼 솟아 있어요. 구름이 끼면 신선 세계처럼 보여요."},
+    {"id": "chn4", "c": "CHN", "n": "구이린 리강", "lat": 25.02, "lng": 110.47, "cat": "lake", "d": "강을 따라 동글동글한 석회암 봉우리가 이어지는 풍경이에요. 중국 수묵화의 실제 모델로 불려요."},
+    {"id": "chn5", "c": "CHN", "n": "상하이 와이탄", "lat": 31.24, "lng": 121.49, "cat": "city", "d": "옛 유럽풍 건물이 늘어선 강변 산책로예요. 강 건너 푸둥의 초고층 빌딩 야경이 한눈에 보여요."},
+    {"id": "chn6", "c": "CHN", "n": "라싸 포탈라궁", "lat": 29.6578, "lng": 91.1169, "cat": "palace", "d": "해발 3,700m 언덕 위에 선 거대한 흰색·붉은색 궁전이에요. 티베트 불교의 상징 같은 곳이에요."},
+    {"id": "chn7", "c": "CHN", "n": "베이징 자금성", "lat": 39.9163, "lng": 116.3972, "cat": "palace", "d": "명·청 두 왕조의 황궁으로 방이 9천 개가 넘는다고 해요. 지금은 고궁박물원으로 쓰여요."},
+    {"id": "twn1", "c": "TWN", "n": "타이베이 101", "lat": 25.0339, "lng": 121.5645, "cat": "tower", "d": "대나무 마디를 닮은 508m 초고층 빌딩이에요. 새해 첫날 불꽃놀이로도 유명해요."},
+    {"id": "twn2", "c": "TWN", "n": "타이루거 협곡", "lat": 24.16, "lng": 121.62, "cat": "canyon", "d": "대리석 절벽 사이로 강이 깎아낸 깊은 협곡이에요. 절벽을 뚫은 아찔한 도로가 이어져요."},
+    {"id": "twn3", "c": "TWN", "n": "르웨탄", "lat": 23.8573, "lng": 120.9156, "cat": "lake", "d": "해와 달 모양을 닮았다고 이름 붙은 산속 호수예요. 자전거로 호숫가를 한 바퀴 돌 수 있어요."},
+    {"id": "mng1", "c": "MNG", "n": "칭기즈칸 기마상", "lat": 47.8077, "lng": 107.537, "cat": "statue", "d": "초원 위에 선 높이 40m의 거대한 은빛 기마상이에요. 말 머리 부분 전망대까지 올라갈 수 있어요."},
+    {"id": "mng2", "c": "MNG", "n": "고비 사막", "lat": 43.5, "lng": 104.0, "cat": "desert", "d": "몽골 남부에 펼쳐진 넓은 사막이에요. 공룡 화석이 많이 나와서 '공룡의 무덤'으로도 불려요."},
+    {"id": "mng3", "c": "MNG", "n": "흡스골 호수", "lat": 51.0, "lng": 100.5, "cat": "lake", "d": "'몽골의 푸른 진주'라 불리는 맑은 호수예요. 주변에 순록을 키우는 유목민이 살아요."},
+    {"id": "vnm1", "c": "VNM", "n": "하롱베이", "lat": 20.9101, "lng": 107.1839, "cat": "island", "d": "에메랄드빛 바다 위에 수천 개의 석회암 섬이 솟아 있어요. 유람선을 타고 섬 사이를 누비는 게 인기예요."},
+    {"id": "vnm2", "c": "VNM", "n": "호이안 구시가", "lat": 15.8801, "lng": 108.338, "cat": "city", "d": "노란 벽의 옛집과 형형색색 등불로 유명한 항구 마을이에요. 밤이면 강 위에 소원 등불이 떠다녀요."},
+    {"id": "vnm3", "c": "VNM", "n": "후에 황성", "lat": 16.4698, "lng": 107.5786, "cat": "palace", "d": "베트남 마지막 왕조인 응우옌 왕조의 궁궐이에요. 해자와 성벽으로 둘러싸인 거대한 성이에요."},
+    {"id": "tha1", "c": "THA", "n": "방콕 왓 아룬", "lat": 13.7437, "lng": 100.4888, "cat": "temple", "d": "'새벽 사원'이라는 뜻으로 강가에 우뚝 선 탑이 아름다워요. 도자기 조각으로 장식돼 반짝여요."},
+    {"id": "tha2", "c": "THA", "n": "치앙마이 도이수텝", "lat": 18.8048, "lng": 98.9216, "cat": "pagoda", "d": "산꼭대기에 자리한 황금 탑 사원이에요. 300개가 넘는 용 계단을 올라가야 해요."},
+    {"id": "tha3", "c": "THA", "n": "푸껫", "lat": 7.8804, "lng": 98.3923, "cat": "beach", "d": "태국 최대의 섬으로 맑은 바다와 하얀 모래사장이 펼쳐져요. 주변 섬 투어도 유명해요."},
+    {"id": "tha4", "c": "THA", "n": "아유타야 유적", "lat": 14.3532, "lng": 100.5689, "cat": "ruins", "d": "400년 넘게 번성했던 옛 왕국의 수도예요. 나무뿌리에 감싸인 불상 머리가 유명해요."},
+    {"id": "idn1", "c": "IDN", "n": "발리 타나롯 사원", "lat": -8.6212, "lng": 115.0868, "cat": "temple", "d": "바닷가 바위 위에 세워진 힌두 사원이에요. 해 질 녘 노을과 함께 보는 풍경이 최고예요."},
+    {"id": "idn2", "c": "IDN", "n": "보로부두르", "lat": -7.6079, "lng": 110.2038, "cat": "pagoda", "d": "세계에서 가장 큰 불교 사원이에요. 계단식 단 위에 종 모양 탑 72개가 놓여 있어요."},
+    {"id": "idn3", "c": "IDN", "n": "브로모 화산", "lat": -7.9425, "lng": 112.953, "cat": "volcano", "d": "모래 바다 한가운데서 연기를 뿜는 화산이에요. 새벽 일출 명소로 유명해요."},
+    {"id": "idn4", "c": "IDN", "n": "코모도 섬", "lat": -8.55, "lng": 119.49, "cat": "safari", "d": "세계에서 가장 큰 도마뱀인 코모도왕도마뱀이 사는 섬이에요. 분홍빛 모래 해변도 있어요."},
+    {"id": "phl1", "c": "PHL", "n": "보라카이", "lat": 11.9674, "lng": 121.9248, "cat": "beach", "d": "밀가루처럼 고운 하얀 모래가 4km나 이어지는 화이트 비치가 유명해요."},
+    {"id": "phl2", "c": "PHL", "n": "보홀 초콜릿 힐", "lat": 9.8297, "lng": 124.1395, "cat": "mountain", "d": "1,000개가 넘는 둥근 언덕이 모여 있어요. 건기에 풀이 갈색으로 변하면 초콜릿처럼 보여요."},
+    {"id": "phl3", "c": "PHL", "n": "바나우에 계단식 논", "lat": 16.9333, "lng": 121.1333, "cat": "mountain", "d": "2,000년 전부터 산을 깎아 만든 계단식 논이에요. '세계 8대 불가사의'라고 부르기도 해요."},
+    {"id": "phl4", "c": "PHL", "n": "마닐라 인트라무로스", "lat": 14.5896, "lng": 120.9747, "cat": "castle", "d": "스페인 식민지 시절 쌓은 성곽 도시예요. 돌길과 오래된 성당이 남아 있어요."},
+    {"id": "mys1", "c": "MYS", "n": "페트로나스 트윈타워", "lat": 3.1579, "lng": 101.7116, "cat": "tower", "d": "452m 쌍둥이 빌딩으로 두 탑을 잇는 스카이브리지가 있어요. 밤 조명이 특히 화려해요."},
+    {"id": "mys2", "c": "MYS", "n": "키나발루산", "lat": 6.075, "lng": 116.5583, "cat": "mountain", "d": "보르네오섬에서 가장 높은 산(4,095m)이에요. 산 아래부터 정상까지 다양한 식물이 살아요."},
+    {"id": "mys3", "c": "MYS", "n": "말라카", "lat": 2.1944, "lng": 102.2486, "cat": "city", "d": "동서양 무역으로 번성했던 항구 도시예요. 붉은 네덜란드풍 광장이 상징이에요."},
+    {"id": "mmr1", "c": "MMR", "n": "바간", "lat": 21.1717, "lng": 94.8585, "cat": "pagoda", "d": "넓은 평원에 2,000개가 넘는 불탑이 흩어져 있어요. 열기구를 타고 보는 일출이 유명해요."},
+    {"id": "mmr2", "c": "MMR", "n": "양곤 쉐다곤 파고다", "lat": 16.7983, "lng": 96.1497, "cat": "pagoda", "d": "황금으로 덮인 거대한 탑이에요. 꼭대기는 수천 개의 다이아몬드와 보석으로 장식돼 있어요."},
+    {"id": "khm1", "c": "KHM", "n": "앙코르와트", "lat": 13.4125, "lng": 103.867, "cat": "temple", "d": "세계에서 가장 큰 종교 건축물이에요. 연못에 비친 다섯 탑 위로 해가 뜨는 장면이 유명해요."},
+    {"id": "lao1", "c": "LAO", "n": "루앙프라방", "lat": 19.8856, "lng": 102.1347, "cat": "temple", "d": "사원이 60곳 넘게 모인 고즈넉한 옛 수도예요. 새벽마다 승려들의 탁발 행렬이 이어져요."},
+    {"id": "lao2", "c": "LAO", "n": "방비엥", "lat": 18.923, "lng": 102.4475, "cat": "mountain", "d": "강을 따라 뾰족한 석회암 봉우리가 늘어선 마을이에요. 튜브 타고 강 내려가기가 인기예요."},
+    {"id": "ind1", "c": "IND", "n": "타지마할", "lat": 27.1751, "lng": 78.0421, "cat": "palace", "d": "무굴 황제가 세상을 떠난 왕비를 위해 지은 하얀 대리석 무덤이에요. 해 뜰 때 분홍빛으로 물들어요."},
+    {"id": "ind2", "c": "IND", "n": "자이푸르 하와마할", "lat": 26.9239, "lng": 75.8267, "cat": "palace", "d": "'바람의 궁전'이라는 뜻으로 작은 창문이 953개나 있어요. 분홍빛 도시 자이푸르의 상징이에요."},
+    {"id": "ind3", "c": "IND", "n": "바라나시 갠지스 강", "lat": 25.3109, "lng": 83.0107, "cat": "city", "d": "강가에 계단(가트)이 이어진 성스러운 도시예요. 해 질 녘 불을 밝히는 기도 의식이 열려요."},
+    {"id": "ind4", "c": "IND", "n": "케랄라 수로", "lat": 9.4981, "lng": 76.3388, "cat": "lake", "d": "야자수가 늘어선 잔잔한 물길이에요. 하우스보트를 타고 천천히 둘러볼 수 있어요."},
+    {"id": "ind5", "c": "IND", "n": "뭄바이 인도문", "lat": 18.922, "lng": 72.8347, "cat": "gate", "d": "바닷가에 선 거대한 현무암 아치예요. 뭄바이 항구의 얼굴 같은 곳이에요."},
+    {"id": "pak1", "c": "PAK", "n": "라호르 바드샤히 모스크", "lat": 31.588, "lng": 74.3106, "cat": "mosque", "d": "붉은 사암으로 지은 거대한 모스크예요. 마당에 10만 명이 들어갈 수 있다고 해요."},
+    {"id": "pak2", "c": "PAK", "n": "훈자 계곡", "lat": 36.3167, "lng": 74.65, "cat": "mountain", "d": "7,000m가 넘는 설산에 둘러싸인 계곡 마을이에요. 봄에는 살구꽃이 마을을 뒤덮어요."},
+    {"id": "bgd1", "c": "BGD", "n": "순다르반스", "lat": 21.9497, "lng": 89.1833, "cat": "safari", "d": "세계에서 가장 큰 맹그로브 숲이에요. 벵골호랑이가 사는 곳으로 유명해요."},
+    {"id": "bgd2", "c": "BGD", "n": "다카 랄바그 요새", "lat": 23.719, "lng": 90.3882, "cat": "castle", "d": "무굴 제국 시대에 짓다가 멈춘 붉은 벽돌 요새예요. 정원과 무덤이 남아 있어요."},
+    {"id": "npl1", "c": "NPL", "n": "에베레스트 베이스캠프", "lat": 28.0026, "lng": 86.8528, "cat": "mountain", "d": "세계 최고봉 에베레스트(8,849m)를 오르는 사람들이 머무는 곳이에요. 걸어서 가는 트레킹 길이 유명해요."},
+    {"id": "npl2", "c": "NPL", "n": "카트만두 보우더나트", "lat": 27.7215, "lng": 85.362, "cat": "pagoda", "d": "눈이 그려진 하얗고 둥근 거대한 불탑이에요. 오색 깃발이 바람에 휘날려요."},
+    {"id": "npl3", "c": "NPL", "n": "포카라 페와 호수", "lat": 28.2096, "lng": 83.9558, "cat": "lake", "d": "설산 안나푸르나가 비치는 호수예요. 나룻배를 타고 호수 위 사원에 갈 수 있어요."},
+    {"id": "lka1", "c": "LKA", "n": "시기리야", "lat": 7.957, "lng": 80.7603, "cat": "ruins", "d": "높이 200m 바위산 꼭대기에 지은 옛 궁전 터예요. 사자 발 모양 입구가 남아 있어요."},
+    {"id": "lka2", "c": "LKA", "n": "갈레 요새", "lat": 6.026, "lng": 80.217, "cat": "castle", "d": "바닷가에 쌓은 옛 유럽식 요새 도시예요. 성벽 위를 걸으며 노을을 볼 수 있어요."},
+    {"id": "kaz1", "c": "KAZ", "n": "차린 협곡", "lat": 43.357, "lng": 79.075, "cat": "canyon", "d": "붉은 바위가 성처럼 깎인 협곡이에요. '작은 그랜드캐니언'이라고 불려요."},
+    {"id": "kaz2", "c": "KAZ", "n": "아스타나 바이테렉", "lat": 51.1283, "lng": 71.4305, "cat": "tower", "d": "나무 위에 황금알이 놓인 모양의 전망탑이에요. 새 수도 아스타나의 상징이에요."},
+    {"id": "uzb1", "c": "UZB", "n": "사마르칸트 레기스탄", "lat": 39.6548, "lng": 66.9757, "cat": "mosque", "d": "푸른 타일로 장식된 세 개의 학교 건물이 광장을 둘러싸고 있어요. 실크로드의 보석으로 불려요."},
+    {"id": "uzb2", "c": "UZB", "n": "히바 이찬칼라", "lat": 41.3783, "lng": 60.3639, "cat": "ruins", "d": "흙벽 성 안에 옛 도시가 그대로 남아 있어요. 짧고 굵은 푸른 미나렛이 상징이에요."},
+    {"id": "tkm1", "c": "TKM", "n": "다르바자 지옥의 문", "lat": 40.2525, "lng": 58.4397, "cat": "desert", "d": "사막 한가운데 50년 넘게 불타는 거대한 구덩이예요. 밤에 보면 정말 지옥문 같아요."},
+    {"id": "kgz1", "c": "KGZ", "n": "이식쿨 호수", "lat": 42.45, "lng": 77.25, "cat": "lake", "d": "겨울에도 얼지 않는 거대한 산속 호수예요. 눈 덮인 톈산산맥이 호수를 둘러싸요."},
+    {"id": "tjk1", "c": "TJK", "n": "이스칸데르쿨 호수", "lat": 39.075, "lng": 68.37, "cat": "lake", "d": "알렉산더 대왕의 이름을 딴 청록색 산속 호수예요. 근처에 시원한 폭포도 있어요."},
+    {"id": "afg1", "c": "AFG", "n": "반디아미르 호수", "lat": 34.846, "lng": 67.2325, "cat": "lake", "d": "하얀 석회암 둑이 막아 생긴 짙푸른 호수 여섯 개예요. 아프가니스탄 최초의 국립공원이에요."},
+    {"id": "sau1", "c": "SAU", "n": "알울라 헤그라", "lat": 26.7922, "lng": 37.953, "cat": "ruins", "d": "거대한 바위를 통째로 깎아 만든 옛 무덤들이에요. 사우디 최초의 세계유산이에요."},
+    {"id": "sau2", "c": "SAU", "n": "리야드 킹덤센터", "lat": 24.7114, "lng": 46.6744, "cat": "tower", "d": "꼭대기에 커다란 구멍이 뚫린 초고층 빌딩이에요. 구멍 위 다리 전망대에서 도시가 보여요."},
+    {"id": "sau3", "c": "SAU", "n": "제다 알발라드", "lat": 21.4858, "lng": 39.1925, "cat": "city", "d": "산호석으로 지은 옛집과 나무 발코니가 남은 구시가지예요. 홍해 무역의 중심지였어요."},
+    {"id": "are1", "c": "ARE", "n": "부르즈 할리파", "lat": 25.1972, "lng": 55.2744, "cat": "tower", "d": "높이 828m로 세계에서 가장 높은 건물이에요. 아래 분수 쇼와 함께 보면 더 멋져요."},
+    {"id": "are2", "c": "ARE", "n": "셰이크 자이드 그랜드 모스크", "lat": 24.4128, "lng": 54.475, "cat": "mosque", "d": "하얀 대리석과 금빛 장식으로 지은 거대한 모스크예요. 세계에서 가장 큰 손 카펫이 깔려 있어요."},
+    {"id": "tur1", "c": "TUR", "n": "이스탄불 아야소피아", "lat": 41.0086, "lng": 28.9802, "cat": "mosque", "d": "1,500년 전에 지어진 거대한 돔 건물이에요. 성당과 모스크로 쓰인 역사를 함께 품고 있어요."},
+    {"id": "tur2", "c": "TUR", "n": "카파도키아", "lat": 38.6431, "lng": 34.8289, "cat": "canyon", "d": "버섯 모양 바위와 동굴 집이 가득한 곳이에요. 새벽 하늘을 수놓는 열기구가 장관이에요."},
+    {"id": "tur3", "c": "TUR", "n": "파묵칼레", "lat": 37.9204, "lng": 29.1187, "cat": "waterfall", "d": "하얀 석회층이 계단처럼 쌓인 온천이에요. '목화의 성'이라는 뜻이에요."},
+    {"id": "tur4", "c": "TUR", "n": "에페소스", "lat": 37.9395, "lng": 27.3417, "cat": "ruins", "d": "옛 로마의 도시 유적이에요. 거대한 셀수스 도서관 앞면이 그대로 남아 있어요."},
+    {"id": "irn1", "c": "IRN", "n": "이스파한 이맘 광장", "lat": 32.6575, "lng": 51.6777, "cat": "mosque", "d": "세계에서 손꼽히게 큰 광장이에요. 푸른 타일 모스크와 궁전이 광장을 둘러싸요."},
+    {"id": "irn2", "c": "IRN", "n": "페르세폴리스", "lat": 29.9353, "lng": 52.8916, "cat": "ruins", "d": "2,500년 전 페르시아 제국의 궁전 유적이에요. 돌기둥과 정교한 부조가 남아 있어요."},
+    {"id": "irq1", "c": "IRQ", "n": "바빌론 유적", "lat": 32.5422, "lng": 44.421, "cat": "ruins", "d": "고대 메소포타미아의 전설적인 도시예요. 이슈타르 문과 공중정원 이야기로 유명해요."},
+    {"id": "isr1", "c": "ISR", "n": "마사다", "lat": 31.3156, "lng": 35.3536, "cat": "ruins", "d": "사막 절벽 위에 세운 옛 요새예요. 정상에서 사해가 내려다보여요."},
+    {"id": "isr2", "c": "ISR", "n": "하이파 바하이 정원", "lat": 32.8144, "lng": 34.9875, "cat": "city", "d": "산비탈을 따라 계단식으로 꾸민 아름다운 정원이에요. 위에서 보면 바다와 항구가 펼쳐져요."},
+    {"id": "jor1", "c": "JOR", "n": "페트라", "lat": 30.3285, "lng": 35.4444, "cat": "ruins", "d": "장밋빛 바위를 깎아 만든 고대 도시예요. 좁은 협곡 끝에 나타나는 보물창고 건물이 유명해요."},
+    {"id": "jor2", "c": "JOR", "n": "와디럼", "lat": 29.576, "lng": 35.42, "cat": "desert", "d": "붉은 모래와 거대한 바위산이 펼쳐진 사막이에요. 화성 같은 풍경이라 영화 촬영지로 쓰여요."},
+    {"id": "syr1", "c": "SYR", "n": "팔미라 유적", "lat": 34.551, "lng": 38.269, "cat": "ruins", "d": "사막 오아시스에 번성했던 고대 도시예요. 끝없이 늘어선 돌기둥이 남아 있어요."},
+    {"id": "omn1", "c": "OMN", "n": "와히바 사막", "lat": 22.0, "lng": 58.8, "cat": "desert", "d": "주황빛 모래 언덕이 파도처럼 이어진 사막이에요. 사막 캠프에서 쏟아지는 별을 볼 수 있어요."},
+    {"id": "omn2", "c": "OMN", "n": "술탄 카부스 그랜드 모스크", "lat": 23.5838, "lng": 58.3875, "cat": "mosque", "d": "거대한 샹들리에와 손으로 짠 카펫으로 유명한 모스크예요. 정원도 아름다워요."},
+    {"id": "yem1", "c": "YEM", "n": "사나 구시가", "lat": 15.3547, "lng": 44.2066, "cat": "city", "d": "흙으로 지은 여러 층 집에 하얀 무늬를 그려 넣은 옛 도시예요. 2,500년 넘게 사람이 살아왔어요."},
+    {"id": "kwt1", "c": "KWT", "n": "쿠웨이트 타워", "lat": 29.3895, "lng": 48.0034, "cat": "tower", "d": "파란 타일 공이 꽂힌 독특한 모양의 탑이에요. 바다를 바라보는 쿠웨이트의 상징이에요."},
+    {"id": "qat1", "c": "QAT", "n": "도하 이슬람 예술 박물관", "lat": 25.2955, "lng": 51.5394, "cat": "city", "d": "바다 위 인공섬에 세운 기하학적인 박물관이에요. 이슬람 예술품 수천 점을 볼 수 있어요."},
+    {"id": "usa1", "c": "USA", "n": "자유의 여신상", "lat": 40.6892, "lng": -74.0445, "cat": "statue", "d": "뉴욕 항구에 선 횃불 든 여신상이에요. 프랑스가 미국 독립 100주년을 기념해 선물했어요."},
+    {"id": "usa2", "c": "USA", "n": "워싱턴 링컨 기념관", "lat": 38.8893, "lng": -77.0502, "cat": "ruins", "d": "그리스 신전 모양 건물 안에 거대한 링컨 좌상이 있어요. 앞에 긴 반사 연못이 펼쳐져요."},
+    {"id": "usa3", "c": "USA", "n": "그랜드캐니언", "lat": 36.1069, "lng": -112.1129, "cat": "canyon", "d": "콜로라도강이 수백만 년 동안 깎아낸 거대한 협곡이에요. 깊이가 1,800m나 돼요."},
+    {"id": "usa4", "c": "USA", "n": "옐로스톤", "lat": 44.428, "lng": -110.5885, "cat": "volcano", "d": "세계 최초의 국립공원이에요. 뜨거운 물기둥을 뿜는 간헐천과 무지개색 온천이 있어요."},
+    {"id": "usa5", "c": "USA", "n": "샌프란시스코 금문교", "lat": 37.8199, "lng": -122.4783, "cat": "bridge", "d": "주황색으로 빛나는 거대한 현수교예요. 안개 속에 탑만 솟아 있는 모습이 유명해요."},
+    {"id": "usa6", "c": "USA", "n": "러시모어산", "lat": 43.8791, "lng": -103.4591, "cat": "statue", "d": "바위산에 미국 대통령 네 명의 얼굴을 새겼어요. 얼굴 하나가 18m나 돼요."},
+    {"id": "usa7", "c": "USA", "n": "알래스카 디날리", "lat": 63.0692, "lng": -151.007, "cat": "mountain", "d": "북아메리카에서 가장 높은 산(6,190m)이에요. 곰과 무스가 사는 야생의 땅이에요."},
+    {"id": "usa8", "c": "USA", "n": "라스베이거스", "lat": 36.1147, "lng": -115.1728, "cat": "city", "d": "사막 한가운데 세운 화려한 불빛의 도시예요. 밤마다 호텔 분수 쇼가 열려요."},
+    {"id": "can1", "c": "CAN", "n": "밴프 레이크 루이스", "lat": 51.4254, "lng": -116.1773, "cat": "lake", "d": "빙하가 녹은 물로 에메랄드빛을 띠는 호수예요. 로키산맥 설산이 호수를 감싸요."},
+    {"id": "can2", "c": "CAN", "n": "토론토 CN 타워", "lat": 43.6426, "lng": -79.3871, "cat": "tower", "d": "553m 높이의 통신탑이에요. 유리 바닥 전망대 위에 서면 아찔해요."},
+    {"id": "can3", "c": "CAN", "n": "퀘벡 구시가", "lat": 46.8123, "lng": -71.2045, "cat": "castle", "d": "북미에서 보기 드문 성벽 도시예요. 언덕 위 고성 같은 호텔이 상징이에요."},
+    {"id": "can4", "c": "CAN", "n": "옐로나이프 오로라", "lat": 62.454, "lng": -114.3718, "cat": "aurora", "d": "오로라를 보기 가장 좋은 곳 중 하나예요. 겨울밤 하늘에 초록빛 커튼이 춤춰요."},
+    {"id": "grl1", "c": "GRL", "n": "일룰리사트 빙하 피오르", "lat": 69.2167, "lng": -51.1, "cat": "glacier", "d": "거대한 빙산들이 바다로 떠내려가는 피오르예요. 집채만 한 얼음이 갈라지는 소리가 들려요."},
+    {"id": "mex1", "c": "MEX", "n": "치첸이트사", "lat": 20.6843, "lng": -88.5678, "cat": "pyramid", "d": "마야 문명의 계단식 피라미드예요. 춘분과 추분에는 계단에 뱀 모양 그림자가 생겨요."},
+    {"id": "mex2", "c": "MEX", "n": "테오티우아칸", "lat": 19.6925, "lng": -98.8438, "cat": "pyramid", "d": "'신들의 도시'라 불리는 고대 도시예요. 거대한 해의 피라미드에 올라갈 수 있어요."},
+    {"id": "mex3", "c": "MEX", "n": "칸쿤", "lat": 21.1619, "lng": -86.8515, "cat": "beach", "d": "카리브해의 맑은 옥빛 바다가 펼쳐진 휴양지예요. 근처에 바닷속 조각 박물관도 있어요."},
+    {"id": "cub1", "c": "CUB", "n": "아바나 구시가", "lat": 23.1367, "lng": -82.359, "cat": "city", "d": "파스텔색 건물과 오래된 클래식카가 거리를 누비는 곳이에요. 바닷가 방파제 길도 유명해요."},
+    {"id": "cub2", "c": "CUB", "n": "비냘레스 계곡", "lat": 22.6167, "lng": -83.7167, "cat": "mountain", "d": "둥근 석회암 언덕 사이로 담배밭이 펼쳐진 계곡이에요. 말을 타고 둘러볼 수 있어요."},
+    {"id": "gtm1", "c": "GTM", "n": "티칼", "lat": 17.222, "lng": -89.6237, "cat": "pyramid", "d": "정글 위로 솟은 마야 피라미드들이에요. 꼭대기에 오르면 끝없는 밀림이 보여요."},
+    {"id": "gtm2", "c": "GTM", "n": "아티틀란 호수", "lat": 14.6907, "lng": -91.2025, "cat": "lake", "d": "화산 세 개가 둘러싼 아름다운 호수예요. 호숫가에 마야 원주민 마을들이 있어요."},
+    {"id": "hnd1", "c": "HND", "n": "로아탄 섬", "lat": 16.32, "lng": -86.52, "cat": "island", "d": "세계에서 두 번째로 큰 산호초 바로 옆의 섬이에요. 스노클링과 다이빙 명소예요."},
+    {"id": "nic1", "c": "NIC", "n": "그라나다", "lat": 11.9344, "lng": -85.956, "cat": "city", "d": "알록달록한 식민지풍 건물이 늘어선 호숫가 도시예요. 노란 대성당이 상징이에요."},
+    {"id": "pan1", "c": "PAN", "n": "파나마 운하", "lat": 9.016, "lng": -79.592, "cat": "bridge", "d": "대서양과 태평양을 잇는 운하예요. 갑문이 열리고 거대한 배가 오르내리는 모습을 볼 수 있어요."},
+    {"id": "cri1", "c": "CRI", "n": "아레날 화산", "lat": 10.4626, "lng": -84.7032, "cat": "volcano", "d": "원뿔 모양이 아름다운 화산이에요. 산 아래 따뜻한 온천과 열대우림이 있어요."},
+    {"id": "bra1", "c": "BRA", "n": "리우 예수상", "lat": -22.9519, "lng": -43.2105, "cat": "statue", "d": "코르코바두 언덕 위에서 두 팔을 벌린 거대한 예수상이에요. 리우 시내와 바다가 한눈에 보여요."},
+    {"id": "bra2", "c": "BRA", "n": "아마존 마나우스", "lat": -3.119, "lng": -60.0217, "cat": "safari", "d": "세계 최대 열대우림 아마존의 관문 도시예요. 검은 강과 누런 강이 섞이지 않고 흐르는 곳이 있어요."},
+    {"id": "bra3", "c": "BRA", "n": "살바도르 펠로우리뉴", "lat": -12.9714, "lng": -38.5108, "cat": "city", "d": "알록달록한 식민지풍 건물이 언덕을 따라 이어진 구시가지예요. 북소리와 춤이 끊이지 않아요."},
+    {"id": "bra4", "c": "BRA", "n": "브라질리아 대성당", "lat": -15.7983, "lng": -47.8755, "cat": "church", "d": "하늘로 뻗은 콘크리트 기둥이 왕관처럼 둘러싼 성당이에요. 계획도시 브라질리아의 상징이에요."},
+    {"id": "bra5", "c": "BRA", "n": "렌소이스 마라냔지스", "lat": -2.485, "lng": -43.1283, "cat": "desert", "d": "하얀 모래 언덕 사이사이에 빗물 호수가 생기는 신기한 사막이에요."},
+    {"id": "arg1", "c": "ARG", "n": "부에노스아이레스 오벨리스크", "lat": -34.6037, "lng": -58.3816, "cat": "statue", "d": "넓은 대로 한가운데 선 하얀 기념탑이에요. 근처에서 탱고 공연을 볼 수 있어요."},
+    {"id": "arg2", "c": "ARG", "n": "페리토 모레노 빙하", "lat": -50.47, "lng": -72.95, "cat": "glacier", "d": "거대한 얼음벽이 호수로 무너져 내리는 빙하예요. 지금도 조금씩 앞으로 움직여요."},
+    {"id": "arg3", "c": "ARG", "n": "우수아이아 세상 끝 등대", "lat": -54.8019, "lng": -68.303, "cat": "island", "d": "남아메리카 땅끝 바다에 선 빨간·하얀 등대예요. '세상의 끝'이라는 별명이 있어요."},
+    {"id": "chl1", "c": "CHL", "n": "토레스 델 파이네", "lat": -50.9423, "lng": -73.4068, "cat": "mountain", "d": "하늘을 찌르는 화강암 봉우리 세 개가 상징인 국립공원이에요. 빙하와 호수도 함께 있어요."},
+    {"id": "chl2", "c": "CHL", "n": "아타카마 달의 계곡", "lat": -22.9087, "lng": -68.2, "cat": "desert", "d": "세계에서 가장 건조한 사막의 계곡이에요. 달 표면처럼 보이는 풍경이 펼쳐져요."},
+    {"id": "chl3", "c": "CHL", "n": "발파라이소", "lat": -33.0472, "lng": -71.6127, "cat": "city", "d": "언덕을 따라 알록달록한 집이 다닥다닥 붙은 항구 도시예요. 오래된 언덕 엘리베이터가 다녀요."},
+    {"id": "per1", "c": "PER", "n": "마추픽추", "lat": -13.1631, "lng": -72.545, "cat": "ruins", "d": "안데스 산꼭대기에 숨어 있던 잉카의 공중 도시예요. 구름에 싸인 모습이 신비로워요."},
+    {"id": "per2", "c": "PER", "n": "티티카카 호수", "lat": -15.8402, "lng": -70.0219, "cat": "lake", "d": "배가 다닐 수 있는 호수 중 세계에서 가장 높은 곳(3,812m)에 있어요. 갈대로 만든 섬이 떠 있어요."},
+    {"id": "per3", "c": "PER", "n": "나스카 라인", "lat": -14.739, "lng": -75.13, "cat": "desert", "d": "사막 땅에 그린 거대한 그림들이에요. 하늘에서 봐야 벌새와 원숭이 모양이 보여요."},
+    {"id": "col1", "c": "COL", "n": "카르타헤나", "lat": 10.391, "lng": -75.4794, "cat": "castle", "d": "성벽으로 둘러싸인 카리브해의 식민지 도시예요. 꽃이 핀 발코니가 거리를 장식해요."},
+    {"id": "col2", "c": "COL", "n": "카뇨 크리스탈레스", "lat": 2.265, "lng": -73.788, "cat": "lake", "d": "물속 식물 때문에 빨강·노랑·초록으로 물드는 강이에요. '무지개 강'으로 불려요."},
+    {"id": "ven1", "c": "VEN", "n": "앙헬 폭포", "lat": 5.9701, "lng": -62.5362, "cat": "waterfall", "d": "높이 979m로 세계에서 가장 높은 폭포예요. 물이 떨어지다 안개처럼 흩어져요."},
+    {"id": "ecu1", "c": "ECU", "n": "키토 구시가", "lat": -0.22, "lng": -78.5125, "cat": "church", "d": "적도 근처 안데스 고원에 자리한 옛 도시예요. 금빛으로 장식된 성당들이 유명해요."},
+    {"id": "ecu2", "c": "ECU", "n": "코토팍시 화산", "lat": -0.68, "lng": -78.4378, "cat": "volcano", "d": "만년설을 머리에 인 원뿔 모양 화산이에요. 세계에서 가장 높은 활화산 중 하나예요."},
+    {"id": "bol1", "c": "BOL", "n": "우유니 소금사막", "lat": -20.1338, "lng": -67.4891, "cat": "salt", "d": "끝없이 펼쳐진 하얀 소금 평원이에요. 비가 오면 하늘이 비치는 거대한 거울이 돼요."},
+    {"id": "pry1", "c": "PRY", "n": "헤수스 데 타바랑게", "lat": -27.054, "lng": -55.752, "cat": "ruins", "d": "예수회 선교사들이 세운 붉은 사암 선교 마을 유적이에요."},
+    {"id": "ury1", "c": "URY", "n": "콜로니아 델 사크라멘토", "lat": -34.4711, "lng": -57.8442, "cat": "city", "d": "돌길과 낡은 성문이 남은 작은 옛 마을이에요. 강 건너편으로 부에노스아이레스가 보여요."},
+    {"id": "guy1", "c": "GUY", "n": "카이에투르 폭포", "lat": 5.1747, "lng": -59.4806, "cat": "waterfall", "d": "한 번에 떨어지는 폭포 중 세계에서 손꼽히게 커요. 밀림 한가운데 숨어 있어요."},
+    {"id": "sur1", "c": "SUR", "n": "파라마리보 역사지구", "lat": 5.8264, "lng": -55.153, "cat": "city", "d": "하얀 목조 식민지풍 건물이 늘어선 도시예요. 나무로 지은 큰 성당이 있어요."},
+    {"id": "gbr1", "c": "GBR", "n": "런던 빅벤", "lat": 51.5007, "lng": -0.1246, "cat": "tower", "d": "국회의사당 옆에 선 시계탑이에요. 정각마다 울리는 종소리가 유명해요."},
+    {"id": "gbr2", "c": "GBR", "n": "스톤헨지", "lat": 51.1789, "lng": -1.8262, "cat": "ruins", "d": "들판에 거대한 돌을 둥글게 세운 선사 시대 유적이에요. 누가 왜 만들었는지 아직 수수께끼예요."},
+    {"id": "gbr3", "c": "GBR", "n": "에든버러성", "lat": 55.9486, "lng": -3.1999, "cat": "castle", "d": "화산 바위 꼭대기에 선 스코틀랜드의 성이에요. 매일 오후 1시에 대포를 쏴요."},
+    {"id": "gbr4", "c": "GBR", "n": "네스호", "lat": 57.32, "lng": -4.44, "cat": "lake", "d": "괴물 '네시'의 전설로 유명한 길고 깊은 호수예요. 호숫가에 옛 성터가 있어요."},
+    {"id": "irl1", "c": "IRL", "n": "모허 절벽", "lat": 52.9715, "lng": -9.4309, "cat": "cliff", "d": "대서양을 향해 200m 높이로 깎아지른 절벽이에요. 바닷새 수만 마리가 살아요."},
+    {"id": "fra1", "c": "FRA", "n": "파리 에펠탑", "lat": 48.8584, "lng": 2.2945, "cat": "tower", "d": "1889년 만국박람회 때 세운 철탑이에요. 밤이면 정각마다 반짝반짝 빛나요."},
+    {"id": "fra2", "c": "FRA", "n": "몽생미셸", "lat": 48.6361, "lng": -1.5115, "cat": "castle", "d": "갯벌 위 바위섬에 세운 수도원이에요. 밀물이 들면 섬이 바다에 둘러싸여요."},
+    {"id": "fra3", "c": "FRA", "n": "니스 해변", "lat": 43.695, "lng": 7.265, "cat": "beach", "d": "푸른 지중해를 따라 이어진 '영국인의 산책로'가 유명해요. 자갈 해변이 펼쳐져요."},
+    {"id": "fra4", "c": "FRA", "n": "카르카손", "lat": 43.2063, "lng": 2.3638, "cat": "castle", "d": "이중 성벽과 뾰족한 탑 50여 개가 남은 중세 성곽 도시예요. 동화 속 성 같아요."},
+    {"id": "deu1", "c": "DEU", "n": "베를린 브란덴부르크 문", "lat": 52.5163, "lng": 13.3777, "cat": "gate", "d": "독일 통일의 상징인 신고전주의 문이에요. 꼭대기에 네 마리 말이 끄는 전차상이 있어요."},
+    {"id": "deu2", "c": "DEU", "n": "노이슈반슈타인성", "lat": 47.58, "lng": 10.75, "cat": "castle", "d": "산속에 선 하얀 꿈의 성이에요. 동화 속 성의 모델이 되었다고 알려져요."},
+    {"id": "deu3", "c": "DEU", "n": "쾰른 대성당", "lat": 50.9413, "lng": 6.9583, "cat": "church", "d": "높이 157m의 쌍둥이 첨탑을 가진 고딕 성당이에요. 600년 넘게 걸려 완성됐어요."},
+    {"id": "ita1", "c": "ITA", "n": "로마 콜로세움", "lat": 41.8902, "lng": 12.4922, "cat": "ruins", "d": "5만 명이 들어갔던 고대 로마의 원형 경기장이에요. 검투사 경기가 열렸던 곳이에요."},
+    {"id": "ita2", "c": "ITA", "n": "피사의 사탑", "lat": 43.723, "lng": 10.3966, "cat": "tower", "d": "땅이 물러서 기울어진 하얀 종탑이에요. 탑을 받치는 사진을 찍는 사람이 많아요."},
+    {"id": "ita3", "c": "ITA", "n": "베네치아", "lat": 45.4408, "lng": 12.3155, "cat": "city", "d": "길 대신 운하가 도시를 잇는 물의 도시예요. 곤돌라를 타고 골목을 누빌 수 있어요."},
+    {"id": "ita4", "c": "ITA", "n": "폼페이", "lat": 40.7484, "lng": 14.4848, "cat": "ruins", "d": "화산재에 묻혔다가 발굴된 고대 로마 도시예요. 2,000년 전 생활 모습이 그대로 남아 있어요."},
+    {"id": "ita5", "c": "ITA", "n": "피렌체 두오모", "lat": 43.7731, "lng": 11.256, "cat": "church", "d": "붉은 벽돌 돔이 아름다운 르네상스의 상징이에요. 계단 463개를 올라 꼭대기에 설 수 있어요."},
+    {"id": "esp1", "c": "ESP", "n": "바르셀로나 사그라다 파밀리아", "lat": 41.4036, "lng": 2.1744, "cat": "church", "d": "가우디가 설계해 100년 넘게 짓고 있는 성당이에요. 숲속 같은 기둥과 스테인드글라스가 놀라워요."},
+    {"id": "esp2", "c": "ESP", "n": "그라나다 알람브라", "lat": 37.1761, "lng": -3.5881, "cat": "palace", "d": "이슬람 왕조가 남긴 붉은 궁전이에요. 섬세한 아라베스크 장식과 정원이 아름다워요."},
+    {"id": "esp3", "c": "ESP", "n": "마드리드 왕궁", "lat": 40.418, "lng": -3.7143, "cat": "palace", "d": "방이 3,000개가 넘는 서유럽에서 가장 큰 왕궁 중 하나예요. 지금도 국가 행사에 쓰여요."},
+    {"id": "prt1", "c": "PRT", "n": "리스본 벨렝탑", "lat": 38.6916, "lng": -9.216, "cat": "tower", "d": "대항해 시대 배들이 출발하던 강가의 하얀 탑이에요. 레이스처럼 섬세한 돌 장식이 특징이에요."},
+    {"id": "prt2", "c": "PRT", "n": "포르투", "lat": 41.1406, "lng": -8.611, "cat": "bridge", "d": "강을 따라 주황 지붕 집들이 쌓인 언덕 도시예요. 2층 철교 동 루이스 다리가 상징이에요."},
+    {"id": "nld1", "c": "NLD", "n": "킨더다이크 풍차", "lat": 51.884, "lng": 4.639, "cat": "windmill", "d": "운하를 따라 옛 풍차 19개가 줄지어 선 마을이에요. 낮은 땅의 물을 퍼내던 풍차예요."},
+    {"id": "nld2", "c": "NLD", "n": "암스테르담 운하", "lat": 52.374, "lng": 4.8897, "cat": "city", "d": "부채꼴로 퍼진 운하를 따라 좁고 높은 집들이 늘어서 있어요. 자전거가 정말 많아요."},
+    {"id": "bel1", "c": "BEL", "n": "브뤼셀 그랑플라스", "lat": 50.8467, "lng": 4.3525, "cat": "city", "d": "황금빛 장식의 길드 건물들이 둘러싼 광장이에요. 2년마다 꽃 카펫이 깔려요."},
+    {"id": "bel2", "c": "BEL", "n": "브뤼헤", "lat": 51.2093, "lng": 3.2247, "cat": "city", "d": "운하와 중세 건물이 그대로 남은 도시예요. '북쪽의 베네치아'라고 불려요."},
+    {"id": "che1", "c": "CHE", "n": "융프라우", "lat": 46.5475, "lng": 7.9822, "cat": "mountain", "d": "'젊은 처녀'라는 뜻의 알프스 봉우리예요. 유럽에서 가장 높은 기차역까지 열차가 올라가요."},
+    {"id": "che2", "c": "CHE", "n": "루체른 카펠교", "lat": 47.0517, "lng": 8.3077, "cat": "bridge", "d": "호수 위에 놓인 유럽에서 가장 오래된 나무다리예요. 지붕 안쪽에 옛 그림이 걸려 있어요."},
+    {"id": "aut1", "c": "AUT", "n": "빈 쇤브룬 궁전", "lat": 48.1845, "lng": 16.3122, "cat": "palace", "d": "합스부르크 왕가의 여름 궁전이에요. 노란 궁전과 끝없이 이어진 정원이 유명해요."},
+    {"id": "aut2", "c": "AUT", "n": "할슈타트", "lat": 47.5622, "lng": 13.6493, "cat": "lake", "d": "호수와 산 사이에 그림처럼 자리한 작은 마을이에요. 세계에서 가장 오래된 소금 광산이 있어요."},
+    {"id": "pol1", "c": "POL", "n": "크라쿠프 바벨성", "lat": 50.054, "lng": 19.9354, "cat": "castle", "d": "폴란드 왕들이 살던 언덕 위의 성이에요. 성 아래 용이 살았다는 전설이 있어요."},
+    {"id": "pol2", "c": "POL", "n": "바르샤바 구시가", "lat": 52.2497, "lng": 21.0122, "cat": "city", "d": "전쟁으로 무너졌다가 옛 모습 그대로 다시 지은 구시가지예요. 알록달록한 광장이 예뻐요."},
+    {"id": "cze1", "c": "CZE", "n": "프라하 카를교", "lat": 50.0865, "lng": 14.4114, "cat": "bridge", "d": "성인 조각상 30개가 늘어선 600년 된 돌다리예요. 다리 너머 언덕 위에 프라하성이 보여요."},
+    {"id": "cze2", "c": "CZE", "n": "체스키크룸로프", "lat": 48.8127, "lng": 14.3175, "cat": "castle", "d": "S자로 굽은 강이 감싸는 동화 같은 마을이에요. 언덕 위 알록달록한 성탑이 상징이에요."},
+    {"id": "svk1", "c": "SVK", "n": "스피시성", "lat": 49.0, "lng": 20.7681, "cat": "castle", "d": "언덕 꼭대기에 넓게 펼쳐진 중부 유럽 최대급의 성터예요."},
+    {"id": "hun1", "c": "HUN", "n": "부다페스트 국회의사당", "lat": 47.5071, "lng": 19.0457, "cat": "palace", "d": "도나우강가에 선 거대한 고딕풍 건물이에요. 밤 조명이 강물에 비쳐 황금빛으로 빛나요."},
+    {"id": "hun2", "c": "HUN", "n": "발라톤 호수", "lat": 46.83, "lng": 17.73, "cat": "lake", "d": "중부 유럽에서 가장 큰 호수예요. '헝가리의 바다'라고 불려요."},
+    {"id": "rou1", "c": "ROU", "n": "브란성", "lat": 45.5149, "lng": 25.3672, "cat": "castle", "d": "드라큘라 이야기의 배경으로 알려진 절벽 위의 성이에요."},
+    {"id": "rou2", "c": "ROU", "n": "부쿠레슈티 의회궁전", "lat": 44.4275, "lng": 26.0875, "cat": "palace", "d": "세계에서 손꼽히게 큰 행정 건물이에요. 방이 1,000개가 넘어요."},
+    {"id": "bgr1", "c": "BGR", "n": "릴라 수도원", "lat": 42.1335, "lng": 23.34, "cat": "church", "d": "산속 깊이 자리한 줄무늬 아치의 수도원이에요. 불가리아 정교회의 상징이에요."},
+    {"id": "srb1", "c": "SRB", "n": "베오그라드 요새", "lat": 44.8231, "lng": 20.4503, "cat": "castle", "d": "두 강이 만나는 언덕 위의 요새예요. 해 질 녘 강을 바라보는 산책로가 인기예요."},
+    {"id": "hrv1", "c": "HRV", "n": "두브로브니크", "lat": 42.6403, "lng": 18.1083, "cat": "castle", "d": "주황 지붕과 하얀 성벽으로 둘러싸인 바닷가 도시예요. '아드리아해의 진주'라 불려요."},
+    {"id": "hrv2", "c": "HRV", "n": "플리트비체 호수", "lat": 44.8654, "lng": 15.582, "cat": "waterfall", "d": "16개 호수가 계단처럼 이어지며 폭포로 연결돼요. 물빛이 옥색으로 빛나요."},
+    {"id": "grc1", "c": "GRC", "n": "아테네 아크로폴리스", "lat": 37.9715, "lng": 23.7257, "cat": "ruins", "d": "언덕 위에 선 파르테논 신전이 상징인 고대 유적이에요. 서양 건축의 뿌리로 불려요."},
+    {"id": "grc2", "c": "GRC", "n": "산토리니", "lat": 36.3932, "lng": 25.4615, "cat": "island", "d": "절벽 위 하얀 집과 파란 돔 지붕이 그림 같은 섬이에요. 이아 마을의 노을이 유명해요."},
+    {"id": "grc3", "c": "GRC", "n": "메테오라", "lat": 39.7217, "lng": 21.6306, "cat": "mountain", "d": "높은 바위기둥 꼭대기마다 수도원이 올라앉아 있어요. '공중에 떠 있는'이라는 뜻이에요."},
+    {"id": "swe1", "c": "SWE", "n": "스톡홀름 감라스탄", "lat": 59.3251, "lng": 18.0711, "cat": "city", "d": "작은 섬 위에 자리한 스톡홀름의 구시가지예요. 좁은 돌길과 알록달록한 집이 예뻐요."},
+    {"id": "swe2", "c": "SWE", "n": "키루나 아이스호텔", "lat": 67.851, "lng": 20.597, "cat": "aurora", "d": "해마다 얼음으로 새로 짓는 호텔이에요. 밤하늘에 오로라가 자주 나타나요."},
+    {"id": "nor1", "c": "NOR", "n": "게이랑에르 피오르", "lat": 62.1049, "lng": 7.205, "cat": "lake", "d": "빙하가 깎은 깊은 골짜기에 바닷물이 들어온 피오르예요. 절벽 위로 폭포가 쏟아져요."},
+    {"id": "nor2", "c": "NOR", "n": "트롬쇠 오로라", "lat": 69.6492, "lng": 18.9553, "cat": "aurora", "d": "북극권에 있는 도시로 오로라 명소예요. 겨울에는 해가 뜨지 않는 극야가 이어져요."},
+    {"id": "nor3", "c": "NOR", "n": "프레이케스톨렌", "lat": 58.9864, "lng": 6.1903, "cat": "cliff", "d": "피오르 위 604m 높이에 평평하게 튀어나온 바위예요. '설교단 바위'라고 불려요."},
+    {"id": "fin1", "c": "FIN", "n": "로바니에미 산타 마을", "lat": 66.5436, "lng": 25.8473, "cat": "aurora", "d": "북극권 선 위에 있는 산타클로스 마을이에요. 일 년 내내 산타를 만날 수 있어요."},
+    {"id": "fin2", "c": "FIN", "n": "헬싱키 대성당", "lat": 60.17, "lng": 24.9522, "cat": "church", "d": "초록 돔을 얹은 하얀 성당이에요. 넓은 계단에 앉아 광장을 내려다볼 수 있어요."},
+    {"id": "dnk1", "c": "DNK", "n": "코펜하겐 인어공주 동상", "lat": 55.6929, "lng": 12.5993, "cat": "statue", "d": "안데르센 동화 속 인어공주를 표현한 작은 동상이에요. 바닷가 바위에 앉아 있어요."},
+    {"id": "isl1", "c": "ISL", "n": "굴포스 폭포", "lat": 64.3271, "lng": -20.1199, "cat": "waterfall", "d": "두 단으로 쏟아지는 '황금 폭포'예요. 맑은 날엔 물보라에 무지개가 떠요."},
+    {"id": "isl2", "c": "ISL", "n": "블루라군", "lat": 63.8804, "lng": -22.4495, "cat": "lake", "d": "용암 들판 한가운데 우윳빛 푸른 온천이에요. 실리카 성분이 많아 물빛이 신비로워요."},
+    {"id": "isl3", "c": "ISL", "n": "요쿨살론 빙하호", "lat": 64.0484, "lng": -16.1795, "cat": "glacier", "d": "빙하에서 떨어져 나온 얼음덩어리들이 떠다니는 호수예요. 해변에는 얼음 조각이 다이아몬드처럼 반짝여요."},
+    {"id": "ltu1", "c": "LTU", "n": "트라카이성", "lat": 54.6522, "lng": 24.9336, "cat": "castle", "d": "호수 위 섬에 선 붉은 벽돌 성이에요. 나무다리를 건너 들어가요."},
+    {"id": "lva1", "c": "LVA", "n": "리가 구시가", "lat": 56.9496, "lng": 24.1052, "cat": "city", "d": "아르누보 건축이 많은 발트해의 항구 도시예요. 검은 머리 전당 건물이 화려해요."},
+    {"id": "est1", "c": "EST", "n": "탈린 구시가", "lat": 59.437, "lng": 24.7453, "cat": "castle", "d": "중세 성벽과 뾰족한 탑이 그대로 남은 도시예요. 동화 속 마을 같아요."},
+    {"id": "ukr1", "c": "UKR", "n": "키이우 페체르스크 대수도원", "lat": 50.4346, "lng": 30.5576, "cat": "church", "d": "황금 돔이 빛나는 동굴 수도원이에요. 지하 동굴 통로가 미로처럼 이어져요."},
+    {"id": "ukr2", "c": "UKR", "n": "리비우 구시가", "lat": 49.8419, "lng": 24.0315, "cat": "city", "d": "돌길과 카페가 많은 아름다운 옛 도시예요. 커피와 초콜릿 가게로도 유명해요."},
+    {"id": "blr1", "c": "BLR", "n": "미르성", "lat": 53.4513, "lng": 26.4728, "cat": "castle", "d": "붉은 벽돌과 하얀 장식이 어우러진 성이에요. 연못에 비친 모습이 아름다워요."},
+    {"id": "rus1", "c": "RUS", "n": "모스크바 성 바실리 대성당", "lat": 55.7525, "lng": 37.6231, "cat": "church", "d": "붉은광장에 선 알록달록한 양파 돔 성당이에요. 사탕 같은 모양이 유명해요."},
+    {"id": "rus2", "c": "RUS", "n": "상트페테르부르크 에르미타주", "lat": 59.9398, "lng": 30.3146, "cat": "palace", "d": "옛 겨울궁전에 자리한 세계적인 박물관이에요. 소장품이 300만 점이 넘어요."},
+    {"id": "rus3", "c": "RUS", "n": "바이칼 호수", "lat": 53.5587, "lng": 108.165, "cat": "lake", "d": "세계에서 가장 깊고 오래된 호수예요. 겨울에는 투명한 얼음 위를 걸을 수 있어요."},
+    {"id": "rus4", "c": "RUS", "n": "캄차카 화산", "lat": 53.255, "lng": 158.83, "cat": "volcano", "d": "화산 수십 개가 모인 반도예요. 연어를 잡는 불곰을 볼 수 있어요."},
+    {"id": "rus5", "c": "RUS", "n": "카잔 크렘린", "lat": 55.7987, "lng": 49.1056, "cat": "castle", "d": "하얀 성벽 안에 정교회 성당과 모스크가 함께 있는 요새예요."},
+    {"id": "egy1", "c": "EGY", "n": "기자 피라미드", "lat": 29.9792, "lng": 31.1342, "cat": "pyramid", "d": "4,500년 전에 지은 거대한 왕의 무덤이에요. 옆에서 스핑크스가 지키고 있어요."},
+    {"id": "egy2", "c": "EGY", "n": "룩소르 카르나크 신전", "lat": 25.7188, "lng": 32.6573, "cat": "ruins", "d": "거대한 돌기둥 134개가 숲처럼 늘어선 신전이에요. 고대 이집트 최대의 신전이에요."},
+    {"id": "egy3", "c": "EGY", "n": "아부심벨", "lat": 22.3372, "lng": 31.6258, "cat": "ruins", "d": "바위산을 깎아 만든 거대한 람세스 2세 신전이에요. 댐 때문에 통째로 옮겨졌어요."},
+    {"id": "mar1", "c": "MAR", "n": "마라케시 제마엘프나", "lat": 31.6258, "lng": -7.9891, "cat": "city", "d": "밤마다 노점과 공연으로 북적이는 광장이에요. 미로 같은 시장이 이어져요."},
+    {"id": "mar2", "c": "MAR", "n": "셰프샤우엔", "lat": 35.1688, "lng": -5.2636, "cat": "city", "d": "골목과 집이 온통 파랗게 칠해진 산속 마을이에요."},
+    {"id": "mar3", "c": "MAR", "n": "사하라 메르주가", "lat": 31.099, "lng": -4.012, "cat": "desert", "d": "높이 150m의 붉은 모래 언덕이 펼쳐진 사막이에요. 낙타를 타고 일몰을 보러 가요."},
+    {"id": "dza1", "c": "DZA", "n": "타실리나제르", "lat": 25.5, "lng": 9.0, "cat": "desert", "d": "사막 고원에 바위 숲과 선사 시대 암각화가 가득한 곳이에요."},
+    {"id": "dza2", "c": "DZA", "n": "알제 카스바", "lat": 36.785, "lng": 3.06, "cat": "city", "d": "바다를 내려다보는 언덕에 하얀 집들이 빼곡한 옛 도시예요."},
+    {"id": "tun1", "c": "TUN", "n": "카르타고 유적", "lat": 36.8528, "lng": 10.3233, "cat": "ruins", "d": "로마와 맞섰던 고대 도시 카르타고의 유적이에요. 바닷가에 목욕탕 터가 남아 있어요."},
+    {"id": "tun2", "c": "TUN", "n": "엘젬 원형경기장", "lat": 35.2964, "lng": 10.7069, "cat": "ruins", "d": "들판 한가운데 선 거대한 로마 원형경기장이에요. 콜로세움 다음으로 커요."},
+    {"id": "lby1", "c": "LBY", "n": "렙티스 마그나", "lat": 32.6383, "lng": 14.2906, "cat": "ruins", "d": "지중해 바닷가에 남은 웅장한 로마 도시 유적이에요."},
+    {"id": "sdn1", "c": "SDN", "n": "메로에 피라미드", "lat": 16.9383, "lng": 33.7489, "cat": "pyramid", "d": "사막에 200개 넘게 모여 있는 뾰족한 피라미드들이에요. 고대 쿠시 왕국의 무덤이에요."},
+    {"id": "ssd1", "c": "SSD", "n": "수드 습지", "lat": 7.5, "lng": 30.5, "cat": "safari", "d": "나일강이 만든 세계 최대급 습지예요. 수많은 새와 영양이 살아요."},
+    {"id": "mrt1", "c": "MRT", "n": "아드라르 사막", "lat": 20.5, "lng": -13.0, "cat": "desert", "d": "거대한 모래 언덕과 바위 고원이 펼쳐진 사막이에요. 옛 대상들의 오아시스 마을이 있어요."},
+    {"id": "mli1", "c": "MLI", "n": "젠네 대모스크", "lat": 13.9053, "lng": -4.555, "cat": "mosque", "d": "세계에서 가장 큰 진흙 건축물이에요. 해마다 마을 사람들이 함께 진흙을 다시 발라요."},
+    {"id": "ner1", "c": "NER", "n": "아가데즈 대모스크", "lat": 16.9733, "lng": 7.9911, "cat": "mosque", "d": "진흙으로 쌓은 27m 높이의 뾰족한 탑이 솟은 모스크예요. 사막 무역 도시의 상징이에요."},
+    {"id": "tcd1", "c": "TCD", "n": "엔네디 고원", "lat": 17.0, "lng": 22.0, "cat": "canyon", "d": "사막에 거대한 바위 아치와 협곡이 펼쳐진 고원이에요. 사막 악어가 사는 웅덩이도 있어요."},
+    {"id": "sen1", "c": "SEN", "n": "레트바 호수", "lat": 14.839, "lng": -17.234, "cat": "lake", "d": "소금과 미생물 때문에 분홍빛으로 물드는 호수예요. '장미 호수'라고 불려요."},
+    {"id": "gin1", "c": "GIN", "n": "푸타잘롱 고원", "lat": 11.3, "lng": -12.3, "cat": "waterfall", "d": "폭포와 계곡이 많은 고원이에요. 서아프리카 큰 강들이 여기서 시작돼요."},
+    {"id": "civ1", "c": "CIV", "n": "야무수크로 평화의 성모 대성당", "lat": 6.8113, "lng": -5.2972, "cat": "church", "d": "세계에서 가장 큰 성당 중 하나예요. 거대한 돔이 멀리서도 보여요."},
+    {"id": "bfa1", "c": "BFA", "n": "보보디울라소 대모스크", "lat": 11.1796, "lng": -4.2979, "cat": "mosque", "d": "나무 막대가 고슴도치처럼 튀어나온 진흙 모스크예요."},
+    {"id": "gha1", "c": "GHA", "n": "케이프코스트성", "lat": 5.1053, "lng": -1.2416, "cat": "castle", "d": "바닷가에 선 하얀 성이에요. 아픈 노예무역의 역사를 기억하는 곳이에요."},
+    {"id": "nga1", "c": "NGA", "n": "주마 바위", "lat": 9.145, "lng": 7.244, "cat": "mountain", "d": "평원에 우뚝 솟은 거대한 화강암 바위예요. 바위에 사람 얼굴 같은 무늬가 보여요."},
+    {"id": "cmr1", "c": "CMR", "n": "카메룬산", "lat": 4.2033, "lng": 9.17, "cat": "volcano", "d": "서아프리카에서 가장 높은 화산이에요. 바다에서 바로 솟아올라 웅장해요."},
+    {"id": "caf1", "c": "CAF", "n": "보알리 폭포", "lat": 4.8, "lng": 18.12, "cat": "waterfall", "d": "강물이 넓게 퍼지며 떨어지는 폭포예요. 우기에는 물보라가 엄청나요."},
+    {"id": "gab1", "c": "GAB", "n": "로페 국립공원", "lat": -0.5, "lng": 11.5, "cat": "safari", "d": "열대우림과 초원이 만나는 공원이에요. 맨드릴원숭이 무리를 볼 수 있어요."},
+    {"id": "cog1", "c": "COG", "n": "오잘라 국립공원", "lat": 0.5, "lng": 14.8, "cat": "safari", "d": "울창한 열대우림에 고릴라와 숲코끼리가 사는 공원이에요."},
+    {"id": "cod1", "c": "COD", "n": "보요마 폭포", "lat": 0.4945, "lng": 25.205, "cat": "waterfall", "d": "콩고강의 거센 급류가 이어지는 폭포예요. 어부들이 나무 그물로 물고기를 잡아요."},
+    {"id": "uga1", "c": "UGA", "n": "머치슨 폭포", "lat": 2.2789, "lng": 31.6869, "cat": "waterfall", "d": "나일강이 폭 7m 바위틈으로 세차게 쏟아지는 폭포예요."},
+    {"id": "ken1", "c": "KEN", "n": "마사이마라", "lat": -1.3, "lng": 35.15, "cat": "safari", "d": "누와 얼룩말 수백만 마리가 강을 건너는 대이동으로 유명한 초원이에요."},
+    {"id": "ken2", "c": "KEN", "n": "케냐산", "lat": -0.1521, "lng": 37.3084, "cat": "mountain", "d": "적도 바로 아래 있지만 정상에 빙하가 있는 산이에요."},
+    {"id": "eth1", "c": "ETH", "n": "랄리벨라 암굴 교회", "lat": 12.0317, "lng": 39.0411, "cat": "church", "d": "바위를 위에서 아래로 통째로 파내 만든 교회 11곳이에요."},
+    {"id": "eth2", "c": "ETH", "n": "시미엔산", "lat": 13.2, "lng": 38.0, "cat": "mountain", "d": "깎아지른 절벽과 봉우리가 이어진 고원이에요. 겔라다개코원숭이가 살아요."},
+    {"id": "som1", "c": "SOM", "n": "모가디슈 리도 해변", "lat": 2.058, "lng": 45.35, "cat": "beach", "d": "인도양을 마주한 하얀 모래 해변이에요. 주말이면 시민들로 붐벼요."},
+    {"id": "tza1", "c": "TZA", "n": "킬리만자로", "lat": -3.0674, "lng": 37.3556, "cat": "mountain", "d": "아프리카에서 가장 높은 산(5,895m)이에요. 초원 위에 홀로 솟은 설산이에요."},
+    {"id": "tza2", "c": "TZA", "n": "세렝게티", "lat": -2.3333, "lng": 34.8333, "cat": "safari", "d": "'끝없는 평원'이라는 뜻의 초원이에요. 사자, 코끼리, 기린을 만날 수 있어요."},
+    {"id": "tza3", "c": "TZA", "n": "잔지바르 스톤타운", "lat": -6.1622, "lng": 39.1921, "cat": "city", "d": "향신료 무역으로 번성한 섬의 옛 도시예요. 조각된 나무 대문이 유명해요."},
+    {"id": "ago1", "c": "AGO", "n": "칼란둘라 폭포", "lat": -9.074, "lng": 16.0, "cat": "waterfall", "d": "말굽 모양으로 넓게 떨어지는 아프리카 최대급 폭포예요."},
+    {"id": "zmb1", "c": "ZMB", "n": "사우스루앙와 국립공원", "lat": -13.0, "lng": 31.5, "cat": "safari", "d": "걸어서 야생동물을 관찰하는 도보 사파리가 시작된 공원이에요. 표범이 많아요."},
+    {"id": "mwi1", "c": "MWI", "n": "말라위 호수", "lat": -14.03, "lng": 34.84, "cat": "lake", "d": "알록달록한 물고기가 1,000종 넘게 사는 맑은 호수예요."},
+    {"id": "moz1", "c": "MOZ", "n": "바자루토 제도", "lat": -21.6, "lng": 35.45, "cat": "island", "d": "에메랄드빛 바다에 하얀 모래섬이 떠 있는 곳이에요. 듀공이 살아요."},
+    {"id": "moz2", "c": "MOZ", "n": "모잠비크섬", "lat": -15.0346, "lng": 40.7357, "cat": "city", "d": "옛 포르투갈 무역 기지였던 작은 섬이에요. 오래된 요새와 성당이 남아 있어요."},
+    {"id": "zwe1", "c": "ZWE", "n": "그레이트 짐바브웨", "lat": -20.2674, "lng": 30.9338, "cat": "ruins", "d": "돌을 쌓아 만든 거대한 옛 왕국 도시 유적이에요. 나라 이름도 여기서 왔어요."},
+    {"id": "bwa1", "c": "BWA", "n": "오카방고 델타", "lat": -19.3, "lng": 22.9, "cat": "safari", "d": "사막 한가운데 생긴 거대한 내륙 삼각주예요. 통나무배를 타고 동물을 볼 수 있어요."},
+    {"id": "nam1", "c": "NAM", "n": "소서스블레이", "lat": -24.7275, "lng": 15.3409, "cat": "desert", "d": "세계에서 가장 높은 붉은 모래 언덕들이 있는 곳이에요. 말라죽은 나무가 선 하얀 분지가 유명해요."},
+    {"id": "nam2", "c": "NAM", "n": "에토샤 국립공원", "lat": -18.85, "lng": 16.33, "cat": "safari", "d": "하얀 소금 평원 주변 물웅덩이에 코끼리와 코뿔소가 모여요."},
+    {"id": "zaf1", "c": "ZAF", "n": "케이프타운 테이블마운틴", "lat": -33.9628, "lng": 18.4098, "cat": "mountain", "d": "꼭대기가 탁자처럼 평평한 산이에요. 케이블카로 올라가면 도시와 바다가 보여요."},
+    {"id": "zaf2", "c": "ZAF", "n": "크루거 국립공원", "lat": -24.0, "lng": 31.5, "cat": "safari", "d": "사자, 표범, 코끼리, 코뿔소, 버펄로 '빅5'를 모두 볼 수 있는 공원이에요."},
+    {"id": "zaf3", "c": "ZAF", "n": "희망봉", "lat": -34.3568, "lng": 18.474, "cat": "cliff", "d": "아프리카 남쪽 끝 바다로 튀어나온 바위곶이에요. 옛 뱃사람들에게 희망의 상징이었어요."},
+    {"id": "mdg1", "c": "MDG", "n": "바오바브 거리", "lat": -20.2508, "lng": 44.4183, "cat": "safari", "d": "수백 년 된 거대한 바오바브나무가 길 양쪽에 늘어서 있어요. 노을 무렵이 가장 멋져요."},
+    {"id": "aus1", "c": "AUS", "n": "시드니 오페라하우스", "lat": -33.8568, "lng": 151.2153, "cat": "city", "d": "조개껍데기와 돛을 닮은 하얀 지붕의 공연장이에요. 하버브리지와 함께 시드니의 상징이에요."},
+    {"id": "aus2", "c": "AUS", "n": "울루루", "lat": -25.3444, "lng": 131.0369, "cat": "mountain", "d": "사막 한가운데 솟은 거대한 붉은 바위예요. 원주민에게 성스러운 장소예요."},
+    {"id": "aus3", "c": "AUS", "n": "그레이트배리어리프", "lat": -16.9, "lng": 146.1, "cat": "island", "d": "우주에서도 보이는 세계 최대의 산호초예요. 형형색색 물고기가 가득해요."},
+    {"id": "aus4", "c": "AUS", "n": "그레이트오션로드 12사도", "lat": -38.6621, "lng": 143.1051, "cat": "cliff", "d": "바닷가 절벽 앞에 우뚝 선 거대한 바위기둥들이에요. 파도가 깎아 만들었어요."},
+    {"id": "nzl1", "c": "NZL", "n": "밀퍼드 사운드", "lat": -44.6414, "lng": 167.8974, "cat": "lake", "d": "절벽에서 폭포가 쏟아지는 깊은 피오르예요. 비 오는 날에는 폭포가 더 많아져요."},
+    {"id": "nzl2", "c": "NZL", "n": "로토루아", "lat": -38.1368, "lng": 176.2497, "cat": "volcano", "d": "땅에서 김이 솟고 간헐천이 뿜어져 나오는 지열 도시예요. 마오리 문화를 체험할 수 있어요."},
+    {"id": "nzl3", "c": "NZL", "n": "오클랜드 스카이타워", "lat": -36.8485, "lng": 174.7622, "cat": "tower", "d": "남반구에서 손꼽히게 높은 328m 전망탑이에요. 탑에서 뛰어내리는 체험도 있어요."},
+    {"id": "png1", "c": "PNG", "n": "라바울 타부르부르 화산", "lat": -4.24, "lng": 152.2, "cat": "volcano", "d": "바닷가에서 연기를 뿜는 활화산이에요. 화산재에 덮였던 마을 이야기가 전해져요."},
+    {"id": "ata1", "c": "ATA", "n": "남극 파라다이스 하버", "lat": -64.827, "lng": -62.87, "cat": "glacier", "d": "빙하와 빙산에 둘러싸인 남극반도의 고요한 만이에요. 펭귄과 고래를 볼 수 있어요."}
+  ];
+  // 🖼️ 관광지 일러스트 (종류별 SVG · 실제 사진 대신 직접 그린 그림)
+  let _tourArtUid = 0;
+  function tourArtSvg(cat, w = 160, h = 100) {
+    const u = 'ta' + (++_tourArtUid);
+    const SKY = {
+      day: ['#38bdf8', '#bae6fd'], dusk: ['#f97316', '#fde68a'], night: ['#0b1437', '#3b2a6b'],
+      desert: ['#fb923c', '#fef3c7'], snow: ['#7dd3fc', '#f0f9ff'], jungle: ['#22d3ee', '#d9f99d'], pink: ['#c084fc', '#fbcfe8']
+    };
+    const sk = { aurora: 'night', desert: 'desert', pyramid: 'desert', salt: 'snow', glacier: 'snow', mosque: 'dusk', temple: 'dusk', pagoda: 'dusk',
+      safari: 'jungle', island: 'day', beach: 'day', canyon: 'desert', ruins: 'dusk', city: 'pink', tower: 'pink', gate: 'dusk', volcano: 'dusk' }[cat] || 'day';
+    const [s1, s2] = SKY[sk];
+    const ground = { desert: '#f59e0b', pyramid: '#f59e0b', canyon: '#c2410c', salt: '#f8fafc', glacier: '#e0f2fe', aurora: '#1e293b', beach: '#fde68a', island: '#0ea5e9', lake: '#0284c7', city: '#334155', tower: '#334155' }[cat] || '#16a34a';
+    const sun = sk === 'night' ? `<circle cx="128" cy="20" r="8" fill="#fef9c3"/><circle cx="131" cy="18" r="7" fill="${s1}"/>` : `<circle cx="128" cy="22" r="10" fill="#fff7cc" opacity="0.95"/>`;
+    const stars = sk === 'night' ? [12, 30, 52, 75, 98, 145, 22, 64, 110].map((x, i) => `<circle cx="${x}" cy="${8 + (i * 13) % 30}" r="${i % 3 ? 0.8 : 1.2}" fill="#fff"/>`).join('') : '';
+    const cloud = (x, y, s) => `<g fill="#fff" opacity="0.85"><ellipse cx="${x}" cy="${y}" rx="${10 * s}" ry="${4 * s}"/><ellipse cx="${x + 7 * s}" cy="${y - 3 * s}" rx="${7 * s}" ry="${4.5 * s}"/></g>`;
+    const OL = 'stroke="#0f172a" stroke-width="1" stroke-linejoin="round"';
+    let art = '';
+    switch (cat) {
+      case 'palace': art = `
+        <rect x="30" y="58" width="100" height="22" fill="#fef3c7" ${OL}/>
+        <path d="M22 60 Q80 38 138 60 Z" fill="#b91c1c" ${OL}/><path d="M40 46 Q80 26 120 46 L112 50 Q80 36 48 50 Z" fill="#991b1b" ${OL}/>
+        <rect x="52" y="48" width="56" height="10" fill="#fde68a" ${OL}/>
+        ${[38, 54, 70, 86, 102, 118].map(x => `<rect x="${x}" y="62" width="4" height="18" fill="#dc2626"/>`).join('')}
+        <rect x="74" y="66" width="12" height="14" fill="#7c2d12"/>`; break;
+      case 'temple': art = `
+        <rect x="46" y="62" width="68" height="18" fill="#fde68a" ${OL}/>
+        <path d="M34 64 L80 44 L126 64 Z" fill="#b45309" ${OL}/><path d="M50 48 L80 32 L110 48 Z" fill="#92400e" ${OL}/>
+        <path d="M80 32 L80 20" stroke="#facc15" stroke-width="2"/><circle cx="80" cy="19" r="2.5" fill="#facc15"/>
+        <rect x="72" y="66" width="16" height="14" fill="#7c2d12"/>
+        <path d="M20 80 L36 80 L32 60 L24 60 Z" fill="#a16207" opacity="0.7"/>`; break;
+      case 'pagoda': art = `
+        ${[0, 1, 2, 3, 4].map(i => `<path d="M${50 + i * 5} ${78 - i * 11} L${110 - i * 5} ${78 - i * 11} L${104 - i * 5} ${72 - i * 11} L${56 + i * 5} ${72 - i * 11} Z" fill="${i % 2 ? '#facc15' : '#eab308'}" ${OL}/>`).join('')}
+        <path d="M80 26 L80 14" stroke="#fef08a" stroke-width="2.5"/><circle cx="80" cy="13" r="3" fill="#fef08a" ${OL}/>`; break;
+      case 'tower': art = `
+        <rect x="18" y="58" width="16" height="22" fill="#475569"/><rect x="126" y="52" width="18" height="28" fill="#475569"/><rect x="104" y="64" width="14" height="16" fill="#64748b"/>
+        <path d="M72 80 L76 30 L84 30 L88 80 Z" fill="#cbd5e1" ${OL}/><rect x="70" y="40" width="20" height="5" fill="#94a3b8" ${OL}/>
+        <path d="M80 30 L80 8" stroke="#e2e8f0" stroke-width="2"/><circle cx="80" cy="8" r="2" fill="#f43f5e"/>
+        ${[50, 58, 66, 74].map(y => `<rect x="76" y="${y}" width="8" height="2" fill="#fbbf24" opacity="0.8"/>`).join('')}`; break;
+      case 'mountain': art = `
+        <path d="M0 80 L44 30 L70 58 L96 22 L160 80 Z" fill="#475569" ${OL}/>
+        <path d="M44 30 L36 40 L46 38 L52 44 Z M96 22 L86 34 L96 32 L104 38 L108 34 Z" fill="#f8fafc"/>
+        <path d="M0 80 L30 62 L60 80 Z" fill="#15803d"/><path d="M100 80 L130 64 L160 80 Z" fill="#166534"/>`; break;
+      case 'volcano': art = `
+        <path d="M14 80 L66 30 L94 30 L146 80 Z" fill="#57534e" ${OL}/>
+        <path d="M66 30 L94 30 L88 36 L72 36 Z" fill="#f97316"/><path d="M78 36 L74 52 L82 46 L80 60" stroke="#f97316" stroke-width="3" fill="none"/>
+        <g fill="#d6d3d1" opacity="0.85"><circle cx="80" cy="20" r="7"/><circle cx="90" cy="12" r="6"/><circle cx="72" cy="11" r="5"/></g>`; break;
+      case 'beach': art = `
+        <rect x="0" y="58" width="160" height="12" fill="#0ea5e9"/><path d="M0 62 Q20 58 40 62 T80 62 T120 62 T160 62" stroke="#e0f2fe" stroke-width="1.5" fill="none"/>
+        <path d="M118 80 Q122 56 128 40" stroke="#92400e" stroke-width="3" fill="none"/>
+        <g fill="#16a34a"><path d="M128 40 Q112 36 104 44 Q116 40 128 42"/><path d="M128 40 Q144 34 150 42 Q138 38 128 42"/><path d="M128 40 Q126 26 118 22 Q126 30 127 40"/></g>
+        <path d="M30 80 L44 64 L58 80 Z" fill="#f43f5e" ${OL}/><path d="M44 64 L44 80" stroke="#0f172a"/>`; break;
+      case 'island': art = `
+        <rect x="0" y="50" width="160" height="30" fill="#0284c7"/>
+        <path d="M40 62 Q60 34 80 46 Q96 30 120 62 Z" fill="#15803d" ${OL}/><path d="M34 64 Q80 56 126 64 Q80 70 34 64 Z" fill="#fde68a"/>
+        <path d="M0 70 Q20 66 40 70 T80 70 T120 70 T160 70" stroke="#bae6fd" stroke-width="1.5" fill="none"/>
+        <path d="M120 74 L130 74 L125 66 Z" fill="#f8fafc" ${OL}/>`; break;
+      case 'waterfall': art = `
+        <path d="M0 80 L0 30 L56 30 L56 80 Z M104 80 L104 26 L160 26 L160 80 Z" fill="#57534e" ${OL}/>
+        <rect x="56" y="30" width="48" height="50" fill="#7dd3fc"/>
+        ${[62, 72, 82, 92].map(x => `<path d="M${x} 32 L${x} 76" stroke="#f0f9ff" stroke-width="2" opacity="0.8"/>`).join('')}
+        <ellipse cx="80" cy="78" rx="34" ry="5" fill="#f0f9ff" opacity="0.9"/>
+        <path d="M0 30 Q28 22 56 30 M104 26 Q132 18 160 26" stroke="#15803d" stroke-width="6" fill="none"/>`; break;
+      case 'desert': art = `
+        <path d="M0 80 Q40 52 80 66 Q120 50 160 64 L160 80 Z" fill="#ea580c"/>
+        <path d="M0 80 Q50 64 100 76 Q130 70 160 74 L160 80 Z" fill="#fbbf24"/>
+        <g fill="#15803d"><rect x="122" y="48" width="5" height="22" rx="2"/><path d="M122 58 Q114 58 114 50" stroke="#15803d" stroke-width="4" fill="none"/><path d="M127 54 Q134 54 134 46" stroke="#15803d" stroke-width="4" fill="none"/></g>
+        <path d="M30 62 q4 -6 8 0 q2 -4 4 0 l-2 6 h-10 z" fill="#78350f"/>`; break;
+      case 'salt': art = `
+        <rect x="0" y="54" width="160" height="26" fill="#f8fafc"/>
+        <path d="M0 54 L160 54" stroke="#94a3b8"/>
+        <path d="M20 54 L50 38 L80 54 Z M90 54 L118 42 L150 54 Z" fill="#a8a29e" opacity="0.7"/>
+        <path d="M20 54 L50 70 L80 54 Z M90 54 L118 66 L150 54 Z" fill="#a8a29e" opacity="0.25"/>
+        ${[[30, 64], [70, 72], [110, 62], [140, 74]].map(([x, y]) => `<path d="M${x} ${y} l8 -3 l8 3 l-8 3 z" fill="none" stroke="#cbd5e1"/>`).join('')}`; break;
+      case 'pyramid': art = `
+        <path d="M24 80 L66 34 L108 80 Z" fill="#f59e0b" ${OL}/><path d="M66 34 L108 80 L86 80 Z" fill="#b45309"/>
+        <path d="M96 80 L124 50 L152 80 Z" fill="#fbbf24" ${OL}/><path d="M124 50 L152 80 L138 80 Z" fill="#d97706"/>
+        ${[44, 54, 64, 74].map((y, i) => `<path d="M${66 - (y - 34) * 0.91} ${y} L${66 + (y - 34) * 0.91} ${y}" stroke="#92400e" stroke-width="0.7" opacity="0.6"/>`).join('')}`; break;
+      case 'castle': art = `
+        <rect x="40" y="46" width="80" height="34" fill="#cbd5e1" ${OL}/>
+        ${[40, 52, 64, 76, 88, 100, 112].map(x => `<rect x="${x}" y="41" width="7" height="6" fill="#cbd5e1" ${OL}/>`).join('')}
+        <rect x="28" y="30" width="18" height="50" fill="#e2e8f0" ${OL}/><rect x="114" y="30" width="18" height="50" fill="#e2e8f0" ${OL}/>
+        <path d="M24 30 L37 12 L50 30 Z M110 30 L123 12 L136 30 Z" fill="#1d4ed8" ${OL}/>
+        <path d="M70 80 L70 64 Q80 54 90 64 L90 80 Z" fill="#78350f"/>
+        <path d="M37 12 L37 4 L45 7 L37 9" fill="#dc2626"/>`; break;
+      case 'church': art = `
+        <rect x="46" y="44" width="68" height="36" fill="#e7e5e4" ${OL}/>
+        <path d="M58 44 L58 16 L66 4 L74 16 L74 44 Z M86 44 L86 16 L94 4 L102 16 L102 44 Z" fill="#d6d3d1" ${OL}/>
+        <circle cx="80" cy="56" r="7" fill="#60a5fa" ${OL}/><path d="M73 56 L87 56 M80 49 L80 63" stroke="#f472b6"/>
+        <path d="M72 80 L72 68 Q80 62 88 68 L88 80 Z" fill="#78350f"/>
+        <path d="M66 4 L66 0 M94 4 L94 0" stroke="#facc15" stroke-width="2"/>`; break;
+      case 'ruins': art = `
+        <rect x="26" y="70" width="108" height="10" fill="#d6d3d1" ${OL}/>
+        <path d="M30 40 L130 40 L120 32 L40 32 Z" fill="#e7e5e4" ${OL}/>
+        ${[36, 54, 72, 90, 108].map(x => `<rect x="${x}" y="40" width="9" height="30" fill="#f5f5f4" ${OL}/>`).join('')}
+        <rect x="124" y="52" width="9" height="18" fill="#f5f5f4" ${OL}/><path d="M118 70 l8 -5 l6 5 z" fill="#a8a29e"/>`; break;
+      case 'wall': art = `
+        <path d="M0 80 L30 50 L60 64 L96 40 L130 54 L160 44 L160 80 Z" fill="#15803d"/>
+        <path d="M0 62 L30 44 L60 56 L96 32 L130 46 L160 36" stroke="#a8a29e" stroke-width="7" fill="none" stroke-linejoin="round"/>
+        <path d="M0 62 L30 44 L60 56 L96 32 L130 46 L160 36" stroke="#78716c" stroke-width="1.5" stroke-dasharray="3 3" fill="none" transform="translate(0 -4)"/>
+        <rect x="26" y="34" width="10" height="12" fill="#d6d3d1" ${OL}/><rect x="91" y="22" width="10" height="12" fill="#d6d3d1" ${OL}/>`; break;
+      case 'gate': art = `
+        <rect x="0" y="62" width="160" height="18" fill="#0ea5e9"/>
+        <rect x="52" y="30" width="7" height="44" fill="#dc2626" ${OL}/><rect x="101" y="30" width="7" height="44" fill="#dc2626" ${OL}/>
+        <path d="M38 26 Q80 20 122 26 L120 32 Q80 27 40 32 Z" fill="#b91c1c" ${OL}/><rect x="46" y="38" width="68" height="5" fill="#dc2626" ${OL}/>
+        <path d="M0 70 Q20 67 40 70 T80 70 T120 70 T160 70" stroke="#e0f2fe" stroke-width="1.2" fill="none"/>`; break;
+      case 'bridge': art = `
+        <rect x="0" y="62" width="160" height="18" fill="#0284c7"/>
+        <rect x="40" y="20" width="7" height="50" fill="#ea580c" ${OL}/><rect x="113" y="20" width="7" height="50" fill="#ea580c" ${OL}/>
+        <path d="M0 50 Q22 52 43 22 Q80 58 117 22 Q138 52 160 50" stroke="#ea580c" stroke-width="2" fill="none"/>
+        <rect x="0" y="52" width="160" height="5" fill="#c2410c" ${OL}/>
+        ${[56, 66, 76, 86, 96, 106].map(x => `<path d="M${x} 52 L${x} ${30 + Math.abs(80 - x) * 0.55}" stroke="#ea580c" stroke-width="0.8"/>`).join('')}`; break;
+      case 'safari': art = `
+        <path d="M0 80 L0 64 Q80 56 160 64 L160 80 Z" fill="#ca8a04"/>
+        <path d="M106 64 L108 42" stroke="#78350f" stroke-width="3"/><ellipse cx="108" cy="40" rx="22" ry="6" fill="#15803d"/>
+        <g fill="#f59e0b" ${OL}><path d="M40 56 L40 40 L44 34 L48 36 L44 42 L46 58 Z"/><ellipse cx="50" cy="58" rx="10" ry="5"/></g>
+        <path d="M44 62 L44 70 M56 62 L56 70" stroke="#0f172a" stroke-width="1.5"/>
+        <g fill="#78716c"><ellipse cx="136" cy="66" rx="10" ry="6"/><path d="M127 64 Q122 70 124 74" stroke="#78716c" stroke-width="2" fill="none"/></g>`; break;
+      case 'lake': art = `
+        <path d="M0 56 L30 30 L56 50 L86 24 L120 48 L160 34 L160 56 Z" fill="#475569"/>
+        <path d="M30 30 L24 36 L34 35 Z M86 24 L80 31 L90 30 Z" fill="#f8fafc"/>
+        <rect x="0" y="56" width="160" height="24" fill="#0ea5e9"/>
+        <path d="M0 56 L30 74 L56 62 L86 78 L120 64 L160 72 L160 56 Z" fill="#475569" opacity="0.28"/>
+        <path d="M20 64 l14 0 M100 70 l18 0 M60 74 l10 0" stroke="#e0f2fe" stroke-width="1.2"/>`; break;
+      case 'canyon': art = `
+        <path d="M0 80 L0 30 L40 30 L48 44 L60 44 L66 80 Z" fill="#c2410c" ${OL}/>
+        <path d="M160 80 L160 26 L118 26 L110 40 L98 40 L92 80 Z" fill="#9a3412" ${OL}/>
+        <path d="M0 40 L40 40 M0 52 L50 52 M160 38 L118 38 M160 52 L104 52" stroke="#fdba74" stroke-width="1.2" opacity="0.7"/>
+        <path d="M66 80 Q79 70 92 80 Z" fill="#0ea5e9"/>`; break;
+      case 'cliff': art = `
+        <rect x="0" y="56" width="160" height="24" fill="#0369a1"/>
+        <path d="M60 80 L60 30 Q90 24 160 28 L160 80 Z" fill="#57534e" ${OL}/><path d="M60 30 Q90 24 160 28 L160 34 Q100 30 60 36 Z" fill="#16a34a"/>
+        <path d="M40 80 L44 50 L52 50 L54 80 Z" fill="#78716c" ${OL}/>
+        <path d="M0 64 Q20 60 40 64 M0 72 Q24 68 50 72" stroke="#e0f2fe" stroke-width="1.2" fill="none"/>
+        <path d="M24 30 q3 -3 6 0 q3 -3 6 0 M34 20 q2 -2 4 0 q2 -2 4 0" stroke="#0f172a" fill="none"/>`; break;
+      case 'statue': art = `
+        <rect x="64" y="66" width="32" height="14" fill="#a8a29e" ${OL}/><rect x="70" y="58" width="20" height="8" fill="#d6d3d1" ${OL}/>
+        <path d="M72 58 L74 30 L86 30 L88 58 Z" fill="#5eead4" ${OL}/><circle cx="80" cy="25" r="6" fill="#5eead4" ${OL}/>
+        <path d="M86 32 L94 14" stroke="#5eead4" stroke-width="4" stroke-linecap="round"/><path d="M92 14 L96 6 L100 14 Z" fill="#facc15"/>
+        <path d="M75 20 L77 15 L80 19 L83 15 L85 20" stroke="#5eead4" stroke-width="2" fill="none"/>`; break;
+      case 'city': art = `
+        ${[[8, 46, 16], [26, 34, 14], [42, 52, 18], [62, 28, 16], [80, 42, 20], [102, 22, 14], [118, 48, 16], [136, 38, 18]].map(([x, y, ww], i) =>
+          `<rect x="${x}" y="${y}" width="${ww}" height="${80 - y}" fill="${['#475569', '#334155', '#64748b'][i % 3]}" ${OL}/>` +
+          Array.from({ length: Math.floor((80 - y) / 8) }, (_, k) => `<rect x="${x + 3}" y="${y + 4 + k * 8}" width="${ww - 6}" height="2" fill="#fde68a" opacity="0.75"/>`).join('')).join('')}`; break;
+      case 'mosque': art = `
+        <rect x="42" y="52" width="76" height="28" fill="#f8fafc" ${OL}/>
+        <path d="M56 52 Q56 24 80 20 Q104 24 104 52 Z" fill="#0d9488" ${OL}/><path d="M80 20 L80 12" stroke="#facc15" stroke-width="2"/><path d="M78 12 a3 3 0 1 0 4 -2" stroke="#facc15" fill="none" stroke-width="1.5"/>
+        <rect x="26" y="20" width="8" height="60" fill="#f8fafc" ${OL}/><rect x="126" y="20" width="8" height="60" fill="#f8fafc" ${OL}/>
+        <path d="M24 20 L30 8 L36 20 Z M124 20 L130 8 L136 20 Z" fill="#0d9488" ${OL}/>
+        <path d="M72 80 L72 66 Q80 58 88 66 L88 80 Z" fill="#0f766e"/>`; break;
+      case 'glacier': art = `
+        <rect x="0" y="62" width="160" height="18" fill="#0369a1"/>
+        <path d="M0 62 L0 30 L30 22 L58 34 L90 18 L124 30 L160 22 L160 62 Z" fill="#e0f2fe" ${OL}/>
+        <path d="M30 22 L36 62 M90 18 L84 62 M124 30 L130 62" stroke="#7dd3fc" stroke-width="1.5"/>
+        <path d="M40 74 L50 64 L60 74 Z M110 76 L116 70 L124 76 Z" fill="#f0f9ff" ${OL}/>`; break;
+      case 'aurora': art = `
+        <path d="M0 50 Q40 20 80 40 Q120 60 160 24" stroke="#4ade80" stroke-width="10" fill="none" opacity="0.55"/>
+        <path d="M0 40 Q50 14 90 34 Q130 50 160 16" stroke="#a78bfa" stroke-width="6" fill="none" opacity="0.45"/>
+        <path d="M0 80 L0 64 L20 58 L40 66 L60 56 L80 64 L100 54 L120 62 L140 56 L160 62 L160 80 Z" fill="#f1f5f9"/>
+        ${[24, 50, 120, 140].map(x => `<path d="M${x} 66 L${x + 5} 52 L${x + 10} 66 Z" fill="#0f172a"/>`).join('')}`; break;
+      case 'windmill': art = `
+        <path d="M70 80 L74 40 L86 40 L90 80 Z" fill="#78350f" ${OL}/><path d="M72 40 Q80 32 88 40 Z" fill="#451a03" ${OL}/>
+        <g transform="translate(80 40)"><g>
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/>
+          ${[0, 90, 180, 270].map(a => `<rect x="-3" y="-32" width="6" height="30" fill="#fef3c7" ${OL} transform="rotate(${a})"/>`).join('')}
+        </g></g>
+        ${[[20, 76], [36, 74], [124, 76], [140, 74]].map(([x, y]) => `<g><path d="M${x} ${y} l0 -8" stroke="#16a34a" stroke-width="1.5"/><circle cx="${x}" cy="${y - 9}" r="2.5" fill="${x < 80 ? '#f43f5e' : '#facc15'}"/></g>`).join('')}`; break;
+      default: art = `<circle cx="80" cy="54" r="18" fill="#facc15"/>`;
+    }
+    const groundBand = ['beach', 'island', 'lake', 'gate', 'bridge', 'cliff', 'glacier', 'salt'].includes(cat) ? '' : `<rect x="0" y="78" width="160" height="22" fill="${ground}"/>`;
+    return `<svg viewBox="0 0 160 100" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" style="display:block">
+      <defs><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s1}"/><stop offset="100%" stop-color="${s2}"/></linearGradient></defs>
+      <rect width="160" height="100" fill="url(#${u}s)"/>${stars}${sun}${sk === 'night' ? '' : cloud(30, 18, 1) + cloud(96, 12, 0.7)}
+      ${groundBand}${art}
+      <rect x="0" y="80" width="160" height="20" fill="${ground}"/>
+    </svg>`;
+  }
+
+  // ==========================================
+  // 🧳 세계 관광: 줌 8(최대 확대)에서 캐릭터 걷기 + 관광지 찾기 + 관광 도감
+  // ==========================================
+  const TOUR_BY_ID = {};
+  TOUR_SPOTS.forEach(s => { TOUR_BY_ID[s.id] = s; });
+  const TOUR_ZOOM = 8;                 // 걷기 가능한 줌 단계
+  const TOUR_FIND_PX = 30;             // 관광지 발견 거리 (줌 8 화면 기준 픽셀)
+  const WALK_SPEED_PX = 150;           // 걷는 속도 (초당 픽셀)
+  let tourVisited = {};                // { spotId: 관광한 시각(ms) }
+  let tourLayer = null;
+
+  function tourLocalKey() { return 'landrich_tours_' + ((meData && meData.user && meData.user.id) || 'guest'); }
+  function tourSaveLocal() { try { localStorage.setItem(tourLocalKey(), JSON.stringify(tourVisited)); } catch (e) {} }
+  async function loadTourVisited() {
+    try { tourVisited = JSON.parse(localStorage.getItem(tourLocalKey()) || '{}') || {}; } catch (e) { tourVisited = {}; }
+    try {
+      const res = await fetch(API + '/tours', { headers: authHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.visited)) {
+          const fromServer = {};
+          data.visited.forEach(v => { if (TOUR_BY_ID[v.spot_id]) fromServer[v.spot_id] = Number(v.visited_at) || Date.now(); });
+          tourVisited = fromServer;
+          tourSaveLocal();
+        }
+      }
+    } catch (e) {}
+    renderTourMarkers();
+  }
+
+  function tourCountryName(iso3) {
+    const c = countryMap[iso3];
+    return getLocalizedCountryName(iso3, c ? c.name_ko : iso3);
+  }
+
+  // 🔴 지도 위 관광지 표시 (줌 5 이상): 미발견 = "관광지", 발견 = 이름
+  function renderTourMarkers() {
+    if (!map) return;
+    if (!tourLayer) tourLayer = L.layerGroup().addTo(map);
+    tourLayer.clearLayers();
+    if (map.getZoom() < 5) return;
+    TOUR_SPOTS.forEach(s => {
+      const done = !!tourVisited[s.id];
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="tour-dot-wrap${done ? ' done' : ''}"><span class="tour-dot-pin"></span><span class="tour-dot-label">${done ? '✅ ' + escapeHtml(s.n) : '관광지'}</span></div>`,
+        iconSize: [110, 20], iconAnchor: [6, 10]
+      });
+      const m = L.marker([s.lat, s.lng], { icon, interactive: done, zIndexOffset: 200 });
+      if (done) m.on('click', () => openTourDetail(s.id));
+      tourLayer.addLayer(m);
+    });
+  }
+
+  // ---------- 걷기 가능 영역: 방문 중인 나라 땅 + 그 나라 주변 바다 (다른 나라 땅은 불가) ----------
+  const WALK = { on: false, country: null, pos: null, marker: null, keys: new Set(), target: null, raf: 0, last: 0,
+                 own: [], zone: [], others: [], moved: 0, blockedAt: 0, pointers: new Set(), facing: 1, saveAt: 0, finding: false };
+
+  function ringContains(ring, x, y) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function polysOf(feature) {
+    const g = feature && feature.geometry; if (!g) return [];
+    return g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
+  }
+  function polyBox(poly) {
+    let a = 180, b = 90, c = -180, d = -90;
+    poly[0].forEach(([x, y]) => { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; });
+    return [a, b, c, d];
+  }
+  function inPoly(poly, x, y) {
+    if (!ringContains(poly[0], x, y)) return false;
+    for (let k = 1; k < poly.length; k++) if (ringContains(poly[k], x, y)) return false;
+    return true;
+  }
+  function buildWalkArea(iso3) {
+    WALK.own = []; WALK.zone = []; WALK.others = [];
+    if (!worldGeoData) return;
+    const M = 3; // 바다로 나갈 수 있는 여유(도) — 섬(제주·독도 등) 건너가기용
+    worldGeoData.features.forEach(f => {
+      const id = resolveIso3(f);
+      polysOf(f).forEach(poly => {
+        const box = polyBox(poly);
+        if (id === iso3) { WALK.own.push({ poly, box }); WALK.zone.push([box[0] - M, box[1] - M, box[2] + M, box[3] + M]); }
+        else WALK.others.push({ poly, box });
+      });
+    });
+    const inZone = (bx) => WALK.zone.some(z => !(bx[2] < z[0] || bx[0] > z[2] || bx[3] < z[1] || bx[1] > z[3]));
+    WALK.others = WALK.others.filter(o => inZone(o.box));
+  }
+  function walkAllowed(ll) {
+    const x = ((ll.lng + 540) % 360) - 180, y = ll.lat;
+    if (!WALK.own.length) return true;
+    for (const o of WALK.own) if (x >= o.box[0] && x <= o.box[2] && y >= o.box[1] && y <= o.box[3] && inPoly(o.poly, x, y)) return true;
+    if (!WALK.zone.some(z => x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3])) return false;
+    for (const o of WALK.others) if (x >= o.box[0] && x <= o.box[2] && y >= o.box[1] && y <= o.box[3] && inPoly(o.poly, x, y)) return false;
+    return true;
+  }
+
+  function walkPosKey() { return 'landrich_walkpos_' + ((meData && meData.user && meData.user.id) || 'guest'); }
+  function walkStartPos(iso3) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(walkPosKey()) || 'null');
+      if (saved && saved.c === iso3 && isFinite(saved.lat) && isFinite(saved.lng) && walkAllowed(L.latLng(saved.lat, saved.lng))) return L.latLng(saved.lat, saved.lng);
+    } catch (e) {}
+    const cands = [];
+    const cap = (meData && meData.residencies || []).find(r => r.city_id === iso3 && r.is_capital && r.lat != null);
+    if (cap) cands.push([cap.lat, cap.lng]);
+    const c = countryMap[iso3];
+    if (c && c.lat != null) cands.push([c.lat, c.lng]);
+    if (polygonCenters[iso3]) cands.push(polygonCenters[iso3]);
+    for (const p of cands) { const ll = L.latLng(p[0], p[1]); if (walkAllowed(ll)) return ll; }
+    if (WALK.own.length) { const b = WALK.own[0].box; return L.latLng((b[1] + b[3]) / 2, (b[0] + b[2]) / 2); }
+    return cands.length ? L.latLng(cands[0][0], cands[0][1]) : map.getCenter();
+  }
+
+  function walkCanStart() {
+    return !!(map && meData && meData.user && !meData.needsCharacter && !meData.needsStartSelection && meData.user.current_city_id && worldGeoData);
+  }
+  function walkAvatarHtml() {
+    const av = Object.assign({}, meData.user.avatar || {}, { flagColor: meData.user.country_color || undefined });
+    return `<div class="walk-avatar"><div class="walk-shadow"></div><div class="walk-body">${buildCharacterSvg(av, 50, 55)}</div></div>`;
+  }
+
+  function enterWalk() {
+    if (WALK.on || !walkCanStart()) return;
+    const iso3 = meData.user.current_city_id;
+    WALK.on = true; WALK.country = iso3; WALK.moved = 0; WALK.target = null; WALK.keys.clear();
+    buildWalkArea(iso3);
+    WALK.pos = walkStartPos(iso3);
+    WALK.marker = L.marker(WALK.pos, {
+      icon: L.divIcon({ className: '', html: walkAvatarHtml(), iconSize: [50, 60], iconAnchor: [25, 54] }),
+      interactive: false, zIndexOffset: 3000, keyboard: false
+    }).addTo(map);
+    map.dragging.disable();
+    if (map.keyboard) map.keyboard.disable();
+    map.setView(WALK.pos, map.getZoom(), { animate: true });
+    document.getElementById('walk-banner').classList.add('show');
+    document.body.classList.add('walking');
+    updateWalkBanner();
+    renderCountryLabels();
+    WALK.last = performance.now();
+    WALK.raf = requestAnimationFrame(walkLoop);
+  }
+  function exitWalk() {
+    if (!WALK.on) return;
+    WALK.on = false; WALK.target = null; WALK.keys.clear(); WALK.pointers.clear();
+    cancelAnimationFrame(WALK.raf);
+    saveWalkPos(true);
+    if (WALK.marker) { map.removeLayer(WALK.marker); WALK.marker = null; }
+    map.dragging.enable();
+    if (map.keyboard) map.keyboard.enable();
+    document.getElementById('walk-banner').classList.remove('show');
+    document.body.classList.remove('walking');
+    renderCountryLabels();
+  }
+  function onTourZoomEnd() {
+    if (map.getZoom() >= TOUR_ZOOM) {
+      if (WALK.on && meData && meData.user && WALK.country !== meData.user.current_city_id) exitWalk();
+      if (!WALK.on) enterWalk();
+    } else exitWalk();
+    renderTourMarkers();
+  }
+  function saveWalkPos(force) {
+    if (!WALK.pos || !WALK.country) return;
+    const now = Date.now();
+    if (!force && now - WALK.saveAt < 1500) return;
+    WALK.saveAt = now;
+    try { localStorage.setItem(walkPosKey(), JSON.stringify({ c: WALK.country, lat: WALK.pos.lat, lng: WALK.pos.lng })); } catch (e) {}
+  }
+  function updateWalkBanner() {
+    const el = document.getElementById('walk-banner-count');
+    if (!el || !WALK.country) return;
+    const list = TOUR_SPOTS.filter(s => s.c === WALK.country);
+    const done = list.filter(s => tourVisited[s.id]).length;
+    el.textContent = `${getFlagEmoji(WALK.country)} ${tourCountryName(WALK.country)} 관광지 ${done}/${list.length}`;
+  }
+
+  function walkUiBlocked() {
+    return !!document.querySelector('.modal-bg.open, #game-dialog-bg.open, #dice-duel-overlay.open, #privacy-modal.open, #tour-found.open');
+  }
+
+  function walkLoop(now) {
+    if (!WALK.on) return;
+    WALK.raf = requestAnimationFrame(walkLoop);
+    const dt = Math.min(0.05, (now - WALK.last) / 1000); WALK.last = now;
+    if (walkUiBlocked() || WALK.finding) { setWalking(false); return; }
+    const z = map.getZoom();
+    const p0 = map.project(WALK.pos, z);
+    let vx = 0, vy = 0;
+    const K = WALK.keys;
+    if (K.size) {
+      if (K.has('left')) vx -= 1; if (K.has('right')) vx += 1; if (K.has('up')) vy -= 1; if (K.has('down')) vy += 1;
+      WALK.target = null;
+    } else if (WALK.target) {
+      const pt = map.project(WALK.target, z), dx = pt.x - p0.x, dy = pt.y - p0.y, d = Math.hypot(dx, dy);
+      if (d < 3) WALK.target = null; else { vx = dx / d; vy = dy / d; }
+    }
+    const len = Math.hypot(vx, vy);
+    if (!len) { setWalking(false); return; }
+    vx /= len; vy /= len;
+    let step = WALK_SPEED_PX * dt;
+    if (WALK.target) step = Math.min(step, map.project(WALK.target, z).distanceTo(p0));
+    const tryMove = (ax, ay) => { const ll = map.unproject(L.point(p0.x + ax * step, p0.y + ay * step), z); return walkAllowed(ll) ? ll : null; };
+    const startOk = walkAllowed(WALK.pos);
+    let next = tryMove(vx, vy);
+    if (!next && startOk) next = (Math.abs(vx) > 0.15 && tryMove(Math.sign(vx), 0)) || (Math.abs(vy) > 0.15 && tryMove(0, Math.sign(vy))) || null;
+    if (!next && !startOk) next = map.unproject(L.point(p0.x + vx * step, p0.y + vy * step), z); // 시작점이 경계 밖이면 자유롭게 빠져나오기
+    if (!next) {
+      WALK.target = null; setWalking(false);
+      if (Date.now() - WALK.blockedAt > 2500) {
+        WALK.blockedAt = Date.now();
+        walkToast('🚧 여기서부터는 다른 나라예요! 다른 나라는 "이동하기"로 여행하세요');
+      }
+      return;
+    }
+    if (Math.abs(vx) > 0.2) WALK.facing = vx < 0 ? -1 : 1;
+    WALK.moved += map.project(next, z).distanceTo(p0);
+    WALK.pos = next;
+    WALK.marker.setLatLng(next);
+    map.panTo(next, { animate: false });
+    setWalking(true);
+    saveWalkPos(false);
+    checkTourNearby(z);
+  }
+  function setWalking(on) {
+    const el = WALK.marker && WALK.marker.getElement && WALK.marker.getElement();
+    if (!el) return;
+    const a = el.querySelector('.walk-avatar'); if (!a) return;
+    a.classList.toggle('moving', !!on);
+    a.classList.toggle('left', WALK.facing < 0);
+  }
+  let walkToastTimer = 0;
+  function walkToast(msg) {
+    const el = document.getElementById('walk-toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(walkToastTimer); walkToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function checkTourNearby(z) {
+    if (WALK.moved < 12) return; // 걷기 시작 전(제자리)에는 발견하지 않음
+    const p = map.project(WALK.pos, z);
+    for (const s of TOUR_SPOTS) {
+      if (s.c !== WALK.country || tourVisited[s.id]) continue;
+      if (map.project([s.lat, s.lng], z).distanceTo(p) <= TOUR_FIND_PX) { openTourFound(s); break; }
+    }
+  }
+
+  // ---------- 입력: 컴퓨터 방향키/WASD, 폰은 화면 터치(누른 곳으로 걸어감) ----------
+  const WALK_KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down' };
+  function walkTyping(e) { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
+  document.addEventListener('keydown', (e) => {
+    if (!WALK.on || walkTyping(e) || walkUiBlocked()) return;
+    const k = WALK_KEYMAP[e.key]; if (!k) return;
+    e.preventDefault(); WALK.keys.add(k);
+  });
+  document.addEventListener('keyup', (e) => { const k = WALK_KEYMAP[e.key]; if (k) WALK.keys.delete(k); });
+  window.addEventListener('blur', () => WALK.keys.clear());
+  function bindWalkPointer() {
+    const el = map.getContainer();
+    const toLL = (e) => map.mouseEventToLatLng(e);
+    el.addEventListener('pointerdown', (e) => {
+      if (!WALK.on) return;
+      WALK.pointers.add(e.pointerId);
+      if (WALK.pointers.size > 1) { WALK.target = null; return; } // 두 손가락 = 확대/축소
+      if (e.target.closest && e.target.closest('.leaflet-marker-icon, .leaflet-control')) return;
+      WALK.target = toLL(e);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!WALK.on || !WALK.pointers.has(e.pointerId) || WALK.pointers.size > 1) return;
+      if (e.buttons || e.pointerType === 'touch') WALK.target = toLL(e);
+    });
+    const up = (e) => { WALK.pointers.delete(e.pointerId); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+  }
+
+  // ---------- 관광지 발견 창 ----------
+  let tourFoundSpot = null;
+  function openTourFound(s) {
+    WALK.finding = true; WALK.target = null; WALK.keys.clear();
+    tourFoundSpot = s;
+    playSfx('fanfare');
+    document.getElementById('tf-art').innerHTML = tourArtSvg(s.cat, 320, 200);
+    document.getElementById('tf-name').textContent = s.n;
+    document.getElementById('tf-country').textContent = `${getFlagEmoji(s.c)} ${tourCountryName(s.c)}`;
+    document.getElementById('tf-desc').textContent = s.d;
+    const btn = document.getElementById('tf-done-btn');
+    btn.disabled = false; btn.textContent = '✅ 관광 완료';
+    document.getElementById('tour-found').classList.add('open');
+  }
+  async function completeTourFound() {
+    const s = tourFoundSpot; if (!s) return;
+    const btn = document.getElementById('tf-done-btn');
+    btn.disabled = true; btn.textContent = '기록하는 중...';
+    let visitedAt = Date.now(), ok = true, errMsg = '';
+    try {
+      const res = await fetch(`${API}/tours/${encodeURIComponent(s.id)}/complete`, {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify({ lat: WALK.pos ? WALK.pos.lat : s.lat, lng: WALK.pos ? WALK.pos.lng : s.lng })
+      });
+      if (res.status === 404) { /* 서버가 아직 관광 기능을 몰라도 내 기기에는 기록 */ }
+      else {
+        const data = await res.json().catch(() => ({}));
+        if (data && data.ok) visitedAt = Number(data.visited_at) || visitedAt;
+        else { ok = false; errMsg = (data && data.error) || '관광 기록에 실패했어요.'; }
+      }
+    } catch (e) { /* 오프라인: 내 기기에 먼저 기록 */ }
+    if (!ok) {
+      btn.disabled = false; btn.textContent = '✅ 관광 완료';
+      return gameAlert(errMsg, '관광 기록 실패', '⚠️');
+    }
+    tourVisited[s.id] = visitedAt;
+    tourSaveLocal();
+    playSfx('coin');
+    document.getElementById('tour-found').classList.remove('open');
+    tourFoundSpot = null;
+    renderTourMarkers();
+    updateWalkBanner();
+    const left = TOUR_SPOTS.filter(x => x.c === s.c && !tourVisited[x.id]).length;
+    walkToast(left ? `📸 ${s.n} 관광 완료! 이 나라에 관광지가 ${left}곳 더 있어요` : `🏅 ${tourCountryName(s.c)}의 관광지를 모두 둘러봤어요!`);
+    setTimeout(() => { WALK.finding = false; WALK.moved = 0; }, 400);
+  }
+
+  // ---------- 관광 도감 (왼쪽 위 🧳 관광 메뉴) ----------
+  function openTourModal() {
+    playSfx('click');
+    const byC = {};
+    TOUR_SPOTS.forEach(s => { (byC[s.c] = byC[s.c] || []).push(s); });
+    const countriesList = Object.keys(byC).map(c => ({ c, name: tourCountryName(c), spots: byC[c], done: byC[c].filter(s => tourVisited[s.id]).length }));
+    countriesList.sort((a, b) => ((b.done > 0) - (a.done > 0)) || a.name.localeCompare(b.name, 'ko'));
+    const total = TOUR_SPOTS.length, found = TOUR_SPOTS.filter(s => tourVisited[s.id]).length;
+    const fullC = countriesList.filter(x => x.done === x.spots.length).length;
+    document.getElementById('tour-summary').innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:6px;">
+        <span>📸 발견한 관광지 <strong style="color:#facc15;">${found}</strong> / ${total}</span>
+        <span>🏅 모두 둘러본 나라 <strong style="color:#4ade80;">${fullC}</strong></span>
+      </div>
+      <div class="tour-progress"><i style="width:${(found / total * 100).toFixed(1)}%"></i></div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">방문 중인 나라에서 지도를 끝까지(8단계) 확대하면 캐릭터가 걸어 다닐 수 있어요.</div>`;
+    document.getElementById('tour-list').innerHTML = countriesList.map(x => `
+      <div class="tour-country${x.done ? ' has' : ''}">
+        <div class="tour-country-head">
+          <span>${getFlagEmoji(x.c)} ${escapeHtml(x.name)}</span>
+          <span class="tour-cnt${x.done === x.spots.length ? ' full' : ''}">${x.done === x.spots.length ? '🏅 ' : ''}${x.done}/${x.spots.length}</span>
+        </div>
+        <div class="tour-cards">
+          ${x.spots.map(s => {
+            const done = !!tourVisited[s.id];
+            return `<div class="tour-card${done ? ' done' : ''}" onclick="openTourDetail('${s.id}')">
+              <div class="tour-card-art">${tourArtSvg(s.cat, 150, 94)}${done ? '' : '<span class="tour-q">?</span>'}</div>
+              <div class="tour-card-name">${done ? escapeHtml(s.n) : '미확인 관광지'}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`).join('');
+    document.getElementById('tour-modal').classList.add('open');
+  }
+  function openTourDetail(id) {
+    const s = TOUR_BY_ID[id]; if (!s) return;
+    playSfx('click');
+    if (!tourVisited[id]) {
+      return gameAlert(`아직 가보지 못한 곳이에요.\n${getFlagEmoji(s.c)} ${tourCountryName(s.c)}에 방문해서 지도를 끝까지(8단계) 확대한 뒤, 걸어 다니며 붉은 점 "관광지"를 찾아보세요!`, '미확인 관광지', '🧭');
+    }
+    const d = new Date(tourVisited[id]);
+    document.getElementById('td-art').innerHTML = tourArtSvg(s.cat, 320, 200);
+    document.getElementById('td-name').textContent = s.n;
+    document.getElementById('td-country').textContent = `${getFlagEmoji(s.c)} ${tourCountryName(s.c)}`;
+    document.getElementById('td-desc').textContent = s.d;
+    document.getElementById('td-date').textContent = `📅 ${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} 관광 완료`;
+    document.getElementById('tour-detail').classList.add('open');
   }
 
   (async function boot() {
