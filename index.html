@@ -570,7 +570,19 @@
       color: #fff !important;
     }
 
+    /* 📍 도시 목록 → 도시로 이동 */
+    .city-go[data-lat] { cursor: pointer; }
+    .city-go[data-lat]:hover .city-go-hint { opacity: 1; }
+    .city-go-hint { font-size: 11px; opacity: 0.55; }
+    .city-ping { position: relative; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+    .city-ping-ring { width: 24px; height: 24px; border-radius: 50%; border: 3px solid #facc15; box-shadow: 0 0 12px #facc15; animation: radarPulse 1.2s ease-out infinite; flex-shrink: 0; }
+    .city-ping-label { background: rgba(120, 53, 15, 0.95); border: 1.5px solid #facc15; color: #fef08a; border-radius: 8px; padding: 2px 8px; font-size: 11.5px; font-weight: 900; white-space: nowrap; }
     /* 🧳 세계 관광 */
+    .tour-pic { position: relative; line-height: 0; overflow: hidden; }
+    .tour-pic svg { width: 100%; height: auto; }
+    .tour-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.3s; }
+    .tour-pic img.ok { opacity: 1; }
+    .tour-card:not(.done) .tour-card-art img { filter: grayscale(1) brightness(0.16) blur(1.5px); }
     .tour-dot-wrap { display: flex; align-items: center; gap: 4px; pointer-events: none; }
     .tour-dot-wrap.done { pointer-events: auto; cursor: pointer; }
     .tour-dot-pin { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 1.5px solid #fff; box-shadow: 0 0 7px #ef4444; flex-shrink: 0; animation: tourPulse 1.6s ease-in-out infinite; }
@@ -2764,9 +2776,9 @@
 
       const rowHtml = `
         <div class="city-slot-row ${dis ? 'disaster-row' : (isCap ? 'capital' : '')} ${s.is_joined ? 'joined' : ''}">
-          <div>
+          <div class="city-go" ${s.lat != null && s.lng != null ? `data-lat="${s.lat}" data-lng="${s.lng}" data-name="${escapeHtml(s.city_name)}" onclick="flyToCitySlot(this)" title="누르면 이 도시로 이동해요"` : ''}>
             <div style="font-weight:800;color:${dis ? '#fca5a5' : (isCap ? '#fcd34d' : '#f8fafc')};">
-              ${isCap ? '🏛️' : '🏙️'} ${escapeHtml(s.city_name)}
+              ${isCap ? '🏛️' : '🏙️'} ${escapeHtml(s.city_name)} <span class="city-go-hint">📍</span>
               <span style="color:#38bdf8;font-size:11px;">(👥 ${s.resident_count}명)</span>
             </div>
             ${dis ? `
@@ -2873,6 +2885,24 @@
         <div class="cities-list">${citiesHtml}</div>
       </div>
     `;
+  }
+
+  // 📍 나라 창 도시 목록에서 도시를 누르면 지도를 그 도시로 이동
+  let cityPingMarker = null, cityPingTimer = 0;
+  function flyToCitySlot(el) {
+    const lat = Number(el.dataset.lat), lng = Number(el.dataset.lng);
+    if (!map || !isFinite(lat) || !isFinite(lng)) return;
+    playSfx('click');
+    if (WALK.on) exitWalk();
+    map.flyTo([lat, lng], 6, { duration: 0.9 });
+    if (cityPingMarker) { map.removeLayer(cityPingMarker); cityPingMarker = null; }
+    clearTimeout(cityPingTimer);
+    cityPingMarker = L.marker([lat, lng], {
+      icon: L.divIcon({ className: '', html: `<div class="city-ping"><span class="city-ping-ring"></span><span class="city-ping-label">📍 ${escapeHtml(el.dataset.name || '')}</span></div>`, iconSize: [150, 30], iconAnchor: [12, 15] }),
+      interactive: false, zIndexOffset: 2500
+    }).addTo(map);
+    cityPingTimer = setTimeout(() => { if (cityPingMarker) { map.removeLayer(cityPingMarker); cityPingMarker = null; } }, 4500);
+    if (window.innerWidth <= 768) closePanel(); // 폰에서는 창이 지도를 가리므로 닫기
   }
 
   function closePanel() {
@@ -4544,13 +4574,38 @@
     </svg>`;
   }
 
+  // 🖼️ 관광지 이미지: ./tour/관광지ID.webp(png·jpg) 를 먼저 쓰고, 없으면 직접 그린 그림을 보여줌
+  const TOUR_IMG_DIR = './tour/';
+  const TOUR_IMG_EXTS = ['webp', 'png', 'jpg', 'jpeg'];
+  const tourImgExtOk = {};   // 관광지별로 찾은 확장자 기억 (다음부터는 바로 불러옴)
+  function tourPicHtml(s, w, h, lazy) {
+    const known = tourImgExtOk[s.id];
+    const ext = known === null ? null : (known || TOUR_IMG_EXTS[0]);
+    const img = ext ? `<img src="${TOUR_IMG_DIR}${s.id}.${ext}" data-id="${s.id}" data-try="${known ? TOUR_IMG_EXTS.indexOf(known) : 0}" alt="" ${lazy ? 'loading="lazy"' : ''} onload="tourImgLoaded(this)" onerror="tourImgFallback(this)">` : '';
+    return `<div class="tour-pic">${tourArtSvg(s.cat, w, h)}${img}</div>`;
+  }
+  function tourImgLoaded(img) {
+    img.classList.add('ok');
+    tourImgExtOk[img.dataset.id] = TOUR_IMG_EXTS[Number(img.dataset.try) || 0];
+  }
+  function tourImgFallback(img) {
+    const i = (Number(img.dataset.try) || 0) + 1;
+    if (i < TOUR_IMG_EXTS.length && !tourImgExtOk[img.dataset.id]) {
+      img.dataset.try = String(i);
+      img.src = `${TOUR_IMG_DIR}${img.dataset.id}.${TOUR_IMG_EXTS[i]}`;
+    } else {
+      tourImgExtOk[img.dataset.id] = null; // 이미지 없음 → 그린 그림 사용
+      img.remove();
+    }
+  }
+
   // ==========================================
   // 🧳 세계 관광: 줌 8(최대 확대)에서 캐릭터 걷기 + 관광지 찾기 + 관광 도감
   // ==========================================
   const TOUR_BY_ID = {};
   TOUR_SPOTS.forEach(s => { TOUR_BY_ID[s.id] = s; });
-  const TOUR_ZOOM = 8;                 // 걷기 가능한 줌 단계
-  const TOUR_FIND_PX = 30;             // 관광지 발견 거리 (줌 8 화면 기준 픽셀)
+  const TOUR_ZOOM = 7;                 // 걷기 가능한 줌 단계 (7·8단계)
+  const TOUR_FIND_PX = 30;             // 관광지 발견 거리 (화면 픽셀)
   const WALK_SPEED_PX = 150;           // 걷는 속도 (초당 픽셀)
   let tourVisited = {};                // { spotId: 관광한 시각(ms) }
   let tourLayer = null;
@@ -4624,15 +4679,34 @@
     for (let k = 1; k < poly.length; k++) if (ringContains(poly[k], x, y)) return false;
     return true;
   }
+  // 🚶 걸어서 갈 수 있는 나라 묶음: 지금 나라 + 붙어 있는(육지 인접) 나라 중 대통령이 같은 나라 (연결된 만큼 계속)
+  function getWalkGroup(iso3) {
+    const group = new Set([iso3]);
+    const start = countryMap[iso3];
+    const ownerId = start && start.owner_id;
+    if (!ownerId) return group;
+    const queue = [iso3];
+    while (queue.length) {
+      const cur = queue.shift();
+      const c = countryMap[cur];
+      (c && Array.isArray(c.adj) ? c.adj : []).forEach(nb => {
+        const n = countryMap[nb];
+        if (!group.has(nb) && n && Number(n.owner_id) === Number(ownerId)) { group.add(nb); queue.push(nb); }
+      });
+    }
+    return group;
+  }
   function buildWalkArea(iso3) {
     WALK.own = []; WALK.zone = []; WALK.others = [];
+    WALK.group = getWalkGroup(iso3);
+    WALK.crossBlocked = null;
     if (!worldGeoData) return;
     const M = 3; // 바다로 나갈 수 있는 여유(도) — 섬(제주·독도 등) 건너가기용
     worldGeoData.features.forEach(f => {
       const id = resolveIso3(f);
       polysOf(f).forEach(poly => {
         const box = polyBox(poly);
-        if (id === iso3) { WALK.own.push({ poly, box }); WALK.zone.push([box[0] - M, box[1] - M, box[2] + M, box[3] + M]); }
+        if (WALK.group.has(id)) { WALK.own.push({ poly, box, id }); WALK.zone.push([box[0] - M, box[1] - M, box[2] + M, box[3] + M]); }
         else WALK.others.push({ poly, box });
       });
     });
@@ -4646,6 +4720,36 @@
     if (!WALK.zone.some(z => x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3])) return false;
     for (const o of WALK.others) if (x >= o.box[0] && x <= o.box[2] && y >= o.box[1] && y <= o.box[3] && inPoly(o.poly, x, y)) return false;
     return true;
+  }
+  // 캐릭터 발밑의 나라 (바다 위면 null)
+  function walkCountryAt(ll) {
+    const x = ((ll.lng + 540) % 360) - 180, y = ll.lat;
+    for (const o of WALK.own) if (x >= o.box[0] && x <= o.box[2] && y >= o.box[1] && y <= o.box[3] && inPoly(o.poly, x, y)) return o.id;
+    return null;
+  }
+  // 같은 대통령의 이웃 나라로 걸어서 넘어가면 현재 위치도 그 나라로 바뀜
+  let walkCrossing = false;
+  async function walkCrossInto(newId) {
+    if (walkCrossing || !newId || newId === WALK.country) return;
+    walkCrossing = true;
+    const prev = WALK.country;
+    WALK.country = newId;
+    if (meData && meData.user) meData.user.current_city_id = newId;
+    updateWalkBanner();
+    walkToast(`🚶 국경을 넘어 ${getFlagEmoji(newId)} ${tourCountryName(newId)}에 들어왔어요 (같은 대통령의 땅)`);
+    try {
+      const res = await fetch(API + '/walk/enter', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ city_id: newId }) });
+      const data = await res.json().catch(() => ({}));
+      if (res.status !== 404 && !(data && data.ok)) {
+        WALK.country = prev; if (meData && meData.user) meData.user.current_city_id = prev;
+        WALK.crossBlocked = newId;
+        updateWalkBanner();
+        walkToast('⚠️ ' + ((data && data.error) || '국경을 넘지 못했어요'));
+      } else {
+        renderCountryLabels();
+      }
+    } catch (e) {}
+    walkCrossing = false;
   }
 
   function walkPosKey() { return 'landrich_walkpos_' + ((meData && meData.user && meData.user.id) || 'guest'); }
@@ -4724,7 +4828,8 @@
     if (!el || !WALK.country) return;
     const list = TOUR_SPOTS.filter(s => s.c === WALK.country);
     const done = list.filter(s => tourVisited[s.id]).length;
-    el.textContent = `${getFlagEmoji(WALK.country)} ${tourCountryName(WALK.country)} 관광지 ${done}/${list.length}`;
+    const more = WALK.group && WALK.group.size > 1 ? ` · 🚶 걸어서 갈 수 있는 나라 ${WALK.group.size}곳` : '';
+    el.textContent = `${getFlagEmoji(WALK.country)} ${tourCountryName(WALK.country)} 관광지 ${done}/${list.length}${more}`;
   }
 
   function walkUiBlocked() {
@@ -4761,7 +4866,7 @@
       WALK.target = null; setWalking(false);
       if (Date.now() - WALK.blockedAt > 2500) {
         WALK.blockedAt = Date.now();
-        walkToast('🚧 여기서부터는 다른 나라예요! 다른 나라는 "이동하기"로 여행하세요');
+        walkToast('🚧 여기서부터는 다른 나라예요! 대통령이 같은 이웃 나라만 걸어서 넘을 수 있어요 (다른 나라는 "이동하기")');
       }
       return;
     }
@@ -4789,10 +4894,13 @@
   }
 
   function checkTourNearby(z) {
+    // 같은 대통령 땅으로 걸어서 넘어갔는지 확인
+    const here = walkCountryAt(WALK.pos);
+    if (here && here !== WALK.country && WALK.crossBlocked !== here) walkCrossInto(here);
     if (WALK.moved < 12) return; // 걷기 시작 전(제자리)에는 발견하지 않음
     const p = map.project(WALK.pos, z);
     for (const s of TOUR_SPOTS) {
-      if (s.c !== WALK.country || tourVisited[s.id]) continue;
+      if (!(WALK.group ? WALK.group.has(s.c) : s.c === WALK.country) || tourVisited[s.id]) continue;
       if (map.project([s.lat, s.lng], z).distanceTo(p) <= TOUR_FIND_PX) { openTourFound(s); break; }
     }
   }
@@ -4831,7 +4939,7 @@
     WALK.finding = true; WALK.target = null; WALK.keys.clear();
     tourFoundSpot = s;
     playSfx('fanfare');
-    document.getElementById('tf-art').innerHTML = tourArtSvg(s.cat, 320, 200);
+    document.getElementById('tf-art').innerHTML = tourPicHtml(s, 320, 200, false);
     document.getElementById('tf-name').textContent = s.n;
     document.getElementById('tf-country').textContent = `${getFlagEmoji(s.c)} ${tourCountryName(s.c)}`;
     document.getElementById('tf-desc').textContent = s.d;
@@ -4886,7 +4994,7 @@
         <span>🏅 모두 둘러본 나라 <strong style="color:#4ade80;">${fullC}</strong></span>
       </div>
       <div class="tour-progress"><i style="width:${(found / total * 100).toFixed(1)}%"></i></div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">방문 중인 나라에서 지도를 끝까지(8단계) 확대하면 캐릭터가 걸어 다닐 수 있어요.</div>`;
+      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">방문 중인 나라에서 지도를 7단계 이상 확대하면 캐릭터가 걸어 다닐 수 있어요.</div>`;
     document.getElementById('tour-list').innerHTML = countriesList.map(x => `
       <div class="tour-country${x.done ? ' has' : ''}">
         <div class="tour-country-head">
@@ -4897,7 +5005,7 @@
           ${x.spots.map(s => {
             const done = !!tourVisited[s.id];
             return `<div class="tour-card${done ? ' done' : ''}" onclick="openTourDetail('${s.id}')">
-              <div class="tour-card-art">${tourArtSvg(s.cat, 150, 94)}${done ? '' : '<span class="tour-q">?</span>'}</div>
+              <div class="tour-card-art">${tourPicHtml(s, 150, 94, true)}${done ? '' : '<span class="tour-q">?</span>'}</div>
               <div class="tour-card-name">${done ? escapeHtml(s.n) : '미확인 관광지'}</div>
             </div>`;
           }).join('')}
@@ -4909,10 +5017,10 @@
     const s = TOUR_BY_ID[id]; if (!s) return;
     playSfx('click');
     if (!tourVisited[id]) {
-      return gameAlert(`아직 가보지 못한 곳이에요.\n${getFlagEmoji(s.c)} ${tourCountryName(s.c)}에 방문해서 지도를 끝까지(8단계) 확대한 뒤, 걸어 다니며 붉은 점 "관광지"를 찾아보세요!`, '미확인 관광지', '🧭');
+      return gameAlert(`아직 가보지 못한 곳이에요.\n${getFlagEmoji(s.c)} ${tourCountryName(s.c)}에 방문해서 지도를 7단계 이상 확대한 뒤, 걸어 다니며 붉은 점 "관광지"를 찾아보세요!`, '미확인 관광지', '🧭');
     }
     const d = new Date(tourVisited[id]);
-    document.getElementById('td-art').innerHTML = tourArtSvg(s.cat, 320, 200);
+    document.getElementById('td-art').innerHTML = tourPicHtml(s, 320, 200, false);
     document.getElementById('td-name').textContent = s.n;
     document.getElementById('td-country').textContent = `${getFlagEmoji(s.c)} ${tourCountryName(s.c)}`;
     document.getElementById('td-desc').textContent = s.d;
