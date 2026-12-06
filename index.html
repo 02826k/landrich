@@ -383,24 +383,6 @@
     .walk-box { font-size: 30px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.7)); animation: boxBounce 0.9s ease-in-out infinite; pointer-events: none; }
     .walk-box .box-glow { position: absolute; left: 50%; top: 55%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: radial-gradient(circle, rgba(250,204,21,0.55), rgba(250,204,21,0)); z-index: -1; }
     @keyframes boxBounce { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-7px) rotate(4deg); } }
-    #box-modal { position: fixed; inset: 0; z-index: 2850; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); padding: 16px; }
-    #box-modal.open { display: flex; }
-    .box-card { width: min(340px, 100%); background: linear-gradient(180deg, #1e293b, #0f172a); border: 2px solid #facc15; border-radius: 18px; padding: 20px 18px; text-align: center; box-shadow: 0 0 40px rgba(250,204,21,0.3); }
-    .box-icon { font-size: 54px; animation: boxBounce 0.9s ease-in-out infinite; }
-    .box-title { font-size: 19px; font-weight: 900; color: #facc15; margin-top: 4px; }
-    .box-desc { font-size: 12.5px; color: #cbd5e1; margin-top: 6px; line-height: 1.5; }
-    .box-dice { display: none; justify-content: center; gap: 12px; margin-top: 12px; }
-    .box-dice.show { display: flex; }
-    .box-dice .die { width: 52px; height: 52px; border-radius: 12px; background: #f8fafc; color: #0f172a; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #94a3b8; }
-    .box-dice.rolling .die { animation: dieRoll 0.18s linear infinite; }
-    @keyframes dieRoll { 0% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(180deg) translateY(-6px); } 100% { transform: rotate(360deg) translateY(0); } }
-    .box-result { min-height: 26px; margin-top: 10px; font-size: 17px; font-weight: 900; }
-    .box-result.win { color: #4ade80; } .box-result.lose { color: #fbbf24; }
-    .box-btns { display: flex; gap: 8px; margin-top: 12px; }
-    .box-btns button { flex: 1; padding: 12px 6px; border-radius: 12px; border: none; font-size: 16px; font-weight: 900; cursor: pointer; color: #fff; }
-    .box-btns .odd { background: linear-gradient(180deg, #ef4444, #b91c1c); }
-    .box-btns .even { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
-    .box-btns .ok { background: linear-gradient(180deg, #22c55e, #15803d); }
     .online-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; vertical-align: middle; }
     .online-badge i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .online-badge.on { background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #86efac; }
@@ -787,6 +769,11 @@
       transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .duel-result-card.show { opacity: 1; transform: translateY(0) scale(1); }
+    .duel-choice { display: flex; gap: 10px; margin-bottom: 4px; }
+    .duel-choice button { flex: 1; padding: 13px 6px; border-radius: 12px; border: 2px solid #fef9c3; font-size: 18px; font-weight: 900; cursor: pointer; color: #fff; box-shadow: 0 0 14px rgba(250,204,21,0.35); }
+    .duel-choice .odd { background: linear-gradient(180deg, #ef4444, #991b1b); }
+    .duel-choice .even { background: linear-gradient(180deg, #3b82f6, #1e3a8a); }
+    .duel-choice .get { background: linear-gradient(90deg, #f59e0b, #eab308); color: #1e293b; }
     .duel-spark {
       position: absolute; pointer-events: none; font-size: 18px;
       animation: sparkFloat 1.6s ease-out forwards;
@@ -840,6 +827,7 @@
       <div id="duel-res-title" style="font-size:18px;font-weight:900;color:#fde047;margin-bottom:6px;"></div>
       <div id="duel-res-flavor" style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:8px;"></div>
       <div id="duel-res-msg" style="font-size:13px;color:#f1f5f9;line-height:1.55;white-space:pre-line;margin-bottom:14px;"></div>
+      <div id="duel-choice" class="duel-choice" style="display:none;"></div>
       <button type="button" id="duel-close-btn" class="action" style="width:100%;background:linear-gradient(90deg,#f59e0b,#eab308);color:#1e293b;font-weight:900;font-size:14px;padding:11px;border-radius:10px;border:none;cursor:pointer;">확인 (계속하기)</button>
     </div>
   </div>
@@ -1468,18 +1456,6 @@
     <div id="attend-reward" class="attend-reward"></div>
     <div style="font-size:11px;color:#94a3b8;margin-top:6px;">매일 접속하면 🪙10 · 10번째 출석마다 🪙100 (빠진 날 상관없이 누적)</div>
     <button type="button" style="width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;background:linear-gradient(180deg,#facc15,#d97706);color:#1f2937;font-size:15px;font-weight:900;cursor:pointer;" onclick="closeModal('attend-modal')">확인</button>
-  </div>
-</div>
-
-<!-- 🎁 걷기 상자 -->
-<div id="box-modal">
-  <div class="box-card">
-    <div class="box-icon" id="box-icon">🎁</div>
-    <div class="box-title" id="box-title">보물상자 발견!</div>
-    <div class="box-desc" id="box-desc"></div>
-    <div class="box-dice" id="box-dice"><span class="die" id="box-d1">?</span><span class="die" id="box-d2">?</span></div>
-    <div class="box-result" id="box-result"></div>
-    <div class="box-btns" id="box-btns"></div>
   </div>
 </div>
 
@@ -3321,6 +3297,10 @@
       crown.classList.remove('show');
       card.classList.remove('show');
       crown.textContent = data.won ? '👑' : '🛡️';
+      overlay.querySelector('.duel-dice-row').style.display = '';
+      overlay.querySelector('.duel-vs-badge').textContent = 'VS';
+      document.getElementById('duel-choice').style.display = 'none';
+      document.getElementById('duel-close-btn').style.display = '';
 
       overlay.classList.add('open');
 
@@ -5328,7 +5308,7 @@
   }
 
   function walkUiBlocked() {
-    return !!document.querySelector('.modal-bg.open, #game-dialog-bg.open, #dice-duel-overlay.open, #privacy-modal.open, #tour-found.open, #box-modal.open');
+    return !!document.querySelector('.modal-bg.open, #game-dialog-bg.open, #dice-duel-overlay.open, #privacy-modal.open, #tour-found.open');
   }
 
   function walkLoop(now) {
@@ -5533,72 +5513,129 @@
     const z = map.getZoom();
     if (map.project(WALK.pos, z).distanceTo(map.project([BOX.active.lat, BOX.active.lng], z)) <= 28) openBoxModal();
   }
+  // 🎁 상자 열기: 대통령 대결의 황금 주사위 연출을 그대로 사용
   function openBoxModal() {
     const b = BOX.active; if (!b) return;
     BOX.opening = true;
     WALK.finding = true; WALK.target = null; WALK.keys.clear();
     removeBoxMarker();
-    playSfx('fanfare');
-    const dice = document.getElementById('box-dice');
-    dice.classList.remove('show', 'rolling');
-    document.getElementById('box-d1').textContent = '?'; document.getElementById('box-d2').textContent = '?';
-    const r = document.getElementById('box-result'); r.textContent = ''; r.className = 'box-result';
-    const btns = document.getElementById('box-btns');
+    const overlay = document.getElementById('dice-duel-overlay');
+    const row = overlay.querySelector('.duel-dice-row');
+    const cubeC = document.getElementById('duel-cube-c'), cubeD = document.getElementById('duel-cube-d');
+    const crown = document.getElementById('duel-crown-wrap');
+    const card = document.getElementById('duel-result-card');
+    const choice = document.getElementById('duel-choice');
+    const closeBtn = document.getElementById('duel-close-btn');
+    const vs = overlay.querySelector('.duel-vs-badge');
+    // 초기화
+    ['duel-score-c', 'duel-score-d'].forEach(id => document.getElementById(id).classList.remove('show'));
+    document.getElementById('duel-shockwave').classList.remove('burst');
+    [cubeC, cubeD].forEach(c => { c.classList.remove('spinning'); c.style.transform = 'rotateX(-18deg) rotateY(28deg)'; });
+    document.getElementById('duel-c-front').textContent = '🎲';
+    document.getElementById('duel-d-front').textContent = '🎲';
+    document.getElementById('duel-challenger-name').textContent = '주사위 1';
+    document.getElementById('duel-defender-name').textContent = '주사위 2';
+    vs.textContent = '+';
+    row.style.display = b.type === 'shield' ? 'none' : '';
+    crown.textContent = b.type === 'shield' ? '🛡️' : '🎁';
+    crown.classList.remove('show');
+    card.classList.remove('show');
+    closeBtn.style.display = 'none';
     if (b.type === 'shield') {
-      document.getElementById('box-icon').textContent = '🛡️';
-      document.getElementById('box-title').textContent = '희귀 상자 발견!';
-      document.getElementById('box-desc').innerHTML = '<b style="color:#93c5fd;">🛡️ 1일 방어권</b>이 들어 있어요!<br>대통령 국가를 하루 동안 도전으로부터 지켜줘요.';
-      btns.innerHTML = '<button type="button" class="ok" onclick="openBoxClaim()">🛡️ 받기</button>';
+      document.getElementById('duel-res-title').textContent = '🛡️ 희귀 보물상자 발견!';
+      document.getElementById('duel-res-flavor').textContent = '1일 방어권이 들어 있어요!';
+      document.getElementById('duel-res-msg').textContent = '대통령 국가를 24시간 동안 주사위 도전으로부터 지켜줘요.';
+      choice.innerHTML = '<button type="button" class="get" onclick="openBoxClaim()">🛡️ 받기</button>';
     } else {
-      document.getElementById('box-icon').textContent = '🎁';
-      document.getElementById('box-title').textContent = '보물상자 발견!';
-      document.getElementById('box-desc').innerHTML = '주사위 두 개 합이 <b>홀</b>일까 <b>짝</b>일까?<br>맞히면 <b style="color:#4ade80;">🪙 2배(2코인)</b>, 틀려도 🪙 1코인!';
-      btns.innerHTML = '<button type="button" class="odd" onclick="openBoxClaim(\'odd\')">홀</button><button type="button" class="even" onclick="openBoxClaim(\'even\')">짝</button>';
+      document.getElementById('duel-res-title').textContent = '🎁 보물상자 발견!';
+      document.getElementById('duel-res-flavor').textContent = '황금 주사위 두 개의 합은 홀일까, 짝일까?';
+      document.getElementById('duel-res-msg').textContent = '맞히면 ✨ 더블 보상 🪙 2코인\n틀려도 🪙 1코인';
+      choice.innerHTML = '<button type="button" class="odd" onclick="openBoxClaim(\'odd\')">홀</button><button type="button" class="even" onclick="openBoxClaim(\'even\')">짝</button>';
     }
-    document.getElementById('box-modal').classList.add('open');
+    choice.style.display = 'flex';
+    overlay.classList.add('open');
+    playSfx('fanfare');
+    setTimeout(() => crown.classList.add('show'), 60);
+    setTimeout(() => card.classList.add('show'), 260);
   }
   async function openBoxClaim(guess) {
     const b = BOX.active; if (!b) return;
-    const btns = document.getElementById('box-btns');
-    btns.querySelectorAll('button').forEach(x => { x.disabled = true; });
-    const dice = document.getElementById('box-dice');
-    let rollT = 0;
+    const overlay = document.getElementById('dice-duel-overlay');
+    const cubeC = document.getElementById('duel-cube-c'), cubeD = document.getElementById('duel-cube-d');
+    const crown = document.getElementById('duel-crown-wrap');
+    const card = document.getElementById('duel-result-card');
+    const choice = document.getElementById('duel-choice');
+    const closeBtn = document.getElementById('duel-close-btn');
+    choice.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    let tick = 0;
     if (guess) {
-      dice.classList.add('show', 'rolling');
-      const d1 = document.getElementById('box-d1'), d2 = document.getElementById('box-d2');
-      rollT = setInterval(() => { d1.textContent = 1 + Math.floor(Math.random() * 6); d2.textContent = 1 + Math.floor(Math.random() * 6); playSfx('dice'); }, 110);
+      card.classList.remove('show');
+      crown.classList.remove('show');
+      [cubeC, cubeD].forEach(c => { c.style.transform = ''; c.classList.add('spinning'); });
+      tick = setInterval(() => playSfx('dice'), 140);
     }
     let data = null;
+    const started = Date.now();
     try {
       const res = await fetch(`${API}/walk/box/${encodeURIComponent(b.id)}/open`, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ guess: guess || '' }) });
       data = await res.json();
     } catch (e) { data = { ok: false, error: '서버 연결 오류' }; }
-    if (guess) await new Promise(r => setTimeout(r, 1100));
-    clearInterval(rollT);
-    dice.classList.remove('rolling');
+    if (guess) await new Promise(r => setTimeout(r, Math.max(0, 1350 - (Date.now() - started))));
+    clearInterval(tick);
     BOX.active = null;
-    const r = document.getElementById('box-result');
+    choice.style.display = 'none';
+    closeBtn.style.display = '';
+    closeBtn.onclick = closeBoxModal;
+    const title = document.getElementById('duel-res-title'), flavor = document.getElementById('duel-res-flavor'), msg = document.getElementById('duel-res-msg');
     if (!data || !data.ok) {
-      r.className = 'box-result lose'; r.textContent = (data && data.error) || '상자를 열지 못했어요.';
+      [cubeC, cubeD].forEach(c => c.classList.remove('spinning'));
+      crown.textContent = '💨';
+      title.textContent = '상자를 열지 못했어요';
+      flavor.textContent = '';
+      msg.textContent = (data && data.error) || '';
     } else if (data.type === 'shield') {
-      r.className = 'box-result win'; r.textContent = '🛡️ 1일 방어권 획득!';
-      playSfx('coin');
+      document.getElementById('duel-shockwave').classList.add('burst');
+      playSfx('slam'); spawnDuelSparks(24, true); playSfx('fanfare');
+      crown.textContent = '🛡️';
+      title.textContent = '🛡️ 1일 방어권 획득!';
+      flavor.textContent = '상점의 내 아이템에서 대통령 국가에 사용할 수 있어요.';
+      msg.textContent = `오늘의 보물상자 ${data.count}/${data.max}`;
     } else {
-      document.getElementById('box-d1').textContent = data.d1;
-      document.getElementById('box-d2').textContent = data.d2;
+      [cubeC, cubeD].forEach(c => { c.classList.remove('spinning'); c.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1.08)'; });
+      document.getElementById('duel-c-front').textContent = data.d1;
+      document.getElementById('duel-d-front').textContent = data.d2;
+      const sc = document.getElementById('duel-score-c'), sd = document.getElementById('duel-score-d');
+      sc.textContent = `🎲 ${data.d1}`; sd.textContent = `🎲 ${data.d2}`;
+      sc.classList.add('show'); sd.classList.add('show');
+      overlay.querySelector('.duel-vs-badge').textContent = `= ${data.sum}`;
+      document.getElementById('duel-shockwave').classList.add('burst');
+      playSfx('slam');
+      spawnDuelSparks(data.win ? 26 : 12, Boolean(data.win));
       const kind = data.sum % 2 ? '홀' : '짝';
-      if (data.win) { r.className = 'box-result win'; r.innerHTML = `${data.sum} (${kind}) 맞혔어요! 🎉<br>✨ 더블 보상 🪙 x2 = 2코인`; playSfx('fanfare'); }
-      else { r.className = 'box-result lose'; r.innerHTML = `${data.sum} (${kind}) 아쉬워요!<br>🪙 1코인 획득`; playSfx('coin'); }
+      crown.textContent = data.win ? '👑' : '🪙';
+      title.textContent = data.win ? `✨ ${kind}! 맞혔어요! 더블 보상!` : `${kind}! 아쉬워요!`;
+      flavor.textContent = `내 선택: ${guess === 'odd' ? '홀' : '짝'} · 주사위 합 ${data.sum} (${kind})`;
+      msg.textContent = (data.win ? '🪙 1코인 x2 = 🪙 2코인 획득!' : '🪙 1코인 획득!') + `\n오늘의 보물상자 ${data.count}/${data.max}`;
+      setTimeout(() => playSfx(data.win ? 'fanfare' : 'coin'), 420);
     }
     if (data && data.ok && data.count >= data.max) BOX.doneToday = boxTodayStr();
-    btns.innerHTML = '<button type="button" class="ok" onclick="closeBoxModal()">확인</button>';
+    setTimeout(() => { crown.classList.add('show'); card.classList.add('show'); }, guess ? 420 : 60);
     if (data && data.ok) refreshAll();
   }
   function closeBoxModal() {
-    document.getElementById('box-modal').classList.remove('open');
+    const overlay = document.getElementById('dice-duel-overlay');
+    overlay.classList.remove('open');
+    playSfx('click');
+    // 대통령 대결 연출이 원래대로 보이도록 되돌리기
+    overlay.querySelector('.duel-dice-row').style.display = '';
+    overlay.querySelector('.duel-vs-badge').textContent = 'VS';
+    document.getElementById('duel-choice').style.display = 'none';
+    document.getElementById('duel-close-btn').style.display = '';
+    ['duel-cube-c', 'duel-cube-d'].forEach(id => { const c = document.getElementById(id); c.classList.add('spinning'); c.style.transform = ''; });
     BOX.opening = false;
     setTimeout(() => { WALK.finding = false; }, 300);
   }
+
 
   // ---------- 관광지 발견 창 ----------
   let tourFoundSpot = null;
