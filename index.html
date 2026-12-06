@@ -1096,7 +1096,7 @@
         <div style="font-size:14px;font-weight:900;color:#facc15;margin-top:4px;" id="st-coins">0 🪙</div>
       </div>
       <div class="stat-mini-card" style="border-color:#e879f9;background:rgba(168,85,247,0.12);">
-        <div style="font-size:10.5px;color:#f5d0fe;">스페셜코인</div>
+        <div style="font-size:10.5px;color:#f5d0fe;">AI코인</div>
         <div style="font-size:14px;font-weight:900;color:#f472b6;margin-top:4px;" id="st-special-coins">0 💠</div>
       </div>
     </div>
@@ -1138,7 +1138,7 @@
         <button type="button" class="gear-inline-btn" onclick="openSettingsModal()" title="설정">⚙️</button>
       </div>
       <div class="top-card" style="cursor:pointer;" onclick="openCoinChartModal()" title="코인 시세 차트 보기">
-        <span title="스페셜코인"><span class="special-coin-badge">💠</span> <strong id="special-coin-display" style="color:#f472b6;">0</strong></span>
+        <span title="AI코인"><span class="special-coin-badge">💠</span> <strong id="special-coin-display" style="color:#f472b6;">0</strong></span>
         <span>🪙 <strong id="coin-display">0</strong></span>
         <span style="color:#4ade80;font-weight:800;">💵 $<span id="prod-usd-display">0.00</span></span>
         <button type="button" id="btn-admin-menu" class="btn-mini red" style="display:none;animation:none;" onclick="event.stopPropagation(); openAdminModal()">🛡️ 관리자</button>
@@ -1271,7 +1271,7 @@
     </div>
 
     <button type="button" id="shop-special-buy-btn" onclick="buySpecialCoinWithGooglePlay()" style="width:100%;background:linear-gradient(90deg, rgba(16,185,129,0.28), rgba(245,158,11,0.28));border:1.5px solid #facc15;border-radius:10px;padding:12px;text-align:center;margin-bottom:10px;cursor:pointer;color:#fff;">
-      <div style="font-size:14px;font-weight:900;color:#fde047;">💠 스페셜코인 구매 · 1개 55,000원</div>
+      <div style="font-size:14px;font-weight:900;color:#fde047;">💠 AI코인 구매 · 1개 55,000원</div>
       <div id="shop-special-buy-sub" style="font-size:11px;color:#fde68a;margin-top:3px;">클릭 시 Google Play 결제창이 열립니다</div>
     </button>
     <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;font-size:12.5px;margin-bottom:10px;">
@@ -1333,7 +1333,7 @@
         <button class="btn-mini gold" style="padding:9px 14px;font-size:13px;" onclick="applyAdminAddCoins()">반영</button>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <input id="admin-add-special-coins" type="number" placeholder="+ 할 스페셜코인(💠) 수량" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #e879f9;background:#1e293b;color:#fdf4ff;font-size:13px;font-weight:700;outline:none;" />
+        <input id="admin-add-special-coins" type="number" placeholder="+ 할 AI코인(💠) 수량" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #e879f9;background:#1e293b;color:#fdf4ff;font-size:13px;font-weight:700;outline:none;" />
         <button class="btn-mini purple" style="padding:9px 14px;font-size:13px;" onclick="applyAdminAddSpecialCoins()">반영</button>
       </div>
     </div>
@@ -1353,11 +1353,11 @@
   </div>
 </div>
 
-<!-- 📈 코인 & 스페셜코인 시세 일차트 모달 -->
+<!-- 📈 코인 & AI코인 시세 일차트 모달 -->
 <div class="modal-bg" id="coin-chart-modal">
   <div class="modal-box" style="max-width:780px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="margin:0;">📈 코인 · 스페셜코인 일차트</h3>
+      <h3 style="margin:0;">📈 코인 · AI코인 일차트</h3>
       <button class="close-btn" onclick="closeModal('coin-chart-modal')">✕</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:10px;">
@@ -1380,8 +1380,8 @@
       <div style="background:#0f172a;border:1.5px solid #e879f9;border-radius:10px;padding:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <div>
-            <div style="font-size:11px;color:#f5d0fe;">실시간 스페셜코인 시세 연동</div>
-            <div style="font-size:15px;font-weight:900;color:#f472b6;"><span class="special-coin-badge">💠</span> 스페셜코인</div>
+            <div style="font-size:11px;color:#f5d0fe;">실시간 AI코인 시세 연동</div>
+            <div style="font-size:15px;font-weight:900;color:#f472b6;"><span class="special-coin-badge">💠</span> AI코인</div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:16px;font-weight:900;color:#38bdf8;" id="sp-chart-current-usd">$0</div>
@@ -1425,11 +1425,11 @@
         </defs>
       </svg>
       <div style="font-size:12px;color:#38bdf8;font-weight:800;margin-top:4px;">텍사스 스타베이스 (25.99°N, 97.15°W)</div>
-      <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">스페셜코인(💠) 전용 초대형 우주선 투자 프로젝트</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">AI코인(💠) 전용 초대형 우주선 투자 프로젝트</div>
     </div>
     <div id="starship-info-box" class="stat-box">불러오는 중...</div>
     <button class="action btn-start" style="width:100%;background:linear-gradient(90deg,#9333ea,#ec4899);margin-bottom:8px;" onclick="investStarship()">
-      <span class="special-coin-badge">💠</span> 스페셜코인 1개로 스타로켓 투자하기
+      <span class="special-coin-badge">💠</span> AI코인 1개로 스타로켓 투자하기
     </button>
     <div id="starship-investors-list" class="stat-box" style="max-height:140px;overflow-y:auto;"></div>
     <button class="action btn-secondary" style="width:100%;" onclick="closeModal('starship-modal')">닫기</button>
@@ -2366,9 +2366,9 @@
   });
 
   async function requestAccountDelete() {
-    const ok1 = await gameConfirm('계정을 삭제하면 캐릭터, 코인, 스페셜코인, 통치 국가, 투자, 채팅 기록이 모두 삭제되며 되돌릴 수 없습니다.\n\n정말 삭제하시겠습니까?', '계정 삭제', '⚠️');
+    const ok1 = await gameConfirm('계정을 삭제하면 캐릭터, 코인, AI코인, 통치 국가, 투자, 채팅 기록이 모두 삭제되며 되돌릴 수 없습니다.\n\n정말 삭제하시겠습니까?', '계정 삭제', '⚠️');
     if (!ok1) return;
-    const ok2 = await gameConfirm('마지막 확인입니다.\n보유 중인 스페셜코인도 환불 없이 사라집니다.\n계정을 영구 삭제할까요?', '영구 삭제 확인', '🗑️');
+    const ok2 = await gameConfirm('마지막 확인입니다.\n보유 중인 AI코인도 환불 없이 사라집니다.\n계정을 영구 삭제할까요?', '영구 삭제 확인', '🗑️');
     if (!ok2) return;
     try {
       const res = await fetch(API + '/account/delete', {
@@ -3447,7 +3447,7 @@
   }
 
   async function buyShieldItem() {
-    const ok = await gameConfirm('🛡️ 스페셜코인 1개(💠)로 1일 방어권을 구매하시겠습니까?', '🛡️ 1일 방어권 구매', '💠');
+    const ok = await gameConfirm('🛡️ AI코인 1개(💠)로 1일 방어권을 구매하시겠습니까?', '🛡️ 1일 방어권 구매', '💠');
     if (!ok) return;
     const res = await fetch(API + '/shop/buy-shield', { method: 'POST', headers: authHeaders() });
     const data = await res.json();
@@ -3533,7 +3533,7 @@
         try { window.AndroidBilling.consumeLandrichPurchase(purchaseToken); } catch (e) {}
       }
       playSfx('coin');
-      await gameAlert(data.message || '💠 스페셜코인 1개가 지급되었습니다!', '결제 완료', '💠');
+      await gameAlert(data.message || '💠 AI코인 1개가 지급되었습니다!', '결제 완료', '💠');
       await refreshAll();
       if (document.getElementById('shop-modal').classList.contains('open')) openShopModal();
       return true;
@@ -3597,7 +3597,7 @@
       return;
     }
     await gameAlert(
-      '스페셜코인(55,000원) 인앱 결제는 Google Play 스토어에서 설치한 공식 Android 앱(LandRich)에서 진행됩니다.',
+      'AI코인(55,000원) 인앱 결제는 Google Play 스토어에서 설치한 공식 Android 앱(LandRich)에서 진행됩니다.',
       'Google Play 결제 안내',
       '🛍️'
     );
@@ -3796,11 +3796,11 @@
 
   async function applyAdminAddSpecialCoins() {
     if (!adminSelectedUserId) {
-      return gameAlert('먼저 목록에서 스페셜코인을 지급할 유저를 선택해 주세요.', '선택 필요', '⚠️');
+      return gameAlert('먼저 목록에서 AI코인을 지급할 유저를 선택해 주세요.', '선택 필요', '⚠️');
     }
     const addSpecialCoins = Math.floor(Number(document.getElementById('admin-add-special-coins').value));
     if (!Number.isFinite(addSpecialCoins) || addSpecialCoins === 0) {
-      return gameAlert('+ 할 스페셜코인 수량을 정확히 입력해 주세요.', '수량 확인', '⚠️');
+      return gameAlert('+ 할 AI코인 수량을 정확히 입력해 주세요.', '수량 확인', '⚠️');
     }
     const res = await fetch(`${API}/admin/add-special-coins`, {
       method: 'POST',
@@ -3811,7 +3811,7 @@
     if (!data.ok) return gameAlert(data.error || '반영 실패', '오류', '⚠️');
     playSfx('coin');
     document.getElementById('admin-add-special-coins').value = '';
-    await gameAlert(data.message, '스페셜코인 반영 완료', '💠');
+    await gameAlert(data.message, 'AI코인 반영 완료', '💠');
     await searchAdminUsers();
     await refreshAll();
   }
@@ -3859,7 +3859,7 @@
       }
       infoBox.innerHTML = `
         <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
-          <span style="color:#94a3b8;">보유 스페셜코인</span>
+          <span style="color:#94a3b8;">보유 AI코인</span>
           <strong style="color:#f472b6;">${Number(data.mySpecialCoins || 0).toLocaleString()} 💠</strong>
         </div>
         <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
@@ -3884,7 +3884,7 @@
 
   async function investStarship() {
     const ok = await gameConfirm(
-      '🚀 스타로켓 우주항공(보카치카)에 스페셜코인 1개(💠)를 투자하시겠습니까?\n(투자 시 매일 +40코인 상당 달러 생산 & 명성 +50점)',
+      '🚀 스타로켓 우주항공(보카치카)에 AI코인 1개(💠)를 투자하시겠습니까?\n(투자 시 매일 +40코인 상당 달러 생산 & 명성 +50점)',
       '🚀 스타로켓 투자 확인',
       '💠'
     );
@@ -3900,7 +3900,7 @@
 
   async function investCompanySlot(cityId, companyIndex, companyName, dailyCoins) {
     const ok = await gameConfirm(
-      `🏭 [${companyName}]에 스페셜코인 1개(💠)를 투자하시겠습니까?\n(투자 시 매일 +${dailyCoins}🪙 상당 달러 생산 & 명성 +50점)`,
+      `🏭 [${companyName}]에 AI코인 1개(💠)를 투자하시겠습니까?\n(투자 시 매일 +${dailyCoins}🪙 상당 달러 생산 & 명성 +50점)`,
       '🏭 대표 기업 스페셜 투자',
       '💠'
     );
@@ -4046,7 +4046,7 @@
     spPctEl.style.color = spPct >= 0 ? '#38bdf8' : '#f87171';
 
     coinChartInstance = drawSingleChart('coin-chart-canvas', coinChartInstance, '코인 ($)', coinHist, coinPct, '#4ade80', '#f87171');
-    specialCoinChartInstance = drawSingleChart('special-coin-chart-canvas', specialCoinChartInstance, '스페셜코인 ($)', spHist, spPct, '#38bdf8', '#f87171');
+    specialCoinChartInstance = drawSingleChart('special-coin-chart-canvas', specialCoinChartInstance, 'AI코인 ($)', spHist, spPct, '#38bdf8', '#f87171');
   }
 
   function renderNewsTicker() {
