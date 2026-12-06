@@ -2320,6 +2320,9 @@
     }).addTo(map);
     map.on('zoomend', renderCountryLabels);
     map.on('zoomend', onTourZoomEnd);
+    map.on('zoomend', () => scheduleDeclutter());
+    let moveDeclutterT = 0; // 걷는 중에는 매 프레임 계산하지 않고, 멈춘 뒤에 정리
+    map.on('moveend', () => { clearTimeout(moveDeclutterT); moveDeclutterT = setTimeout(declutterMapLabels, 400); });
     bindWalkPointer();
 
     try {
@@ -4919,7 +4922,11 @@
 
   // 🏷️ 지도 글자 겹침 정리: 도시·관광지 이름이 다른 글자에 가려지면 핀 아래쪽으로 내려서 표시
   let declutterRaf = 0;
-  function scheduleDeclutter() { cancelAnimationFrame(declutterRaf); declutterRaf = requestAnimationFrame(() => setTimeout(declutterMapLabels, 30)); }
+  function scheduleDeclutter() {
+    cancelAnimationFrame(declutterRaf);
+    declutterRaf = requestAnimationFrame(() => setTimeout(declutterMapLabels, 30));
+    clearTimeout(scheduleDeclutter.t2); scheduleDeclutter.t2 = setTimeout(declutterMapLabels, 600); // 확대 애니메이션이 끝난 뒤 한 번 더
+  }
   function declutterMapLabels() {
     if (!map) return;
     const pane = (map.getPanes && map.getPanes().markerPane) || document.querySelector('.leaflet-marker-pane') || (map.getContainer && map.getContainer()); if (!pane) return;
