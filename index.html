@@ -2386,8 +2386,9 @@
     const curId = (meData.user && meData.user.current_city_id) || 'KOR';
     const target = countryMap[curId] || countryMap['KOR'];
     const pos = polygonCenters[curId] || (target ? [target.lat, target.lng] : [36.5, 127.8]);
+    // 메뉴(국가 정보창)는 열지 않고 지도만 내 위치로 이동
+    if (!document.getElementById('panel').classList.contains('hidden')) closePanel();
     map.flyTo(pos, 4, { duration: 0.9 });
-    if (target) selectCountry(target.city_id);
   }
 
   async function refreshAll() {
