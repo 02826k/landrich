@@ -697,6 +697,9 @@
     .bgm-arrow { width: 26px; height: 26px; border: none; border-radius: 50%; background: #1e293b; color: #facc15; font-size: 18px; font-weight: 900; line-height: 1; cursor: pointer; padding: 0; }
     .bgm-arrow:active { transform: scale(.9); background: #334155; }
     .bgm-track-name { min-width: 70px; text-align: center; font-size: 11.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .bgm-vol { display: flex; align-items: center; gap: 8px; }
+    .bgm-vol input[type=range] { width: 140px; accent-color: #facc15; }
+    .bgm-vol span { min-width: 26px; text-align: right; font-size: 12px; font-weight: 800; color: #facc15; }
     .tour-focus-pin { font-size: 32px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); animation: tourPinBounce 0.9s ease-in-out infinite; }
     @keyframes tourPinBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     .tour-search { display: flex; align-items: center; gap: 6px; margin: 10px 0 8px; background: #0f172a; border: 1.5px solid #334155; border-radius: 10px; padding: 0 8px; }
@@ -1233,6 +1236,13 @@
           <button type="button" class="bgm-arrow" onclick="changeBgmTrack(1)" aria-label="다음 곡">›</button>
         </div>
         <button class="toggle-btn on" id="btn-bgm-toggle" onclick="toggleBgm()">ON</button>
+      </div>
+    </div>
+    <div class="toggle-row bgm-vol-row">
+      <span>🔉 배경음 볼륨</span>
+      <div class="bgm-vol">
+        <input type="range" id="bgm-vol-range" min="0" max="100" step="5" value="80" oninput="setBgmVolume(this.value)" />
+        <span id="bgm-vol-val">80</span>
       </div>
     </div>
     <div class="toggle-row">
@@ -2139,7 +2149,10 @@
     { file: 'bgm/3.mp3', name: '꿈나라' }
   ];
   const BGM_EVENT_FILES = ['bgm/tutorial.mp3', 'bgm/tour.mp3']; // [0] 튜토리얼, [1] 관광지 발견
-  const BGM_MAIN_VOLUME = 0.32, BGM_EVENT_VOLUME = 0.45;
+  const BGM_MAIN_VOLUME = 0.32, BGM_EVENT_VOLUME = 0.45, BGM_SYNTH_VOLUME = 0.03;
+  // 배경음 볼륨 0~100 (기본 80 = 원래 크기). 효과음에는 영향 없음
+  let bgmVol = (() => { const v = parseInt(localStorage.getItem('landrich_bgm_vol'), 10); return isFinite(v) ? Math.max(0, Math.min(100, v)) : 80; })();
+  const bgmVolMul = () => bgmVol / 80;
   const bgmBuffers = {};
   const bgmMissing = {};
   let bgmMainIdx = Math.min(BGM_MAIN_TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('landrich_bgm_track') || '0', 10) || 0));
@@ -2170,8 +2183,11 @@
         const gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.value = notes[step % notes.length];
-        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.7);
+        const v = BGM_SYNTH_VOLUME * bgmVolMul();
+        if (v > 0.0009) {
+          gain.gain.setValueAtTime(v, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.7);
+        } else gain.gain.setValueAtTime(0, audioCtx.currentTime);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(); osc.stop(audioCtx.currentTime + 0.72);
       } catch (e) {}
@@ -2179,6 +2195,16 @@
     };
     playStep();
     bgmInterval = setInterval(playStep, 750);
+  }
+  function setBgmVolume(v) {
+    bgmVol = Math.max(0, Math.min(100, parseInt(v, 10) || 0));
+    localStorage.setItem('landrich_bgm_vol', bgmVol);
+    const lab = document.getElementById('bgm-vol-val'); if (lab) lab.textContent = bgmVol;
+    try {
+      const t = audioCtx ? audioCtx.currentTime : 0;
+      if (bgmMainGain) { bgmMainGain.gain.cancelScheduledValues(t); bgmMainGain.gain.setValueAtTime(BGM_MAIN_VOLUME * bgmVolMul(), t); }
+      if (bgmEventGain) { bgmEventGain.gain.cancelScheduledValues(t); bgmEventGain.gain.setValueAtTime(BGM_EVENT_VOLUME * bgmVolMul(), t); }
+    } catch (e) {}
   }
   async function startMainBgm() {
     if (!bgmOn || bgmMainSrc || bgmInterval || bgmEventSrc || document.hidden) return;
@@ -2197,7 +2223,7 @@
     src.buffer = buf; src.loop = true;
     const g = audioCtx.createGain();
     const t = audioCtx.currentTime;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BGM_MAIN_VOLUME, t + 1.5);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BGM_MAIN_VOLUME * bgmVolMul(), t + 1.5);
     src.connect(g); g.connect(audioCtx.destination);
     src.start();
     bgmMainSrc = src; bgmMainGain = g;
@@ -2245,7 +2271,7 @@
     const src = audioCtx.createBufferSource();
     src.buffer = buf; src.loop = false;
     const g = audioCtx.createGain();
-    g.gain.setValueAtTime(BGM_EVENT_VOLUME, audioCtx.currentTime);
+    g.gain.setValueAtTime(BGM_EVENT_VOLUME * bgmVolMul(), audioCtx.currentTime);
     src.connect(g); g.connect(audioCtx.destination);
     src.onended = () => {
       if (bgmEventSrc !== src) return;
@@ -2280,6 +2306,8 @@
     bBtn.className = 'toggle-btn ' + (bgmOn ? 'on' : 'off');
     const tn = document.getElementById('bgm-track-name');
     if (tn) tn.textContent = (bgmMainIdx + 1) + '. ' + BGM_MAIN_TRACKS[bgmMainIdx].name;
+    const vr = document.getElementById('bgm-vol-range'); if (vr) vr.value = bgmVol;
+    const vl = document.getElementById('bgm-vol-val'); if (vl) vl.textContent = bgmVol;
   }
 
   function changeLanguage(lang) {
@@ -2571,6 +2599,7 @@
     map.on('zoomend', () => scheduleDeclutter());
     let moveDeclutterT = 0; // 걷는 중에는 매 프레임 계산하지 않고, 멈춘 뒤에 정리
     map.on('moveend', () => { clearTimeout(moveDeclutterT); moveDeclutterT = setTimeout(declutterMapLabels, 400); });
+    map.on('moveend', () => { if (!WALK.on && map.getZoom() >= WALK_ZOOM) tryEnterWalkHere(); }); // 지도를 끌어 캐릭터가 보이면 걷기 시작
     bindWalkPointer();
 
     try {
@@ -2643,7 +2672,8 @@
     if (!map || !meData) return;
     const curId = (meData.user && meData.user.current_city_id) || 'KOR';
     const target = countryMap[curId] || countryMap['KOR'];
-    const pos = polygonCenters[curId] || (target ? [target.lat, target.lng] : [36.5, 127.8]);
+    let pos = polygonCenters[curId] || (target ? [target.lat, target.lng] : [36.5, 127.8]);
+    try { const h = walkHomePos(); if (h) pos = [h.lat, h.lng]; } catch (e) {} // 내 캐릭터가 있는 곳으로
     // 메뉴(국가 정보창)는 열지 않고 지도만 내 위치로 이동
     if (!document.getElementById('panel').classList.contains('hidden')) closePanel();
     map.flyTo(pos, 5, { duration: 0.9 }); // 5단계 = 관광지 확인 단계 (걷기는 6단계부터)
@@ -5515,7 +5545,7 @@
     updateWalkSea(true);
     map.dragging.disable();
     if (map.keyboard) map.keyboard.disable();
-    map.setView(WALK.pos, map.getZoom(), { animate: true });
+    // 화면은 그대로 (캐릭터가 화면 안에 있을 때만 걷기가 시작되므로 이동하지 않음)
     document.getElementById('walk-banner').classList.add('show');
     document.body.classList.add('walking');
     updateWalkBanner();
@@ -5537,10 +5567,34 @@
     document.body.classList.remove('walking');
     renderCountryLabels();
   }
+  // 🚶 캐릭터 위치 (걷는 중이면 현재 위치, 아니면 저장된 위치/수도)
+  function walkHomePos() {
+    if (WALK.on && WALK.pos) return WALK.pos;
+    if (!walkCanStart()) return null;
+    buildWalkArea(meData.user.current_city_id);
+    return walkStartPos(meData.user.current_city_id);
+  }
+  // 캐릭터가 지금 화면 안에 보이는지
+  function walkHomeInView() {
+    const pos = walkHomePos(); if (!pos) return false;
+    const pt = map.latLngToContainerPoint(pos), sz = map.getSize();
+    return pt.x >= 10 && pt.y >= 10 && pt.x <= sz.x - 10 && pt.y <= sz.y - 10;
+  }
+  // 6단계 이상: 확대한 그 자리에서 그대로 확대 (화면을 캐릭터로 끌고 가지 않음)
+  //  → 캐릭터가 화면 안에 있을 때만 걷기 시작
+  let walkOffToastAt = 0;
+  function tryEnterWalkHere() {
+    if (WALK.on || map.getZoom() < WALK_ZOOM) return;
+    if (walkHomeInView()) { enterWalk(); return; }
+    if (Date.now() - walkOffToastAt > 6000) {
+      walkOffToastAt = Date.now();
+      walkToast('🚶 캐릭터가 화면 밖에 있어요 · 📍내위치를 누르면 캐릭터에게 가요');
+    }
+  }
   function onTourZoomEnd() {
     if (map.getZoom() >= WALK_ZOOM) {
       if (WALK.on && meData && meData.user && WALK.country !== meData.user.current_city_id) exitWalk();
-      if (!WALK.on) enterWalk();
+      tryEnterWalkHere();
     } else exitWalk();
     renderTourMarkers();
   }
@@ -5739,7 +5793,8 @@
       if (!map || !meData || !meData.user) return resolve();
       const curId = meData.user.current_city_id;
       const c = countryMap[curId];
-      const pos = polygonCenters[curId] || (c ? [c.lat, c.lng] : null);
+      let pos = polygonCenters[curId] || (c ? [c.lat, c.lng] : null);
+      try { const h = walkHomePos(); if (h) pos = [h.lat, h.lng]; } catch (e) {}
       if (!pos) return resolve();
       map.flyTo(pos, WALK_ZOOM, { duration: 1.2 });
       setTimeout(resolve, 1600);
@@ -6173,12 +6228,12 @@
   let tourFocusPin = null, tourFocusPinT = null;
   function focusMapOnTour(s) {
     if (!map || !s) return;
+    if (WALK.on) return; // 캐릭터 걷는 중(6단계 이상)에는 지도 이동 없이 정보만 표시
     try {
       const done = !!tourVisited[s.id];
       const c = countryMap[s.c];
       const ll = done ? [s.lat, s.lng] : (c && isFinite(c.lat) ? [c.lat, c.lng] : [s.lat, s.lng]);
       const z = done ? TOUR_ZOOM : 3; // 가본 곳은 5단계(관광지 표시), 걷기 모드(6단계)는 켜지지 않음
-      if (typeof exitWalk === 'function' && WALK.on) exitWalk();
       map.setView(ll, z, { animate: true });
       if (tourFocusPin) { try { map.removeLayer(tourFocusPin); } catch (e) {} tourFocusPin = null; }
       clearTimeout(tourFocusPinT);
