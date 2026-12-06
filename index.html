@@ -127,6 +127,19 @@
       white-space: nowrap;
     }
     #start-banner.hidden { display: none; }
+    #start-banner { display: flex; flex-direction: column; align-items: center; gap: 6px; white-space: normal; text-align: center; border-radius: 16px; width: min(360px, calc(100vw - 24px)); top: 90px; }
+    #free-list-btn { pointer-events: auto; border: 1.5px solid #fde68a; background: rgba(15,23,42,0.55); color: #fde68a; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+    #free-country-list { position: absolute; top: 132px; left: 50%; transform: translateX(-50%); z-index: 1045; width: min(360px, calc(100vw - 24px));
+      background: rgba(15,23,42,0.97); border: 1.5px solid #fde68a; border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.6); padding: 10px; }
+    #free-country-list.hidden { display: none; }
+    .fcl-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; color: #fde68a; }
+    .fcl-head b { color: #4ade80; }
+    .fcl-head button { background: none; border: none; color: #94a3b8; font-size: 16px; cursor: pointer; }
+    .fcl-note { font-size: 11px; color: #94a3b8; margin: 4px 0 8px; }
+    #fcl-items { max-height: 42dvh; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .fcl-item { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 9px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 12px; font-weight: 800; cursor: pointer; text-align: left; }
+    .fcl-item:hover { border-color: #fde68a; }
+    .fcl-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .map-player-wrap {
       display: flex; flex-direction: column; align-items: center;
@@ -1021,6 +1034,12 @@
 
   <div id="start-banner" class="hidden">
     🚩 <span id="txt-start-banner">처음 오셨군요! 지도에서 시작할 국가를 선택하면 그 나라 국민이 되어 수도에 자동 정착합니다</span>
+    <button type="button" id="free-list-btn" onclick="toggleFreeCountryList()">🏳️ 대통령이 없는 나라 보기 ▾</button>
+  </div>
+  <div id="free-country-list" class="hidden">
+    <div class="fcl-head"><span>🏳️ 대통령이 없는 나라 <b id="fcl-count">0</b>곳</span><button type="button" onclick="toggleFreeCountryList(false)">✕</button></div>
+    <div class="fcl-note">여기서 시작하면 바로 그 나라의 대통령이 돼요. 누르면 지도가 그 나라로 이동해요.</div>
+    <div id="fcl-items"></div>
   </div>
 
   <div id="walk-banner">🚶 <span id="walk-banner-count">관광 걷기 모드</span><small>화면을 누른 곳으로 걸어가요 · PC는 방향키/WASD · 축소하면 종료</small></div>
@@ -2345,6 +2364,7 @@
     } else {
       document.getElementById('create-char-modal').classList.remove('open');
       document.getElementById('start-banner').classList.toggle('hidden', !data.needsStartSelection);
+      if (!data.needsStartSelection) toggleFreeCountryList(false);
     }
 
     liveUsdBase = Number(data.producedUsd || 0);
@@ -2954,17 +2974,53 @@
     renderCountryLabels();
   }
 
+  // 🏳️ 대통령이 없는 나라 목록 (시작 국가 고르기 전)
+  function toggleFreeCountryList(force) {
+    const box = document.getElementById('free-country-list'); if (!box) return;
+    const open = force === undefined ? box.classList.contains('hidden') : !!force;
+    if (!open) { box.classList.add('hidden'); return; }
+    const free = (countries || []).filter(c => !c.owner_id)
+      .map(c => ({ id: c.city_id, name: getLocalizedCountryName(c.city_id, c.name_ko) }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    document.getElementById('fcl-count').textContent = free.length;
+    document.getElementById('fcl-items').innerHTML = free.length
+      ? free.map(f => `<button type="button" class="fcl-item" onclick="goFreeCountry('${f.id}')">${getFlagEmoji(f.id)} <span>${escapeHtml(f.name)}</span></button>`).join('')
+      : '<div style="grid-column:1/-1;color:#94a3b8;font-size:12px;text-align:center;padding:10px;">지금은 대통령이 없는 나라가 없어요. 국민으로 시작할 수 있어요.</div>';
+    const bn = document.getElementById('start-banner');
+    const r = bn && !bn.classList.contains('hidden') ? bn.getBoundingClientRect() : null;
+    box.style.top = (r ? r.bottom + 6 : 132) + 'px';
+    box.classList.remove('hidden');
+    playSfx('click');
+  }
+  function goFreeCountry(id) {
+    toggleFreeCountryList(false);
+    const c = countryMap[id];
+    const ctr = polygonCenters[id] || (c ? [c.lat, c.lng] : null);
+    if (ctr && map) map.flyTo(ctr, Math.max(map.getZoom(), 4), { duration: 1.1 });
+    setTimeout(() => selectCountry(id), 600);
+  }
+
   async function chooseStartCountry(id) {
     const c = countryMap[id];
     const name = c ? getLocalizedCountryName(id, c.name_ko) : id;
     const ok = await gameConfirm(`[${name} (${id})] 국민으로 시작하시겠습니까?\n선택 즉시 해당 국가의 국적을 얻고 수도에 자동 정착합니다.`, '시작 국가 선택', '🏳️');
     if (!ok) return;
 
-    const res = await fetch(API + '/start-country', {
+    let res = await fetch(API + '/start-country', {
       method: 'POST', headers: authHeaders(), body: JSON.stringify({ city_id: id })
     });
-    const data = await res.json();
+    let data = await res.json();
+    if (!data.ok && data.need_confirm) {
+      // 이미 대통령이 있는 나라 → 국민으로 시작할지 다시 확인 (대통령 자리는 넘어가지 않음)
+      const asCitizen = await gameConfirm(data.error, '이미 대통령이 있는 나라', '🏛️');
+      if (!asCitizen) { toggleFreeCountryList(true); return; }
+      res = await fetch(API + '/start-country', {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify({ city_id: id, as_citizen: true })
+      });
+      data = await res.json();
+    }
     if (!data.ok) return gameAlert(data.error, '오류', '⚠️');
+    toggleFreeCountryList(false);
     playSfx('coin');
     await gameAlert(data.message, '건국 및 수도 정착 완료', '🎉');
     await refreshAll();
