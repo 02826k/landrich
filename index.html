@@ -372,6 +372,35 @@
     .blocked-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; margin-bottom: 6px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; }
     .blocked-name { font-size: 13px; font-weight: 800; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .blocked-unblock { flex-shrink: 0; border: 1px solid #22c55e; background: rgba(34,197,94,0.12); color: #86efac; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .attend-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .attend-cell { border-radius: 10px; padding: 7px 2px; background: #0f172a; border: 1.5px solid #334155; color: #64748b; font-size: 11px; font-weight: 800; }
+    .attend-cell b { display: block; font-size: 18px; margin-bottom: 2px; }
+    .attend-cell.done { background: rgba(250,204,21,0.14); border-color: #facc15; color: #fde68a; }
+    .attend-cell.today { box-shadow: 0 0 0 2px #facc15, 0 0 14px rgba(250,204,21,0.6); animation: attendPop 0.6s ease-out; }
+    .attend-cell.big { border-style: dashed; }
+    @keyframes attendPop { 0% { transform: scale(0.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    .attend-reward { margin-top: 10px; font-size: 18px; font-weight: 900; color: #4ade80; }
+    .walk-box { font-size: 30px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.7)); animation: boxBounce 0.9s ease-in-out infinite; pointer-events: none; }
+    .walk-box .box-glow { position: absolute; left: 50%; top: 55%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: radial-gradient(circle, rgba(250,204,21,0.55), rgba(250,204,21,0)); z-index: -1; }
+    @keyframes boxBounce { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-7px) rotate(4deg); } }
+    #box-modal { position: fixed; inset: 0; z-index: 2850; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); padding: 16px; }
+    #box-modal.open { display: flex; }
+    .box-card { width: min(340px, 100%); background: linear-gradient(180deg, #1e293b, #0f172a); border: 2px solid #facc15; border-radius: 18px; padding: 20px 18px; text-align: center; box-shadow: 0 0 40px rgba(250,204,21,0.3); }
+    .box-icon { font-size: 54px; animation: boxBounce 0.9s ease-in-out infinite; }
+    .box-title { font-size: 19px; font-weight: 900; color: #facc15; margin-top: 4px; }
+    .box-desc { font-size: 12.5px; color: #cbd5e1; margin-top: 6px; line-height: 1.5; }
+    .box-dice { display: none; justify-content: center; gap: 12px; margin-top: 12px; }
+    .box-dice.show { display: flex; }
+    .box-dice .die { width: 52px; height: 52px; border-radius: 12px; background: #f8fafc; color: #0f172a; font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #94a3b8; }
+    .box-dice.rolling .die { animation: dieRoll 0.18s linear infinite; }
+    @keyframes dieRoll { 0% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(180deg) translateY(-6px); } 100% { transform: rotate(360deg) translateY(0); } }
+    .box-result { min-height: 26px; margin-top: 10px; font-size: 17px; font-weight: 900; }
+    .box-result.win { color: #4ade80; } .box-result.lose { color: #fbbf24; }
+    .box-btns { display: flex; gap: 8px; margin-top: 12px; }
+    .box-btns button { flex: 1; padding: 12px 6px; border-radius: 12px; border: none; font-size: 16px; font-weight: 900; cursor: pointer; color: #fff; }
+    .box-btns .odd { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+    .box-btns .even { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+    .box-btns .ok { background: linear-gradient(180deg, #22c55e, #15803d); }
     .online-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; vertical-align: middle; }
     .online-badge i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .online-badge.on { background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #86efac; }
@@ -1429,6 +1458,31 @@
   </div>
 </div>
 <!-- ✨ 관광지 발견 -->
+<!-- 📅 출석 체크 -->
+<div class="modal-bg" id="attend-modal" style="z-index:2850;">
+  <div class="modal-box" style="max-width:380px;text-align:center;border:2px solid #facc15;">
+    <div style="font-size:34px;">📅</div>
+    <h3 style="margin:4px 0 2px;color:#facc15;">출석 체크</h3>
+    <div id="attend-sub" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
+    <div id="attend-grid" class="attend-grid"></div>
+    <div id="attend-reward" class="attend-reward"></div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:6px;">매일 접속하면 🪙10 · 10번째 출석마다 🪙100 (빠진 날 상관없이 누적)</div>
+    <button type="button" style="width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;background:linear-gradient(180deg,#facc15,#d97706);color:#1f2937;font-size:15px;font-weight:900;cursor:pointer;" onclick="closeModal('attend-modal')">확인</button>
+  </div>
+</div>
+
+<!-- 🎁 걷기 상자 -->
+<div id="box-modal">
+  <div class="box-card">
+    <div class="box-icon" id="box-icon">🎁</div>
+    <div class="box-title" id="box-title">보물상자 발견!</div>
+    <div class="box-desc" id="box-desc"></div>
+    <div class="box-dice" id="box-dice"><span class="die" id="box-d1">?</span><span class="die" id="box-d2">?</span></div>
+    <div class="box-result" id="box-result"></div>
+    <div class="box-btns" id="box-btns"></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="tour-found" style="z-index:2800;">
   <div class="modal-box" style="max-width:400px;">
     <div style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:8px;">✨ 관광지를 발견했어요!</div>
@@ -2351,6 +2405,7 @@
     syncTimer = setInterval(() => { if (!document.hidden) refreshAll(); }, 30000);
     initChat();
     loadTourVisited();
+    setTimeout(checkAttendance, 1200);
 
     if (liveTicker) clearInterval(liveTicker);
     liveTicker = setInterval(updateLiveUsdTicker, 1000);
@@ -3116,6 +3171,7 @@
     await gameAlert(data.message, '건국 및 수도 정착 완료', '🎉');
     await refreshAll();
     selectCountry(id);
+    setTimeout(checkAttendance, 800);
   }
 
   function openTravelModal(id, countryName, baseCost, isBordering) {
@@ -5232,6 +5288,7 @@
     updateWalkBanner();
     renderCountryLabels();
     WALK.last = performance.now();
+    showBoxMarker();
     WALK.raf = requestAnimationFrame(walkLoop);
   }
   function exitWalk() {
@@ -5240,6 +5297,7 @@
     cancelAnimationFrame(WALK.raf);
     saveWalkPos(true);
     if (WALK.marker) { map.removeLayer(WALK.marker); WALK.marker = null; }
+    removeBoxMarker();
     map.dragging.enable();
     if (map.keyboard) map.keyboard.enable();
     document.getElementById('walk-banner').classList.remove('show');
@@ -5270,7 +5328,7 @@
   }
 
   function walkUiBlocked() {
-    return !!document.querySelector('.modal-bg.open, #game-dialog-bg.open, #dice-duel-overlay.open, #privacy-modal.open, #tour-found.open');
+    return !!document.querySelector('.modal-bg.open, #game-dialog-bg.open, #dice-duel-overlay.open, #privacy-modal.open, #tour-found.open, #box-modal.open');
   }
 
   function walkLoop(now) {
@@ -5317,6 +5375,7 @@
     map.panTo(next, { animate: false });
     setWalking(true);
     updateWalkSea(false);
+    walkBoxTick(dt);
     saveWalkPos(false);
     checkTourNearby(z);
   }
@@ -5372,6 +5431,173 @@
     });
     const up = (e) => { WALK.pointers.delete(e.pointerId); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+  }
+
+
+  // ==========================================
+  // 📅 매일 출석 (누적 10일 = 🪙100)
+  // ==========================================
+  let attendCheckedDate = '';
+  async function checkAttendance() {
+    if (!meData || !meData.user || meData.needsCharacter || meData.needsStartSelection) return;
+    const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    if (attendCheckedDate === today) return;
+    try {
+      const res = await fetch(API + '/attendance/check', { method: 'POST', headers: authHeaders() });
+      if (res.status === 404) return; // 서버가 아직 출석 기능을 모름
+      const data = await res.json();
+      if (!data.ok) return;
+      attendCheckedDate = today;
+      if (data.claimed) { showAttendance(data); refreshAll(); }
+    } catch (e) {}
+  }
+  function showAttendance(data) {
+    const day = Number(data.day || 1);
+    document.getElementById('attend-sub').textContent = `누적 ${Number(data.count).toLocaleString()}일 출석 · 이번 판 ${day}/10일차`;
+    let html = '';
+    for (let i = 1; i <= 10; i++) {
+      const cls = ['attend-cell', i <= day ? 'done' : '', i === day ? 'today' : '', i === 10 ? 'big' : ''].join(' ');
+      html += `<div class="${cls}"><b>${i <= day ? (i === 10 ? '💰' : '✅') : (i === 10 ? '💰' : '🪙')}</b>${i}일${i === 10 ? '<br>🪙100' : ''}</div>`;
+    }
+    document.getElementById('attend-grid').innerHTML = html;
+    document.getElementById('attend-reward').textContent = `+🪙 ${data.reward} 코인 받았어요!` + (data.reward >= 100 ? ' 🎉' : '');
+    playSfx(data.reward >= 100 ? 'fanfare' : 'coin');
+    document.getElementById('attend-modal').classList.add('open');
+  }
+
+  // ==========================================
+  // 🎁 걷기 상자: 걸은 시간 1분 뒤 첫 상자, 이후 3분마다 (하루 10개)
+  // ==========================================
+  const BOX = { active: null, marker: null, walkMs: 0, firstDone: false, requesting: false, retryAt: 0, doneToday: '', expireTimer: 0, opening: false };
+  function boxTodayStr() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+  function walkBoxTick(dt) {
+    if (BOX.active) { checkBoxNearby(); return; }
+    if (BOX.doneToday === boxTodayStr()) return;
+    BOX.walkMs += dt * 1000;
+    const need = BOX.firstDone ? 180000 : 60000;
+    if (BOX.walkMs < need || BOX.requesting || Date.now() < BOX.retryAt) return;
+    requestBoxSpawn();
+  }
+  function pickBoxSpot() {
+    const z = map.getZoom(), p0 = map.project(WALK.pos, z);
+    for (let i = 0; i < 16; i++) {
+      const ang = Math.random() * Math.PI * 2, dist = 110 + Math.random() * 80;
+      const ll = map.unproject(L.point(p0.x + Math.cos(ang) * dist, p0.y + Math.sin(ang) * dist), z);
+      if (walkAllowed(ll)) return ll;
+    }
+    return map.unproject(L.point(p0.x + 90, p0.y), z);
+  }
+  async function requestBoxSpawn() {
+    BOX.requesting = true;
+    try {
+      const ll = pickBoxSpot();
+      const res = await fetch(API + '/walk/box/spawn', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ lat: ll.lat, lng: ll.lng }) });
+      if (res.status === 404) { BOX.doneToday = boxTodayStr(); return; } // 서버 미지원
+      const data = await res.json();
+      if (data.ok && data.box) {
+        BOX.active = data.box; BOX.walkMs = 0; BOX.firstDone = true;
+        showBoxMarker();
+        walkToast(`🎁 근처에 보물상자가 나타났어요! (오늘 ${data.count}/${data.max})`);
+        playSfx('click');
+      } else if (data.done) {
+        BOX.doneToday = boxTodayStr();
+        walkToast('🎁 오늘의 보물상자를 모두 찾았어요! 내일 또 나타나요');
+      } else if (data.wait) {
+        BOX.retryAt = Date.now() + Math.min(Number(data.waitMs || 30000), 180000);
+      } else {
+        BOX.retryAt = Date.now() + 60000;
+      }
+    } catch (e) { BOX.retryAt = Date.now() + 60000; }
+    finally { BOX.requesting = false; }
+  }
+  function showBoxMarker() {
+    removeBoxMarker(true);
+    const b = BOX.active;
+    if (!b || !WALK.on || !map) return;
+    if (b.expires <= Date.now()) { BOX.active = null; return; }
+    BOX.marker = L.marker([b.lat, b.lng], {
+      icon: L.divIcon({ className: '', html: `<div class="walk-box"><span class="box-glow"></span>${b.type === 'shield' ? '🛡️' : '🎁'}</div>`, iconSize: [36, 36], iconAnchor: [18, 30] }),
+      interactive: false, zIndexOffset: 2500, keyboard: false
+    }).addTo(map);
+    clearTimeout(BOX.expireTimer);
+    BOX.expireTimer = setTimeout(() => {
+      if (BOX.active && BOX.active.id === b.id && !BOX.opening) { BOX.active = null; removeBoxMarker(); walkToast('💨 보물상자가 사라졌어요… 다음 상자를 찾아보세요'); }
+    }, Math.max(0, b.expires - Date.now()));
+  }
+  function removeBoxMarker(keepActive) {
+    if (BOX.marker && map) { try { map.removeLayer(BOX.marker); } catch (e) {} }
+    BOX.marker = null;
+  }
+  function checkBoxNearby() {
+    if (!BOX.active || !BOX.marker || BOX.opening) return;
+    const z = map.getZoom();
+    if (map.project(WALK.pos, z).distanceTo(map.project([BOX.active.lat, BOX.active.lng], z)) <= 28) openBoxModal();
+  }
+  function openBoxModal() {
+    const b = BOX.active; if (!b) return;
+    BOX.opening = true;
+    WALK.finding = true; WALK.target = null; WALK.keys.clear();
+    removeBoxMarker();
+    playSfx('fanfare');
+    const dice = document.getElementById('box-dice');
+    dice.classList.remove('show', 'rolling');
+    document.getElementById('box-d1').textContent = '?'; document.getElementById('box-d2').textContent = '?';
+    const r = document.getElementById('box-result'); r.textContent = ''; r.className = 'box-result';
+    const btns = document.getElementById('box-btns');
+    if (b.type === 'shield') {
+      document.getElementById('box-icon').textContent = '🛡️';
+      document.getElementById('box-title').textContent = '희귀 상자 발견!';
+      document.getElementById('box-desc').innerHTML = '<b style="color:#93c5fd;">🛡️ 1일 방어권</b>이 들어 있어요!<br>대통령 국가를 하루 동안 도전으로부터 지켜줘요.';
+      btns.innerHTML = '<button type="button" class="ok" onclick="openBoxClaim()">🛡️ 받기</button>';
+    } else {
+      document.getElementById('box-icon').textContent = '🎁';
+      document.getElementById('box-title').textContent = '보물상자 발견!';
+      document.getElementById('box-desc').innerHTML = '주사위 두 개 합이 <b>홀</b>일까 <b>짝</b>일까?<br>맞히면 <b style="color:#4ade80;">🪙 2배(2코인)</b>, 틀려도 🪙 1코인!';
+      btns.innerHTML = '<button type="button" class="odd" onclick="openBoxClaim(\'odd\')">홀</button><button type="button" class="even" onclick="openBoxClaim(\'even\')">짝</button>';
+    }
+    document.getElementById('box-modal').classList.add('open');
+  }
+  async function openBoxClaim(guess) {
+    const b = BOX.active; if (!b) return;
+    const btns = document.getElementById('box-btns');
+    btns.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    const dice = document.getElementById('box-dice');
+    let rollT = 0;
+    if (guess) {
+      dice.classList.add('show', 'rolling');
+      const d1 = document.getElementById('box-d1'), d2 = document.getElementById('box-d2');
+      rollT = setInterval(() => { d1.textContent = 1 + Math.floor(Math.random() * 6); d2.textContent = 1 + Math.floor(Math.random() * 6); playSfx('dice'); }, 110);
+    }
+    let data = null;
+    try {
+      const res = await fetch(`${API}/walk/box/${encodeURIComponent(b.id)}/open`, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ guess: guess || '' }) });
+      data = await res.json();
+    } catch (e) { data = { ok: false, error: '서버 연결 오류' }; }
+    if (guess) await new Promise(r => setTimeout(r, 1100));
+    clearInterval(rollT);
+    dice.classList.remove('rolling');
+    BOX.active = null;
+    const r = document.getElementById('box-result');
+    if (!data || !data.ok) {
+      r.className = 'box-result lose'; r.textContent = (data && data.error) || '상자를 열지 못했어요.';
+    } else if (data.type === 'shield') {
+      r.className = 'box-result win'; r.textContent = '🛡️ 1일 방어권 획득!';
+      playSfx('coin');
+    } else {
+      document.getElementById('box-d1').textContent = data.d1;
+      document.getElementById('box-d2').textContent = data.d2;
+      const kind = data.sum % 2 ? '홀' : '짝';
+      if (data.win) { r.className = 'box-result win'; r.innerHTML = `${data.sum} (${kind}) 맞혔어요! 🎉<br>✨ 더블 보상 🪙 x2 = 2코인`; playSfx('fanfare'); }
+      else { r.className = 'box-result lose'; r.innerHTML = `${data.sum} (${kind}) 아쉬워요!<br>🪙 1코인 획득`; playSfx('coin'); }
+    }
+    if (data && data.ok && data.count >= data.max) BOX.doneToday = boxTodayStr();
+    btns.innerHTML = '<button type="button" class="ok" onclick="closeBoxModal()">확인</button>';
+    if (data && data.ok) refreshAll();
+  }
+  function closeBoxModal() {
+    document.getElementById('box-modal').classList.remove('open');
+    BOX.opening = false;
+    setTimeout(() => { WALK.finding = false; }, 300);
   }
 
   // ---------- 관광지 발견 창 ----------
