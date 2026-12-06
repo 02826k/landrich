@@ -5339,18 +5339,21 @@
     return true;
   }
   // 🚶 걸어서 갈 수 있는 나라 묶음: 지금 나라 + 붙어 있는(육지 인접) 나라 중 대통령이 같은 나라 (연결된 만큼 계속)
+  // 걸어서 갈 수 있는 나라: 지금 나라와 같은 대통령의 땅 + 내가 대통령인 땅 (붙어 있는 나라끼리 연결)
   function getWalkGroup(iso3) {
     const group = new Set([iso3]);
     const start = countryMap[iso3];
-    const ownerId = start && start.owner_id;
-    if (!ownerId) return group;
+    const ownerId = start && start.owner_id != null ? Number(start.owner_id) : null;
+    const mine = meData && meData.user && meData.user.id != null ? Number(meData.user.id) : null;
+    if (ownerId == null && mine == null) return group;
+    const ok = (o) => o != null && (Number(o) === ownerId || Number(o) === mine);
     const queue = [iso3];
     while (queue.length) {
       const cur = queue.shift();
       const c = countryMap[cur];
       (c && Array.isArray(c.adj) ? c.adj : []).forEach(nb => {
         const n = countryMap[nb];
-        if (!group.has(nb) && n && Number(n.owner_id) === Number(ownerId)) { group.add(nb); queue.push(nb); }
+        if (!group.has(nb) && n && ok(n.owner_id)) { group.add(nb); queue.push(nb); }
       });
     }
     return group;
@@ -5425,7 +5428,7 @@
     WALK.country = newId;
     if (meData && meData.user) meData.user.current_city_id = newId;
     updateWalkBanner();
-    walkToast(`🚶 국경을 넘어 ${getFlagEmoji(newId)} ${tourCountryName(newId)}에 들어왔어요 (같은 대통령의 땅)`);
+    walkToast(`🚶 국경을 넘어 ${getFlagEmoji(newId)} ${tourCountryName(newId)}에 들어왔어요`);
     try {
       const res = await fetch(API + '/walk/enter', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ city_id: newId }) });
       const data = await res.json().catch(() => ({}));
