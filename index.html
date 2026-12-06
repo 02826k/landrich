@@ -2603,7 +2603,11 @@
     map.on('zoomend', () => scheduleDeclutter());
     let moveDeclutterT = 0; // 걷는 중에는 매 프레임 계산하지 않고, 멈춘 뒤에 정리
     map.on('moveend', () => { clearTimeout(moveDeclutterT); moveDeclutterT = setTimeout(declutterMapLabels, 400); });
-    map.on('moveend', () => { if (!WALK.on && map.getZoom() >= WALK_ZOOM) tryEnterWalkHere(); }); // 지도를 끌어 캐릭터가 보이면 걷기 시작
+    map.on('moveend', () => {
+      if (map.getZoom() < WALK_ZOOM) return;
+      if (!WALK.on) tryEnterWalkHere(true);                   // 지도를 옮겨 캐릭터가 보이면 걷기 시작
+      else if (!walkHomeInView()) exitWalk();                  // 다른 곳으로 옮겨져 캐릭터가 화면 밖이면 걷기 끔
+    });
     bindWalkPointer();
 
     try {
@@ -2664,6 +2668,11 @@
     btnDaily.disabled = claimableCoins < 1;
   }
 
+  // 🗺️ 이벤트로 지도를 옮길 때는 확대·축소 없이 위치만 이동 (확대·축소는 유저가 직접)
+  function mapPanKeepZoom(pos) {
+    if (!map || !pos) return;
+    try { map.panTo(pos, { animate: true, duration: 0.8 }); } catch (e) {}
+  }
   function zoomWorld() { playSfx('click'); if (map) map.flyTo([25, 20], 2, { duration: 0.9 }); }
   // 🏳️ 국가: 지금 방문 중인 나라의 정보창 열기
   function openMyCountryInfo() {
@@ -2680,7 +2689,7 @@
     try { const h = walkHomePos(); if (h) pos = [h.lat, h.lng]; } catch (e) {} // 내 캐릭터가 있는 곳으로
     // 메뉴(국가 정보창)는 열지 않고 지도만 내 위치로 이동
     if (!document.getElementById('panel').classList.contains('hidden')) closePanel();
-    map.flyTo(pos, 5, { duration: 0.9 }); // 5단계 = 관광지 확인 단계 (걷기는 6단계부터)
+    mapPanKeepZoom(pos); // 확대·축소 없이 지금 단계 그대로 내 캐릭터 위치로
   }
 
   async function refreshAll() {
@@ -2872,14 +2881,14 @@
     if (map) {
       let pos = (lat != null && lng != null) ? [lat, lng] : (polygonCenters[cityId] || null);
       if (!pos && countryMap[cityId]) pos = [countryMap[cityId].lat, countryMap[cityId].lng];
-      if (pos) map.flyTo(pos, Math.max(5, zoomLv || 5), { duration: 0.9 });
+      if (pos) mapPanKeepZoom(pos);
     }
     if (cityId) selectCountry(cityId);
   }
 
   function jumpFromStatusToStarship() {
     playSfx('click');
-    if (map) map.flyTo([25.99, -97.15], 5, { duration: 0.9 });
+    if (map) mapPanKeepZoom([25.99, -97.15]);
     openStarshipModal();
   }
 
@@ -3335,8 +3344,7 @@
     const lat = Number(el.dataset.lat), lng = Number(el.dataset.lng);
     if (!map || !isFinite(lat) || !isFinite(lng)) return;
     playSfx('click');
-    if (WALK.on) exitWalk();
-    map.flyTo([lat, lng], 6, { duration: 0.9 });
+    mapPanKeepZoom([lat, lng]);
     if (cityPingMarker) { map.removeLayer(cityPingMarker); cityPingMarker = null; }
     clearTimeout(cityPingTimer);
     cityPingMarker = L.marker([lat, lng], {
@@ -3376,7 +3384,7 @@
     toggleFreeCountryList(false);
     const c = countryMap[id];
     const ctr = polygonCenters[id] || (c ? [c.lat, c.lng] : null);
-    if (ctr && map) map.flyTo(ctr, Math.max(map.getZoom(), 4), { duration: 1.1 });
+    if (ctr && map) mapPanKeepZoom(ctr);
     setTimeout(() => selectCountry(id), 600);
   }
 
@@ -3696,8 +3704,7 @@
     if (!data.ok) return gameAlert(data.error, '처리 실패', '⚠️');
     playSfx('coin');
     if (map && Array.isArray(data.slot_coords)) {
-      const targetZoom = Math.max(map.getZoom(), 5);
-      map.flyTo(data.slot_coords, targetZoom, { duration: 0.9 });
+      mapPanKeepZoom(data.slot_coords);
     }
     await gameAlert(data.message, isDisaster ? '긴급 구조 완료' : '시티 투자 완료', isDisaster ? '🚨' : '📈');
     await refreshAll();
@@ -4275,7 +4282,7 @@
       playSfx('click');
       const target = countryMap[item.city_id];
       const pos = polygonCenters[item.city_id] || [target.lat, target.lng];
-      if (map && pos) map.flyTo(pos, 4, { duration: 0.8 });
+      if (map && pos) mapPanKeepZoom(pos);
       selectCountry(item.city_id);
     }
   }
@@ -4723,7 +4730,7 @@
     }
     const lineColor = transportLabel === '비행기' ? '#38bdf8' : (transportLabel === '기차' ? '#facc15' : (transportLabel === '배' ? '#a5f3fc' : '#4ade80'));
     const arcLine = L.polyline([], { color: lineColor, weight: 3.5, opacity: 0.9, dashArray: '7, 6' }).addTo(map);
-    map.flyTo(p2, Math.max(3, map.getZoom()), { duration: 1.0 });
+    mapPanKeepZoom(p2);
 
     const vEmoji = transportLabel === '비행기' ? '✈️' : (transportLabel === '기차' ? '🚂' : (transportLabel === '배' ? '🚢' : '🚗'));
     const vehicle = L.marker(arcPoints[0], {
@@ -5225,7 +5232,7 @@
   const TOUR_BY_ID = {};
   TOUR_SPOTS.forEach(s => { TOUR_BY_ID[s.id] = s; });
   const TOUR_ZOOM = 5;                 // 관광지 표시 시작 줌 (5단계: 지도 이동·국가 선택 가능)
-  const WALK_ZOOM = 6;                 // 캐릭터 걷기 시작 줌 (6~8단계)
+  const WALK_ZOOM = 5;                 // 캐릭터 걷기 시작 줌 (5~8단계). 4단계 이하에선 캐릭터 숨김
   const TOUR_FIND_PX = 30;             // 관광지 발견 거리 (8단계 기준 화면 픽셀)
   // 줌이 1단계 내려갈 때마다 지도가 2배 압축 → 걷는 속도도 정확히 절반 (실제 거리 기준 같은 속도)
   function walkSpeedPx(z) { return WALK_SPEED_PX * Math.pow(2, z - 8); }
@@ -5598,13 +5605,13 @@
     const pt = map.latLngToContainerPoint(pos), sz = map.getSize();
     return pt.x >= 10 && pt.y >= 10 && pt.x <= sz.x - 10 && pt.y <= sz.y - 10;
   }
-  // 6단계 이상: 확대한 그 자리에서 그대로 확대 (화면을 캐릭터로 끌고 가지 않음)
+  // 5단계 이상: 확대한 그 자리에서 그대로 확대 (화면을 캐릭터로 끌고 가지 않음)
   //  → 캐릭터가 화면 안에 있을 때만 걷기 시작
   let walkOffToastAt = 0;
-  function tryEnterWalkHere() {
+  function tryEnterWalkHere(silent) {
     if (WALK.on || map.getZoom() < WALK_ZOOM) return;
     if (walkHomeInView()) { enterWalk(); return; }
-    if (Date.now() - walkOffToastAt > 6000) {
+    if (!silent && Date.now() - walkOffToastAt > 6000) {
       walkOffToastAt = Date.now();
       walkToast('🚶 캐릭터가 화면 밖에 있어요 · 📍내위치를 누르면 캐릭터에게 가요');
     }
@@ -5814,7 +5821,7 @@
       let pos = polygonCenters[curId] || (c ? [c.lat, c.lng] : null);
       try { const h = walkHomePos(); if (h) pos = [h.lat, h.lng]; } catch (e) {}
       if (!pos) return resolve();
-      map.flyTo(pos, WALK_ZOOM, { duration: 1.2 });
+      mapPanKeepZoom(pos);
       setTimeout(resolve, 1600);
     });
   }
@@ -6161,7 +6168,7 @@
         <span>🏅 모두 둘러본 나라 <strong style="color:#4ade80;">${fullC}</strong></span>
       </div>
       <div class="tour-progress"><i style="width:${(found / total * 100).toFixed(1)}%"></i></div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">지도 5단계부터 관광지가 보이고, 방문 중인 나라에서 6단계 이상 확대하면 캐릭터가 걸어 다닐 수 있어요.</div>`;
+      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">방문 중인 나라에서 지도를 5단계 이상 확대하면 캐릭터가 걸어 다닐 수 있어요.</div>`;
     const q = document.getElementById('tour-search'); if (q) q.value = '';
     renderTourList();
     document.getElementById('tour-modal').classList.add('open');
@@ -6247,13 +6254,13 @@
   let tourFocusPin = null, tourFocusPinT = null;
   function focusMapOnTour(s) {
     if (!map || !s) return;
-    if (WALK.on) return; // 캐릭터 걷는 중(6단계 이상)에는 지도 이동 없이 정보만 표시
+    if (WALK.on) return; // 캐릭터 걷는 중에는 지도 이동 없이 정보만 표시
     try {
       const done = !!tourVisited[s.id];
       const c = countryMap[s.c];
       const ll = done ? [s.lat, s.lng] : (c && isFinite(c.lat) ? [c.lat, c.lng] : [s.lat, s.lng]);
-      const z = done ? TOUR_ZOOM : 3; // 가본 곳은 5단계(관광지 표시), 걷기 모드(6단계)는 켜지지 않음
-      map.setView(ll, z, { animate: true });
+
+      mapPanKeepZoom(ll);
       if (tourFocusPin) { try { map.removeLayer(tourFocusPin); } catch (e) {} tourFocusPin = null; }
       clearTimeout(tourFocusPinT);
       if (done) {
@@ -6271,7 +6278,7 @@
     playSfx('click');
     focusMapOnTour(s);
     if (!tourVisited[id]) {
-      return gameAlert(`아직 가보지 못한 곳이에요.\n${getFlagEmoji(s.c)} ${tourCountryName(s.c)}에 방문해서 지도를 6단계 이상 확대한 뒤, 걸어 다니며 붉은 점 "관광지"를 찾아보세요!`, '미확인 관광지', '🧭');
+      return gameAlert(`아직 가보지 못한 곳이에요.\n${getFlagEmoji(s.c)} ${tourCountryName(s.c)}에 방문해서 지도를 5단계 이상 확대한 뒤, 걸어 다니며 붉은 점 "관광지"를 찾아보세요!`, '미확인 관광지', '🧭');
     }
     const d = new Date(tourVisited[id]);
     document.getElementById('td-art').innerHTML = tourPicHtml(s, 320, 200, false);
