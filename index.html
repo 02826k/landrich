@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>LandRich - Global Strategy</title>
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
@@ -66,7 +66,8 @@
     .l-msg { margin-top: 14px; font-size: 12px; color: #f87171; min-height: 16px; }
 
     #topbar {
-      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 1000;
+      /* 📱 폰 카메라(노치·펀치홀) 자리만큼 아래로 내림 */
+      position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); z-index: 1000;
       display: flex; flex-direction: column; gap: 5px; align-items: flex-start; pointer-events: none;
     }
     .top-row {
@@ -127,7 +128,7 @@
       white-space: nowrap;
     }
     #start-banner.hidden { display: none; }
-    #start-banner { display: flex; flex-direction: column; align-items: center; gap: 6px; white-space: normal; text-align: center; border-radius: 16px; width: min(360px, calc(100vw - 24px)); top: 90px; }
+    #start-banner { display: flex; flex-direction: column; align-items: center; gap: 6px; white-space: normal; text-align: center; border-radius: 16px; width: min(360px, calc(100vw - 24px)); top: calc(90px + env(safe-area-inset-top, 0px)); }
     #free-list-btn { pointer-events: auto; border: 1.5px solid #fde68a; background: rgba(15,23,42,0.55); color: #fde68a; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
     #free-country-list { position: absolute; top: 132px; left: 50%; transform: translateX(-50%); z-index: 1045; width: min(360px, calc(100vw - 24px));
       background: rgba(15,23,42,0.97); border: 1.5px solid #fde68a; border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.6); padding: 10px; }
@@ -247,6 +248,13 @@
       box-shadow: 0 2px 8px rgba(220, 38, 38, 0.45);
     }
     .close-btn:hover { background: #b91c1c; }
+    /* ✕ 닫기 버튼 통일: 닫기 버튼이 없던 창은 오른쪽 위에 같은 버튼을 자동으로 붙임 */
+    .modal-box { position: relative; }
+    .close-btn.corner-close { position: absolute; top: 12px; right: 12px; z-index: 6; }
+    .modal-box.has-corner-close > h3:first-child { padding-right: 44px; }
+    /* 지도 출처 표시: 작고 흐리게 (Esri 출처는 이용 약관상 남겨야 함) */
+    .leaflet-control-attribution { background: rgba(2,6,23,0.35) !important; color: rgba(148,163,184,0.6) !important; font-size: 8px !important; line-height: 1.2 !important; padding: 0 4px !important; border-radius: 4px 0 0 0; }
+    .leaflet-control-attribution a { color: rgba(148,163,184,0.6) !important; }
     .panel-body { flex: 1; overflow-y: auto; padding: 14px 18px; }
 
     .info-row {
@@ -695,6 +703,29 @@
     .tc-free { font-size:11px; color:#94a3b8; line-height:1.7; }
     .tour-art-big { border-radius: 12px; overflow: hidden; border: 2px solid #facc15; line-height: 0; margin-bottom: 10px; }
     .tour-art-big svg { width: 100%; height: auto; }
+    /* 가로 화면: '관광 완료'를 이름 오른쪽 작은 버튼으로 (스크롤 없이 바로 보이게) */
+    .tf-namerow { position: relative; }
+    .tf-done-mini { display: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%); padding: 9px 14px; border-radius: 12px; border: 2px solid #86efac; background: linear-gradient(180deg, #22c55e, #15803d); color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 0 14px rgba(34,197,94,0.45); white-space: nowrap; }
+    .tf-done-mini:disabled { opacity: 0.7; }
+    @media (orientation: landscape) {
+      .tf-done-mini { display: inline-block; }
+      .tf-namerow #tf-name { padding: 0 130px; }
+      #tf-done-btn { display: none !important; }
+    }
+    /* 📱 가로 화면(높이가 낮을 때): 사진은 왼쪽, 설명·버튼은 오른쪽 → 관광 완료 버튼이 항상 보임 */
+    #tour-detail .modal-box > .action { position: sticky; bottom: -20px; z-index: 3; box-shadow: 0 -8px 16px rgba(30,41,59,0.95); }
+    @media (orientation: landscape) and (max-height: 560px) {
+      #tour-detail .modal-box {
+        max-width: min(760px, 94vw) !important; max-height: 94dvh; padding: 14px 16px;
+        display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: start; text-align: left !important;
+      }
+      #tour-detail .modal-box > * { grid-column: 2; }
+      #tour-detail .modal-box > .corner-close { grid-column: auto; }
+      #tour-detail .tour-art-big { grid-column: 1; grid-row: 2 / span 6; margin: 0; }
+      #tour-detail .tour-art-big { grid-row: 1 / span 6; }
+      #td-desc { max-height: 38dvh; overflow-y: auto; font-size: 13px !important; }
+      #tour-detail .modal-box > .action { position: static; box-shadow: none; margin-top: 8px !important; }
+    }
     #tour-found .modal-box { border: 2px solid #facc15; box-shadow: 0 0 40px rgba(250, 204, 21, 0.35); text-align: center; animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
     /* 🎲 황금 주사위 대결 시네마틱 오버레이 */
     #dice-duel-overlay {
@@ -1499,7 +1530,10 @@
   <div class="modal-box" style="max-width:400px;">
     <div style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:8px;">✨ 관광지를 발견했어요!</div>
     <div class="tour-art-big" id="tf-art"></div>
-    <div id="tf-name" style="font-size:20px;font-weight:900;color:#facc15;"></div>
+    <div class="tf-namerow">
+      <div id="tf-name" style="font-size:20px;font-weight:900;color:#facc15;"></div>
+      <button type="button" class="tf-done-mini" id="tf-done-mini" onclick="completeTourFound()">✅ 관광 완료</button>
+    </div>
     <div id="tf-country" style="font-size:12.5px;color:#94a3b8;font-weight:800;margin:3px 0 10px;"></div>
     <div id="tf-desc" style="font-size:13.5px;line-height:1.65;color:#e2e8f0;text-align:left;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 12px;"></div>
     <button class="action btn-start" id="tf-done-btn" style="width:100%;margin-top:12px;font-size:15px;" onclick="completeTourFound()">✅ 관광 완료</button>
@@ -2379,11 +2413,14 @@
       preferCanvas: true,
       doubleClickZoom: false, // 더블클릭/더블탭 확대 끔 (걷기 중 탭 이동과 겹치지 않게)
       zoomControl: false,
+      attributionControl: false,
       worldCopyJump: true, maxBounds: [[-86, -Infinity], [86, Infinity]], maxBoundsViscosity: 1.0
     });
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '&copy; Esri', maxZoom: 8, className: 'lr-tiles'
     }).addTo(map);
+    // Leaflet 글자·깃발은 빼고 Esri 출처만 작게 표시
+    L.control.attribution({ prefix: false, position: 'bottomright' }).addAttribution('&copy; Esri').addTo(map);
     map.on('zoomend', renderCountryLabels);
     map.on('zoomend', onTourZoomEnd);
     map.on('zoomend', () => scheduleDeclutter());
@@ -5422,6 +5459,7 @@
     const p = map.project(WALK.pos, z);
     for (const s of TOUR_SPOTS) {
       if (!(WALK.group ? WALK.group.has(s.c) : s.c === WALK.country) || tourVisited[s.id]) continue;
+      if (tourDismissUntil[s.id] && tourDismissUntil[s.id] > Date.now()) continue;
       if (map.project([s.lat, s.lng], z).distanceTo(p) <= TOUR_FIND_PX) { openTourFound(s); break; }
     }
   }
@@ -5507,10 +5545,13 @@
     }
     ov.classList.remove('nospot');
     bubble.classList.remove('below-none');
-    const pad = 6;
-    spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px';
-    spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = (r.height + pad * 2) + 'px';
-    const top = Math.min(window.innerHeight - bubble.offsetHeight - 12, r.bottom + pad + 14);
+    // 화면 끝에 붙은 버튼도 노란 테두리가 잘리지 않게 화면 안쪽으로 맞춤
+    const pad = 6, edge = 4;
+    const L0 = Math.max(edge, r.left - pad), T0 = Math.max(edge, r.top - pad);
+    const R0 = Math.min(window.innerWidth - edge, r.right + pad), B0 = Math.min(window.innerHeight - edge, r.bottom + pad);
+    spot.style.left = L0 + 'px'; spot.style.top = T0 + 'px';
+    spot.style.width = (R0 - L0) + 'px'; spot.style.height = (B0 - T0) + 'px';
+    const top = Math.min(window.innerHeight - bubble.offsetHeight - 12, B0 + 16);
     bubble.style.top = top + 'px';
     const bl = Math.max(16, (window.innerWidth - bubble.offsetWidth) / 2);
     const ax = Math.min(bubble.offsetWidth - 20, Math.max(20, r.left + r.width / 2 - bl));
@@ -5789,12 +5830,42 @@
     document.getElementById('tf-desc').textContent = s.d;
     const btn = document.getElementById('tf-done-btn');
     btn.disabled = false; btn.textContent = '✅ 관광 완료';
+    const mini = document.getElementById('tf-done-mini');
+    if (mini) { mini.disabled = false; mini.textContent = '✅ 관광 완료'; }
     document.getElementById('tour-found').classList.add('open');
   }
+
+  // ✕ 모든 창에 같은 닫기 버튼 (오른쪽 위)
+  const CORNER_CLOSE_HANDLERS = {};
+  const CORNER_CLOSE_SKIP = ['tour-found']; // 관광지 발견 창은 ✕ 없이 '관광 완료'로만 닫음
+  function addCornerCloseButtons() {
+    document.querySelectorAll('.modal-bg > .modal-box').forEach(box => {
+      if (box.querySelector('.close-btn')) return;
+      const bg = box.parentElement; if (!bg.id || CORNER_CLOSE_SKIP.includes(bg.id)) return;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'close-btn corner-close'; btn.title = '닫기'; btn.textContent = '✕';
+      btn.onclick = () => { playSfx('click'); (CORNER_CLOSE_HANDLERS[bg.id] || (() => closeModal(bg.id)))(); };
+      box.classList.add('has-corner-close');
+      box.insertBefore(btn, box.firstChild);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addCornerCloseButtons); else addCornerCloseButtons();
+  // 관광지 발견 창을 ✕로 닫으면 나중에 다시 와서 완료할 수 있게 (잠깐 동안 같은 곳에서 다시 뜨지 않음)
+  const tourDismissUntil = {};
+  function closeTourFoundLater() {
+    const s = tourFoundSpot;
+    if (s) tourDismissUntil[s.id] = Date.now() + 20000;
+    document.getElementById('tour-found').classList.remove('open');
+    tourFoundSpot = null;
+    setTimeout(() => { WALK.finding = false; }, 200);
+  }
+
   async function completeTourFound() {
     const s = tourFoundSpot; if (!s) return;
     const btn = document.getElementById('tf-done-btn');
+    const mini = document.getElementById('tf-done-mini');
     btn.disabled = true; btn.textContent = '기록하는 중...';
+    if (mini) { mini.disabled = true; mini.textContent = '기록 중...'; }
     let visitedAt = Date.now(), ok = true, errMsg = '';
     try {
       const res = await fetch(`${API}/tours/${encodeURIComponent(s.id)}/complete`, {
@@ -5809,6 +5880,7 @@
     } catch (e) { /* 오프라인: 내 기기에 먼저 기록 */ }
     if (!ok) {
       btn.disabled = false; btn.textContent = '✅ 관광 완료';
+      if (mini) { mini.disabled = false; mini.textContent = '✅ 관광 완료'; }
       return gameAlert(errMsg, '관광 기록 실패', '⚠️');
     }
     tourVisited[s.id] = visitedAt;
