@@ -1149,7 +1149,7 @@
     <div class="top-row">
       <div class="top-card">
         <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
-        <button class="btn-mini" onclick="zoomWorld()" id="btn-world">🌐 세계전도</button>
+        <button class="btn-mini" onclick="openMyCountryInfo()" id="btn-world">🏳️ 국가</button>
         <button class="btn-mini gold" onclick="openRankingModal()" id="btn-ranking">🏆 랭킹</button>
         <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
         <button class="btn-mini" style="background:linear-gradient(90deg,#dc2626,#f59e0b);" onclick="openTourModal()" id="btn-tour">🧳 관광</button>
@@ -1662,7 +1662,7 @@
 
   const I18N = {
     ko: {
-      title:'랜드리치', myLoc:'📍 내위치', world:'🌐 세계전도', shop:'🛒 상점', duel:'🎲 12:00 대결',
+      title:'랜드리치', myLoc:'📍 내위치', world:'🏳️ 국가', shop:'🛒 상점', duel:'🎲 12:00 대결',
       startBanner:'처음 오셨군요! 지도에서 시작할 국가를 선택하면 그 나라 국민이 되어 수도에 자동 정착합니다',
       lgMine:'내 국가', lgEnemy:'상대/AI 국가 (주황)', lgNeutral:'중립 국가 (초록)',
       settings:'⚙️ 게임 환경 설정', sfx:'🔊 효과음 (SFX)', bgm:'🎵 배경음 (BGM)', lang:'🌐 언어 선택',
@@ -1674,7 +1674,7 @@
       myLand:'👑 내가 통치 중인 국가', duelBtn:'🎲 12:00 주사위 정복 대결 신청'
     },
     en: {
-      title:'LandRich', myLoc:'📍 My Loc', world:'🌐 World', shop:'🛒 Shop', duel:'🎲 12:00 Duel',
+      title:'LandRich', myLoc:'📍 My Loc', world:'🏳️ Country', shop:'🛒 Shop', duel:'🎲 12:00 Duel',
       startBanner:'Welcome! Choose any country on the map to become its citizen and settle in its capital.',
       lgMine:'My Country', lgEnemy:'Enemy/AI (Orange)', lgNeutral:'Neutral (Green)',
       settings:'⚙️ Game Settings', sfx:'🔊 Sound Effects (SFX)', bgm:'🎵 Background Music (BGM)', lang:'🌐 Language',
@@ -2487,6 +2487,12 @@
   }
 
   function zoomWorld() { playSfx('click'); if (map) map.flyTo([25, 20], 2, { duration: 0.9 }); }
+  // 🏳️ 국가: 지금 방문 중인 나라의 정보창 열기
+  function openMyCountryInfo() {
+    playSfx('click');
+    if (!meData || !meData.user || !meData.user.current_city_id) return gameAlert('먼저 시작할 국가를 선택해 주세요.', '국가 정보', '🏳️');
+    selectCountry(meData.user.current_city_id);
+  }
   function goToMyLocation() {
     playSfx('click');
     if (!map || !meData) return;
@@ -2495,7 +2501,7 @@
     const pos = polygonCenters[curId] || (target ? [target.lat, target.lng] : [36.5, 127.8]);
     // 메뉴(국가 정보창)는 열지 않고 지도만 내 위치로 이동
     if (!document.getElementById('panel').classList.contains('hidden')) closePanel();
-    map.flyTo(pos, 4, { duration: 0.9 });
+    map.flyTo(pos, 5, { duration: 0.9 }); // 5단계 = 바로 걸어 다닐 수 있는 단계
   }
 
   async function refreshAll() {
@@ -5016,8 +5022,12 @@
   // ==========================================
   const TOUR_BY_ID = {};
   TOUR_SPOTS.forEach(s => { TOUR_BY_ID[s.id] = s; });
-  const TOUR_ZOOM = 7;                 // 걷기 가능한 줌 단계 (7·8단계)
-  const TOUR_FIND_PX = 30;             // 관광지 발견 거리 (화면 픽셀)
+  const TOUR_ZOOM = 5;                 // 걷기 가능한 줌 단계 (5~8단계)
+  const TOUR_FIND_PX = 30;             // 관광지 발견 거리 (8단계 기준 화면 픽셀)
+  // 줌이 1단계 내려갈 때마다 지도가 2배 압축 → 걷는 속도도 정확히 절반 (실제 거리 기준 같은 속도)
+  function walkSpeedPx(z) { return WALK_SPEED_PX * Math.pow(2, z - 8); }
+  // 발견 거리도 줄이되, 너무 작아 못 찾지 않게 최소 12픽셀 (5단계 약 60km)
+  function tourFindPx(z) { return Math.max(12, TOUR_FIND_PX * Math.pow(2, z - 8)); }
   const WALK_SPEED_PX = 150;           // 걷는 속도 (초당 픽셀)
   let tourVisited = {};                // { spotId: 관광한 시각(ms) }
   let tourLayer = null;
@@ -5408,7 +5418,7 @@
     const len = Math.hypot(vx, vy);
     if (!len) { setWalking(false); return; }
     vx /= len; vy /= len;
-    let step = WALK_SPEED_PX * dt;
+    let step = walkSpeedPx(z) * dt;
     if (WALK.target) step = Math.min(step, map.project(WALK.target, z).distanceTo(p0));
     const tryMove = (ax, ay) => { const ll = map.unproject(L.point(p0.x + ax * step, p0.y + ay * step), z); return walkAllowed(ll) ? ll : null; };
     const startOk = walkAllowed(WALK.pos);
@@ -5460,7 +5470,7 @@
     for (const s of TOUR_SPOTS) {
       if (!(WALK.group ? WALK.group.has(s.c) : s.c === WALK.country) || tourVisited[s.id]) continue;
       if (tourDismissUntil[s.id] && tourDismissUntil[s.id] > Date.now()) continue;
-      if (map.project([s.lat, s.lng], z).distanceTo(p) <= TOUR_FIND_PX) { openTourFound(s); break; }
+      if (map.project([s.lat, s.lng], z).distanceTo(p) <= tourFindPx(z)) { openTourFound(s); break; }
     }
   }
 
@@ -5910,7 +5920,7 @@
         <span>🏅 모두 둘러본 나라 <strong style="color:#4ade80;">${fullC}</strong></span>
       </div>
       <div class="tour-progress"><i style="width:${(found / total * 100).toFixed(1)}%"></i></div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">방문 중인 나라에서 지도를 7단계 이상 확대하면 캐릭터가 걸어 다닐 수 있어요.</div>`;
+      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">방문 중인 나라에서 지도를 5단계 이상 확대하면 캐릭터가 걸어 다닐 수 있어요.</div>`;
     document.getElementById('tour-list').innerHTML = countriesList.map(x => `
       <div class="tour-country${x.done ? ' has' : ''}">
         <div class="tour-country-head">
@@ -5969,7 +5979,7 @@
     const s = TOUR_BY_ID[id]; if (!s) return;
     playSfx('click');
     if (!tourVisited[id]) {
-      return gameAlert(`아직 가보지 못한 곳이에요.\n${getFlagEmoji(s.c)} ${tourCountryName(s.c)}에 방문해서 지도를 7단계 이상 확대한 뒤, 걸어 다니며 붉은 점 "관광지"를 찾아보세요!`, '미확인 관광지', '🧭');
+      return gameAlert(`아직 가보지 못한 곳이에요.\n${getFlagEmoji(s.c)} ${tourCountryName(s.c)}에 방문해서 지도를 5단계 이상 확대한 뒤, 걸어 다니며 붉은 점 "관광지"를 찾아보세요!`, '미확인 관광지', '🧭');
     }
     const d = new Date(tourVisited[id]);
     document.getElementById('td-art').innerHTML = tourPicHtml(s, 320, 200, false);
