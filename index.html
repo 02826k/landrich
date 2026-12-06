@@ -2666,8 +2666,12 @@
           const center = layer.getBounds().getCenter();
           if (center) polygonCenters[iso3] = [center.lat, center.lng];
         }
-        layer.on('click', () => { playSfx('click'); selectCountry(iso3); });
-        layer.on('mouseover', () => { if (selectedId !== iso3) layer.setStyle({ fillOpacity: 0.75, weight: 2 }); });
+        layer.on('click', () => {
+          // 🚶 캐릭터 이동(걷기) 모드에서는 땅을 눌러도 메뉴가 뜨지 않음 → 그 자리로 걸어감 (나라 이름표는 그대로 클릭 가능)
+          if (typeof WALK !== 'undefined' && WALK.on) return;
+          playSfx('click'); selectCountry(iso3);
+        });
+        layer.on('mouseover', () => { if (typeof WALK !== 'undefined' && WALK.on) return; if (selectedId !== iso3) layer.setStyle({ fillOpacity: 0.75, weight: 2 }); });
         layer.on('mouseout', () => { geoJsonLayer.resetStyle(layer); });
       }
     }).addTo(map);
