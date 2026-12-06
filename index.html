@@ -372,6 +372,21 @@
     .blocked-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; margin-bottom: 6px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; }
     .blocked-name { font-size: 13px; font-weight: 800; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .blocked-unblock { flex-shrink: 0; border: 1px solid #22c55e; background: rgba(34,197,94,0.12); color: #86efac; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    #tut-overlay { position: fixed; inset: 0; z-index: 5100; display: none; }
+    #tut-overlay.open { display: block; }
+    #tut-overlay.nospot { background: rgba(2, 6, 23, 0.72); }
+    .tut-spot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 3px #facc15, 0 0 24px 6px rgba(250, 204, 21, 0.55); transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; animation: tutPulse 1.4s ease-in-out infinite; }
+    #tut-overlay.nospot .tut-spot { display: none; }
+    @keyframes tutPulse { 50% { box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 3px #fde047, 0 0 34px 12px rgba(250, 204, 21, 0.75); } }
+    .tut-bubble { position: fixed; left: 50%; width: min(320px, calc(100vw - 32px)); transform: translateX(-50%); background: linear-gradient(180deg, #1e293b, #0f172a); border: 2px solid #facc15; border-radius: 16px; padding: 14px 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6); transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1); animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    .tut-bubble::before { content: ''; position: absolute; left: var(--ax, 50%); width: 14px; height: 14px; background: #1e293b; border-left: 2px solid #facc15; border-top: 2px solid #facc15; transform: translateX(-50%) rotate(45deg); top: -9px; }
+    .tut-bubble.below-none::before, .tut-bubble.arrow-down::before { display: none; }
+    .tut-step { font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 1px; }
+    .tut-text { font-size: 15px; font-weight: 800; color: #f8fafc; line-height: 1.55; margin: 6px 0 12px; white-space: pre-line; }
+    .tut-btns { display: flex; gap: 8px; }
+    .tut-btns button { border: none; border-radius: 10px; padding: 10px; font-weight: 900; cursor: pointer; }
+    .tut-skip { flex: 0 0 auto; background: transparent; color: #94a3b8; font-size: 12px; }
+    .tut-next { flex: 1; background: linear-gradient(90deg, #f59e0b, #facc15); color: #1e293b; font-size: 15px; }
     .attend-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .attend-cell { border-radius: 10px; padding: 7px 2px; background: #0f172a; border: 1.5px solid #334155; color: #64748b; font-size: 11px; font-weight: 800; }
     .attend-cell b { display: block; font-size: 18px; margin-bottom: 2px; }
@@ -1198,6 +1213,7 @@
       <button class="action btn-secondary" style="flex:1;border:1px solid #ef4444;color:#fca5a5;" onclick="requestAccountDelete()">🗑️ 계정 삭제</button>
     </div>
     <button class="action btn-secondary" style="width:100%;margin-top:8px;" onclick="openBlockedUsersModal()">🚫 채팅 차단 유저 관리</button>
+    <button class="action btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('settings-modal'); startTutorial();">📖 튜토리얼 다시 보기</button>
     <div style="display:flex; gap:8px; margin-top:8px;">
       <button class="action btn-secondary" style="flex:1;background:#991b1b;" onclick="logoutUser()" id="btn-logout">로그아웃</button>
       <button class="action btn-claim" style="flex:1" onclick="closeModal('settings-modal')" id="btn-close-set">닫기</button>
@@ -1446,6 +1462,19 @@
   </div>
 </div>
 <!-- ✨ 관광지 발견 -->
+<!-- 📖 튜토리얼 -->
+<div id="tut-overlay">
+  <div class="tut-spot" id="tut-spot"></div>
+  <div class="tut-bubble" id="tut-bubble">
+    <div class="tut-step" id="tut-step"></div>
+    <div class="tut-text" id="tut-text"></div>
+    <div class="tut-btns">
+      <button type="button" class="tut-skip" id="tut-skip" onclick="endTutorial()">건너뛰기</button>
+      <button type="button" class="tut-next" id="tut-next" onclick="nextTutorial()">다음</button>
+    </div>
+  </div>
+</div>
+
 <!-- 📅 출석 체크 -->
 <div class="modal-bg" id="attend-modal" style="z-index:2850;">
   <div class="modal-box" style="max-width:380px;text-align:center;border:2px solid #facc15;">
@@ -3146,8 +3175,9 @@
     playSfx('coin');
     await gameAlert(data.message, '건국 및 수도 정착 완료', '🎉');
     await refreshAll();
-    selectCountry(id);
-    setTimeout(checkAttendance, 800);
+    closePanel();
+    await startTutorial();
+    checkAttendance();
   }
 
   function openTravelModal(id, countryName, baseCost, isBordering) {
@@ -5308,7 +5338,7 @@
   }
 
   function walkUiBlocked() {
-    return !!document.querySelector('.modal-bg.open, #game-dialog-bg.open, #dice-duel-overlay.open, #privacy-modal.open, #tour-found.open');
+    return !!document.querySelector('.modal-bg.open, #game-dialog-bg.open, #dice-duel-overlay.open, #privacy-modal.open, #tour-found.open, #tut-overlay.open');
   }
 
   function walkLoop(now) {
@@ -5414,6 +5444,90 @@
   }
 
 
+
+  // ==========================================
+  // 📖 튜토리얼 (시작 국가 선택 직후 1번 · 설정에서 다시 보기)
+  // ==========================================
+  const TUT = { step: 0, resolve: null };
+  const TUT_STEPS = [
+    { target: () => { const el = document.getElementById('prod-usd-display'); return el && el.parentElement; },
+      text: '💵 이제부터 국가 수익(달러)이\n계속 늘어나요~' },
+    { target: () => (typeof WALK !== 'undefined' && WALK.marker && WALK.marker.getElement && WALK.marker.getElement()) || null,
+      text: '🔍 지도를 확대하면\n캐릭터가 걸어다닐 수 있어요~\n화면을 누른 곳으로 걸어가요!', before: tutZoomToWalk },
+    { target: () => document.getElementById('btn-tour'),
+      text: '🧳 관광지를 찾아\n여행을 떠나보세요~' },
+    { target: null, text: '🌍 각 나라에 투자하고 관광하며\n전 국가의 대통령이 되세요~', last: true }
+  ];
+  function startTutorial() {
+    return new Promise(resolve => {
+      TUT.step = 0; TUT.resolve = resolve;
+      if (typeof closePanel === 'function') { try { closePanel(); } catch (e) {} }
+      document.getElementById('tut-overlay').classList.add('open');
+      showTutorialStep();
+    });
+  }
+  async function showTutorialStep() {
+    const st = TUT_STEPS[TUT.step];
+    const ov = document.getElementById('tut-overlay');
+    const spot = document.getElementById('tut-spot');
+    const bubble = document.getElementById('tut-bubble');
+    document.getElementById('tut-step').textContent = `TIP ${TUT.step + 1} / ${TUT_STEPS.length}`;
+    document.getElementById('tut-text').textContent = st.text;
+    document.getElementById('tut-next').textContent = st.last ? '확인' : '다음';
+    document.getElementById('tut-skip').style.display = st.last ? 'none' : '';
+    if (st.before) { bubble.style.visibility = 'hidden'; await st.before(); bubble.style.visibility = ''; }
+    placeTutorial();
+    playSfx('click');
+  }
+  function placeTutorial() {
+    if (!document.getElementById('tut-overlay').classList.contains('open')) return;
+    const st = TUT_STEPS[TUT.step];
+    const ov = document.getElementById('tut-overlay');
+    const spot = document.getElementById('tut-spot');
+    const bubble = document.getElementById('tut-bubble');
+    const el = st.target ? st.target() : null;
+    const r = el ? el.getBoundingClientRect() : null;
+    if (!r || !r.width) {
+      ov.classList.add('nospot');
+      bubble.classList.add('below-none');
+      bubble.style.top = `calc(50% - ${bubble.offsetHeight / 2}px)`;
+      return;
+    }
+    ov.classList.remove('nospot');
+    bubble.classList.remove('below-none');
+    const pad = 6;
+    spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px';
+    spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = (r.height + pad * 2) + 'px';
+    const top = Math.min(window.innerHeight - bubble.offsetHeight - 12, r.bottom + pad + 14);
+    bubble.style.top = top + 'px';
+    const bl = Math.max(16, (window.innerWidth - bubble.offsetWidth) / 2);
+    const ax = Math.min(bubble.offsetWidth - 20, Math.max(20, r.left + r.width / 2 - bl));
+    bubble.style.setProperty('--ax', ax + 'px');
+  }
+  window.addEventListener('resize', placeTutorial);
+  function tutZoomToWalk() {
+    return new Promise(resolve => {
+      if (!map || !meData || !meData.user) return resolve();
+      const curId = meData.user.current_city_id;
+      const c = countryMap[curId];
+      const pos = polygonCenters[curId] || (c ? [c.lat, c.lng] : null);
+      if (!pos) return resolve();
+      map.flyTo(pos, TOUR_ZOOM, { duration: 1.2 });
+      setTimeout(resolve, 1600);
+    });
+  }
+  function nextTutorial() {
+    if (TUT.step >= TUT_STEPS.length - 1) return endTutorial();
+    TUT.step++;
+    showTutorialStep();
+  }
+  function endTutorial() {
+    document.getElementById('tut-overlay').classList.remove('open', 'nospot');
+    playSfx('coin');
+    const r = TUT.resolve; TUT.resolve = null;
+    if (r) r();
+  }
+
   // ==========================================
   // 📅 매일 출석 (누적 10일 = 🪙100)
   // ==========================================
@@ -5454,7 +5568,8 @@
     if (BOX.active) { checkBoxNearby(); return; }
     if (BOX.doneToday === boxTodayStr()) return;
     BOX.walkMs += dt * 1000;
-    const need = BOX.firstDone ? 180000 : 60000;
+    const lowCoins = meData && meData.user && Number(meData.user.coins || 0) < 10;
+    const need = lowCoins ? 10000 : (BOX.firstDone ? 180000 : 60000); // 코인 10개 미만이면 10초마다
     if (BOX.walkMs < need || BOX.requesting || Date.now() < BOX.retryAt) return;
     requestBoxSpawn();
   }
