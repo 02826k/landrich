@@ -585,6 +585,9 @@
     .tour-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.3s; }
     .tour-pic img.ok { opacity: 1; }
     .tour-card:not(.done) .tour-card-art img { filter: grayscale(1) brightness(0.16) blur(1.5px); }
+    /* 글자가 겹치면 핀 아래로 내려서 표시 */
+    .tour-dot-wrap.below, .city-dot-wrap.below { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .tour-dot-wrap.below .tour-dot-label, .city-dot-wrap.below .city-dot-label { margin-left: -4px; }
     .tour-dot-wrap { display: flex; align-items: center; gap: 4px; pointer-events: none; }
     .tour-dot-wrap.done { pointer-events: auto; cursor: pointer; }
     .tour-dot-pin { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 1.5px solid #fff; box-shadow: 0 0 7px #ef4444; flex-shrink: 0; animation: tourPulse 1.6s ease-in-out infinite; }
@@ -2671,6 +2674,7 @@
   }
 
   function renderCountryLabels() {
+    scheduleDeclutter();
     labelMarkers.forEach(m => map.removeLayer(m));
     labelMarkers = [];
     const zoom = map ? map.getZoom() : 3;
@@ -3964,6 +3968,7 @@
   //  - 조합 중 Enter는 전송하지 않음
   //  - 키보드가 입력칸을 가리지 않게 화면 가운데로 스크롤
   let imeComposing = false;
+  const IS_ANDROID_WEB = /Android/i.test(navigator.userAgent);
   function imeClamp(el) {
     const max = Number(el.dataset.maxlen || 0);
     if (!max) return;
@@ -3985,6 +3990,16 @@
         if (e.key === 'Enter' && el.id === 'c-nickname') { e.preventDefault(); submitCreateCharacter(); }
       });
       el.addEventListener('focus', () => {
+        // 📱 안드로이드 웹뷰 버그: 처음 누른 입력칸에 한글 키보드가 제대로 연결되지 않음
+        //    → 다른 곳을 한 번 눌렀다가 다시 누른 것처럼 자동으로 포커스를 다시 잡아 줌
+        if (IS_ANDROID_WEB && !el._imeKick) {
+          el._imeKick = true;
+          setTimeout(() => {
+            el.blur();
+            setTimeout(() => { el.focus(); setTimeout(() => { el._imeKick = false; }, 600); }, 80);
+          }, 60);
+          return;
+        }
         setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 350);
       });
     });
@@ -4766,6 +4781,43 @@
     return getLocalizedCountryName(iso3, c ? c.name_ko : iso3);
   }
 
+
+  // 🏷️ 지도 글자 겹침 정리: 도시·관광지 이름이 다른 글자에 가려지면 핀 아래쪽으로 내려서 표시
+  let declutterRaf = 0;
+  function scheduleDeclutter() { cancelAnimationFrame(declutterRaf); declutterRaf = requestAnimationFrame(() => setTimeout(declutterMapLabels, 30)); }
+  function declutterMapLabels() {
+    if (!map) return;
+    const pane = (map.getPanes && map.getPanes().markerPane) || document.querySelector('.leaflet-marker-pane') || (map.getContainer && map.getContainer()); if (!pane) return;
+    const icons = [...pane.querySelectorAll('.leaflet-marker-icon')];
+    const fixed = [], movable = [];
+    icons.forEach(ic => {
+      const mv = ic.querySelector('.tour-dot-wrap, .city-dot-wrap');
+      if (mv) { movable.push(mv); return; }
+      const el = ic.firstElementChild; if (!el || el.classList.contains('walk-avatar') || !el.textContent.trim()) return;
+      const r = el.getBoundingClientRect(); if (r.width && r.height) fixed.push(r);
+    });
+    const hit = (a, b) => a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+    const free = (r, list) => !list.some(o => hit(r, o));
+    // 위쪽(화면 위) 것부터 차례로 자리 잡기
+    movable.forEach(w => { w.classList.remove('below'); const l = w.lastElementChild; if (l) l.style.marginTop = ''; });
+    movable.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    const placed = fixed.slice();
+    movable.forEach(w => {
+      const label = w.lastElementChild; if (!label) return;
+      let r = label.getBoundingClientRect();
+      if (!free(r, placed)) {
+        w.classList.add('below');
+        for (let k = 0; k < 6; k++) {
+          label.style.marginTop = (k * 15) + 'px';
+          r = label.getBoundingClientRect();
+          if (free(r, placed)) break;
+        }
+      }
+      placed.push(r);
+      const pin = w.firstElementChild; if (pin) placed.push(pin.getBoundingClientRect());
+    });
+  }
+
   // 🔴 지도 위 관광지 표시 (줌 5 이상): 미발견 = "관광지", 발견 = 이름
   function renderTourMarkers() {
     if (!map) return;
@@ -4783,6 +4835,7 @@
       if (done) m.on('click', () => openTourDetail(s.id));
       tourLayer.addLayer(m);
     });
+    scheduleDeclutter();
   }
 
   // ---------- 걷기 가능 영역: 방문 중인 나라 땅 + 그 나라 주변 바다 (다른 나라 땅은 불가) ----------
