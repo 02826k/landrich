@@ -1557,10 +1557,10 @@
   <div class="modal-box" style="max-width:380px;text-align:center;border:2px solid #facc15;">
     <div style="font-size:34px;">📅</div>
     <h3 style="margin:4px 0 2px;color:#facc15;">출석 체크</h3>
-    <div id="attend-sub" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
+    <div id="attend-sub" style="display:none;"></div>
+    <div style="height:8px;"></div>
     <div id="attend-grid" class="attend-grid"></div>
     <div id="attend-reward" class="attend-reward"></div>
-    <div style="font-size:11px;color:#94a3b8;margin-top:6px;">매일 접속하면 🪙10 · 10번째 출석마다 🪙100 (빠진 날 상관없이 누적)</div>
     <button type="button" style="width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;background:linear-gradient(180deg,#facc15,#d97706);color:#1f2937;font-size:15px;font-weight:900;cursor:pointer;" onclick="closeModal('attend-modal')">확인</button>
   </div>
 </div>
@@ -5265,8 +5265,15 @@
     const icons = [...pane.querySelectorAll('.leaflet-marker-icon')];
     const fixed = [], movable = [];
     icons.forEach(ic => {
-      const mv = ic.querySelector('.tour-dot-wrap, .city-dot-wrap');
+      const mv = ic.querySelector('.tour-dot-wrap');
       if (mv) { movable.push(mv); return; }
+      // 도시 이름은 원래 자리에 고정 (옮기지 않음) → 관광지 글자가 피해 가는 장애물로만 사용
+      const cw = ic.querySelector('.city-dot-wrap');
+      if (cw) {
+        cw.classList.remove('below'); const cl = cw.lastElementChild; if (cl) cl.style.marginTop = '';
+        [cw.firstElementChild, cl].forEach(e => { if (e) { const r = e.getBoundingClientRect(); if (r.width && r.height) fixed.push(r); } });
+        return;
+      }
       const el = ic.firstElementChild; if (!el || el.classList.contains('walk-avatar') || !el.textContent.trim()) return;
       const r = el.getBoundingClientRect(); if (r.width && r.height) fixed.push(r);
     });
