@@ -692,6 +692,11 @@
     .tour-q { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: #64748b; line-height: 1; }
     .tour-card-name { font-size: 11.5px; font-weight: 800; padding: 5px 6px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tour-card:not(.done) .tour-card-name { color: #64748b; }
+    .tour-search { display: flex; align-items: center; gap: 6px; margin: 10px 0 8px; background: #0f172a; border: 1.5px solid #334155; border-radius: 10px; padding: 0 8px; }
+    .tour-search:focus-within { border-color: #facc15; }
+    .tour-search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #f1f5f9; font-size: 14px; padding: 9px 2px; }
+    .tour-search button { background: none; border: none; color: #94a3b8; font-size: 14px; cursor: pointer; padding: 4px; }
+    .tour-search-empty { text-align: center; color: #94a3b8; font-size: 12.5px; padding: 20px 0; }
     .tour-credit-btn { display:block; width:100%; margin-top:10px; padding:9px; border-radius:10px; border:1px dashed #475569; background:transparent; color:#94a3b8; font-size:12.5px; font-weight:700; cursor:pointer; }
     .tour-credit-btn:hover { color:#e2e8f0; border-color:#94a3b8; }
     .tc-note { font-size:11.5px; color:#94a3b8; line-height:1.55; background:rgba(148,163,184,.08); border-radius:8px; padding:8px 10px; margin-bottom:8px; }
@@ -1151,8 +1156,8 @@
         <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
         <button class="btn-mini" onclick="openMyCountryInfo()" id="btn-world">🏳️ 국가</button>
         <button class="btn-mini gold" onclick="openRankingModal()" id="btn-ranking">🏆 랭킹</button>
-        <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
         <button class="btn-mini" style="background:linear-gradient(90deg,#dc2626,#f59e0b);" onclick="openTourModal()" id="btn-tour">🧳 관광</button>
+        <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
         <button class="btn-mini teal" onclick="openCoinChartModal()">📈 차트</button>
         <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list" title="최근 주사위 대결 기록 보기">🎲 대결 기록</button>
         <button class="btn-mini gold" id="btn-daily" onclick="claimDailyIncome()" disabled>정산</button>
@@ -1303,6 +1308,15 @@
           <div style="font-size:11px;color:#94a3b8;margin-top:2px;">내 국가 정보창에서 사용 시 24시간 도전 방어 · 보유: <strong style="color:#facc15;" id="shop-shield-count">0</strong>개</div>
         </div>
         <button class="btn-mini purple" style="background:linear-gradient(90deg,#9333ea,#ec4899);padding:7px 12px;font-size:12px;" onclick="buyShieldItem()">구매 (1💠)</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;background:#0f172a;border:1.5px solid #f59e0b;border-radius:10px;padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;color:#fde68a;">🌍 전세계 관광완료</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">아직 못 가본 관광지를 한 번에 모두 관광 완료 · 관광 도감 전체 공개</div>
+        </div>
+        <button class="btn-mini purple" style="background:linear-gradient(90deg,#f59e0b,#ef4444);padding:7px 12px;font-size:12px;white-space:nowrap;" onclick="buyAllToursItem()">구매 (1💠)</button>
       </div>
     </div>
     <button class="action btn-secondary" style="width:100%;margin-top:12px;" onclick="closeModal('shop-modal')">닫기</button>
@@ -1471,7 +1485,8 @@
       <button class="close-btn" onclick="closeModal('tour-modal')">✕</button>
     </div>
     <div id="tour-summary" class="stat-box"></div>
-    <div id="tour-list" style="max-height:58dvh;overflow-y:auto;"></div>
+    <div class="tour-search"><span>🔍</span><input id="tour-search" class="notranslate ime-input" type="text" placeholder="관광지·나라 이름 검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" dir="auto" oninput="renderTourList()" /><button type="button" id="tour-search-clear" onclick="document.getElementById('tour-search').value='';renderTourList();">✕</button></div>
+    <div id="tour-list" style="max-height:52dvh;overflow-y:auto;"></div>
     <button class="tour-credit-btn" onclick="openTourCredits()">📷 이미지 출처 보기</button>
     <button class="action btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('tour-modal')">닫기</button>
   </div>
@@ -3450,6 +3465,25 @@
     await showGoldenDiceDuel(data);
     await refreshAll();
     selectCountry(id);
+  }
+
+  async function buyAllToursItem() {
+    const left = TOUR_SPOTS.filter(s => !tourVisited[s.id]).length;
+    if (!left) return gameAlert('이미 전세계 관광지를 모두 둘러봤어요! 🏅', '전세계 관광완료', '🌍');
+    const ok = await gameConfirm(`🌍 AI코인 1개(💠)로 아직 못 가본 관광지 ${left}곳을 모두 관광 완료할까요?`, '🌍 전세계 관광완료', '💠');
+    if (!ok) return;
+    const res = await fetch(API + '/shop/buy-all-tours', { method: 'POST', headers: authHeaders() });
+    if (res.status === 404) return gameAlert('서버가 아직 이 기능을 지원하지 않아요. 잠시 후 다시 시도해 주세요.', '구매 불가', '⚠️');
+    const data = await res.json();
+    if (!data.ok) return gameAlert(data.error || '구매 실패', '구매 불가', '⚠️');
+    const at = Number(data.visited_at) || Date.now();
+    TOUR_SPOTS.forEach(s => { if (!tourVisited[s.id]) tourVisited[s.id] = at; });
+    tourSaveLocal();
+    if (typeof renderTourMarkers === 'function') renderTourMarkers();
+    if (typeof updateWalkBanner === 'function') updateWalkBanner();
+    playSfx('fanfare');
+    await gameAlert(data.message, '구매 완료', '🌍');
+    await refreshAll();
   }
 
   async function buyShieldItem() {
@@ -5921,6 +5955,32 @@
       </div>
       <div class="tour-progress"><i style="width:${(found / total * 100).toFixed(1)}%"></i></div>
       <div style="font-size:11px;color:#94a3b8;margin-top:6px;">방문 중인 나라에서 지도를 5단계 이상 확대하면 캐릭터가 걸어 다닐 수 있어요.</div>`;
+    const q = document.getElementById('tour-search'); if (q) q.value = '';
+    renderTourList();
+    document.getElementById('tour-modal').classList.add('open');
+  }
+  // 🔍 관광 도감 목록 (검색어로 나라 이름·관광지 이름 찾기)
+  function renderTourList() {
+    const qEl = document.getElementById('tour-search');
+    const q = (qEl ? qEl.value : '').trim().toLowerCase().replace(/\s+/g, '');
+    const clr = document.getElementById('tour-search-clear'); if (clr) clr.style.visibility = q ? 'visible' : 'hidden';
+    const norm = t => String(t || '').toLowerCase().replace(/\s+/g, '');
+    const byC = {};
+    TOUR_SPOTS.forEach(s => { (byC[s.c] = byC[s.c] || []).push(s); });
+    let countriesList = Object.keys(byC).map(c => ({ c, name: tourCountryName(c), spots: byC[c], done: byC[c].filter(s => tourVisited[s.id]).length }));
+    countriesList.sort((a, b) => ((b.done > 0) - (a.done > 0)) || a.name.localeCompare(b.name, 'ko'));
+    if (q) {
+      countriesList = countriesList.map(x => {
+        const ko = countryMap[x.c] ? countryMap[x.c].name_ko : '';
+        if (norm(x.name).includes(q) || norm(ko).includes(q) || norm(x.c).includes(q)) return Object.assign({}, x, { show: x.spots });
+        const hit = x.spots.filter(s => norm(s.n).includes(q));
+        return hit.length ? Object.assign({}, x, { show: hit, reveal: true }) : null;
+      }).filter(Boolean);
+    }
+    if (!countriesList.length) {
+      document.getElementById('tour-list').innerHTML = '<div class="tour-search-empty">검색 결과가 없어요 🧭</div>';
+      return;
+    }
     document.getElementById('tour-list').innerHTML = countriesList.map(x => `
       <div class="tour-country${x.done ? ' has' : ''}">
         <div class="tour-country-head">
@@ -5928,16 +5988,16 @@
           <span class="tour-cnt${x.done === x.spots.length ? ' full' : ''}">${x.done === x.spots.length ? '🏅 ' : ''}${x.done}/${x.spots.length}</span>
         </div>
         <div class="tour-cards">
-          ${x.spots.map(s => {
+          ${(x.show || x.spots).map(s => {
             const done = !!tourVisited[s.id];
+            const showName = done || x.reveal; // 이름으로 검색한 관광지는 이름을 보여줌
             return `<div class="tour-card${done ? ' done' : ''}" onclick="openTourDetail('${s.id}')">
               <div class="tour-card-art">${tourPicHtml(s, 150, 94, true)}${done ? '' : '<span class="tour-q">?</span>'}</div>
-              <div class="tour-card-name">${done ? escapeHtml(s.n) : '미확인 관광지'}</div>
+              <div class="tour-card-name">${showName ? escapeHtml(s.n) : '미확인 관광지'}</div>
             </div>`;
           }).join('')}
         </div>
       </div>`).join('');
-    document.getElementById('tour-modal').classList.add('open');
   }
 
   // 📷 관광지 이미지 출처 (id, 라이선스, 작가, 원본 URL)
