@@ -66,7 +66,7 @@
     .l-msg { margin-top: 14px; font-size: 12px; color: #f87171; min-height: 16px; }
 
     #topbar {
-      position: absolute; top: 10px; left: 10px; right: 66px; z-index: 1000;
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 1000;
       display: flex; flex-direction: column; gap: 5px; align-items: flex-start; pointer-events: none;
     }
     .top-row {
@@ -104,17 +104,6 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
       50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
     }
-
-    #fullscreen-btn {
-      position: absolute; top: 10px; right: 10px; z-index: 1050;
-      height: 34px; padding: 0 11px; border-radius: 10px;
-      background: rgba(15, 23, 42, 0.94); border: 1.5px solid #38bdf8;
-      color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
-      white-space: nowrap;
-    }
-    #fullscreen-btn:hover { background: #1e3a8a; }
     .gear-inline-btn {
       background: #334155; border: 1px solid #475569; border-radius: 6px;
       color: #f8fafc; font-size: 13px; padding: 2px 6px; cursor: pointer;
@@ -852,8 +841,8 @@
       <span style="flex:1;height:1px;background:#334155;"></span>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;max-width:260px;margin:0 auto 8px;">
-      <input type="text" id="login-id-input" placeholder="ID" autocomplete="username" onkeydown="if(event.key==='Enter')submitIdPasswordLogin()" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none;" />
-      <input type="password" id="login-pw-input" placeholder="PASSWORD" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitIdPasswordLogin()" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none;" />
+      <input type="text" id="login-id-input" placeholder="ID" autocomplete="username" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)submitIdPasswordLogin()" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none;" />
+      <input type="password" id="login-pw-input" placeholder="PASSWORD" autocomplete="current-password" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)submitIdPasswordLogin()" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none;" />
       <button type="button" onclick="submitIdPasswordLogin()" style="width:100%;padding:9px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">로그인</button>
     </div>
     <div style="margin-top:4px;font-size:10.5px;color:#94a3b8;line-height:1.5;">
@@ -873,13 +862,13 @@
   <div class="modal-box">
     <h3>🎨 최초 캐릭터 생성</h3>
     <p style="font-size:12px;color:#94a3b8;margin-bottom:12px;">
-      월드에서 사용할 나만의 지휘관 캐릭터를 먼저 만들어 주세요. (ID는 고정됩니다)
+      월드에서 사용할 나만의 지휘관 캐릭터를 먼저 만들어 주세요.
     </p>
     <div class="avatar-stage" id="create-avatar-preview"></div>
 
     <div class="form-row">
-      <label>게임에서 사용할 별명 (2~12자 · 공개 표시)</label>
-      <input id="c-nickname" type="text" maxlength="12" placeholder="별명을 입력하세요 (이메일 ID는 비공개)" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid #38bdf8;background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;outline:none;" />
+      <label>게임에서 사용할 별명 (2~12자)</label>
+      <input id="c-nickname" class="notranslate ime-input" data-maxlen="12" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" dir="auto" placeholder="별명을 입력하세요" style="width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid #38bdf8;background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;outline:none;" />
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1029,7 +1018,6 @@
 <div id="app">
   <div id="map"></div>
 
-  <button id="fullscreen-btn" onclick="toggleFullscreen()" title="전체화면 전환">전체</button>
 
   <div id="start-banner" class="hidden">
     🚩 <span id="txt-start-banner">처음 오셨군요! 지도에서 시작할 국가를 선택하면 그 나라 국민이 되어 수도에 자동 정착합니다</span>
@@ -1092,7 +1080,7 @@
           <div style="color:#64748b;font-size:11.5px;text-align:center;padding:12px 0;">채팅을 불러오는 중...</div>
         </div>
         <form id="chat-form" onsubmit="sendChatMessage(event)">
-          <input id="chat-input" type="text" maxlength="200" placeholder="메시지 입력 (각국 언어로 자동번역)..." autocomplete="off" />
+          <input id="chat-input" class="notranslate ime-input" data-maxlen="200" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" dir="auto" placeholder="메시지 입력 (각국 언어로 자동번역)..." />
           <button id="chat-send-btn" type="submit">전송</button>
         </form>
       </div>
@@ -1111,6 +1099,10 @@
     <div class="toggle-row">
       <span id="txt-bgm-label">🎵 배경음 (BGM)</span>
       <button class="toggle-btn off" id="btn-bgm-toggle" onclick="toggleBgm()">OFF</button>
+    </div>
+    <div class="toggle-row">
+      <span>🖥️ 전체화면</span>
+      <button class="toggle-btn off" id="btn-fs-toggle" onclick="toggleFullscreen()">OFF</button>
     </div>
     <div class="form-row" style="margin-top:12px;">
       <label id="txt-lang-label">🌐 언어 선택 (Global Language)</label>
@@ -1212,7 +1204,7 @@
     </div>
 
     <div style="display:flex;gap:6px;margin-bottom:10px;">
-      <input id="admin-search-input" type="text" placeholder="유저 별명 또는 아이디 검색..." onkeydown="if(event.key==='Enter')searchAdminUsers()" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none;" />
+      <input id="admin-search-input" class="notranslate ime-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" dir="auto" placeholder="유저 별명 또는 아이디 검색..." onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)searchAdminUsers()" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;outline:none;" />
       <button class="btn-mini" style="padding:0 12px;font-size:12px;" onclick="searchAdminUsers()">🔍 검색</button>
     </div>
     <div id="admin-user-list" style="max-height:190px;overflow-y:auto;background:#0f172a;border:1px solid #334155;border-radius:9px;padding:6px;margin-bottom:10px;"></div>
@@ -2346,8 +2338,9 @@
     updateAdminAlertBadge(Boolean(data.isAdmin), Number(data.pendingReportCount || 0));
 
     if (data.needsCharacter) {
-      updateCreateAvatarPreview();
-      document.getElementById('create-char-modal').classList.add('open');
+      const ccModal = document.getElementById('create-char-modal');
+      if (!ccModal.classList.contains('open')) updateCreateAvatarPreview(); // 입력 중 30초 갱신 때 다시 그리지 않음
+      ccModal.classList.add('open');
       document.getElementById('start-banner').classList.add('hidden');
     } else {
       document.getElementById('create-char-modal').classList.remove('open');
@@ -2362,7 +2355,7 @@
   }
 
   async function submitCreateCharacter() {
-    const nickname = (document.getElementById('c-nickname').value || '').trim();
+    const nickname = (document.getElementById('c-nickname').value || '').normalize('NFC').trim();
     if (nickname.length < 2 || nickname.length > 12) {
       return gameAlert('별명은 2~12자 이내로 입력해 주세요.', '별명 확인', '✏️');
     }
@@ -3677,10 +3670,11 @@
   }
 
   function updateFullscreenButtonLabel() {
-    const btn = document.getElementById('fullscreen-btn');
+    const btn = document.getElementById('btn-fs-toggle');
     if (!btn) return;
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    btn.textContent = isFs ? '축소' : '전체';
+    btn.textContent = isFs ? 'ON' : 'OFF';
+    btn.classList.toggle('on', isFs); btn.classList.toggle('off', !isFs);
   }
 
   async function toggleFullscreen() {
@@ -3909,6 +3903,38 @@
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+  // ⌨️ 모든 나라 글자 입력 지원 (한글·일본어·중국어·아랍어·이모지 등)
+  //  - maxlength 대신 조합이 끝난 뒤 길이 자르기 (안드로이드 한글 조합 끊김 방지)
+  //  - 조합 중 Enter는 전송하지 않음
+  //  - 키보드가 입력칸을 가리지 않게 화면 가운데로 스크롤
+  let imeComposing = false;
+  function imeClamp(el) {
+    const max = Number(el.dataset.maxlen || 0);
+    if (!max) return;
+    if (el.value.length <= max) return;
+    let out = '';
+    for (const ch of Array.from(el.value)) { if ((out + ch).length > max) break; out += ch; } // 이모지가 반으로 잘리지 않게
+    el.value = out;
+  }
+  function bindImeInputs() {
+    document.querySelectorAll('.ime-input').forEach(el => {
+      if (el.dataset.imeBound) return;
+      el.dataset.imeBound = '1';
+      el.addEventListener('compositionstart', () => { imeComposing = true; });
+      el.addEventListener('compositionend', () => { imeComposing = false; imeClamp(el); });
+      el.addEventListener('input', (e) => { if (!e.isComposing && !imeComposing) imeClamp(el); });
+      el.addEventListener('blur', () => { imeComposing = false; imeClamp(el); });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) { e.stopPropagation(); return; }
+        if (e.key === 'Enter' && el.id === 'c-nickname') { e.preventDefault(); submitCreateCharacter(); }
+      });
+      el.addEventListener('focus', () => {
+        setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 350);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindImeInputs); else bindImeInputs();
+
   function googleTranslateElementInit() {
     if (window.google && google.translate) {
       new google.translate.TranslateElement({ pageLanguage: 'ko', autoDisplay: false }, 'google_translate_element');
@@ -4081,6 +4107,7 @@
 
   async function sendChatMessage(e) {
     if (e) e.preventDefault();
+    if (imeComposing) return; // 한글·일본어·중국어 조합 중 Enter는 글자 확정용
     const input = document.getElementById('chat-input');
     const btn = document.getElementById('chat-send-btn');
     if (!input || !btn) return;
