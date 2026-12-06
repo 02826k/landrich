@@ -837,6 +837,10 @@
     #dice-duel-overlay.box-mode .duel-vs-badge,
     #dice-duel-overlay.box-mode .duel-score-pill { display: none; }
     #dice-duel-overlay.box-mode .duel-dice-row { gap: 36px; }
+    #dice-duel-overlay.duel-mode .duel-score-pill { display: none; }
+    #dice-duel-overlay.duel-mode .duel-side-label { font-size: 18px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
+    #dice-duel-overlay.duel-mode #duel-res-title { font-size: 22px !important; margin-bottom: 4px !important; }
+    #dice-duel-overlay.duel-mode #duel-res-flavor { font-size: 15px !important; color: #f1f5f9 !important; margin-bottom: 14px !important; }
     .duel-choice { display: flex; gap: 10px; margin-bottom: 4px; }
     .duel-choice button { flex: 1; padding: 13px 6px; border-radius: 12px; border: 2px solid #fef9c3; font-size: 18px; font-weight: 900; cursor: pointer; color: #fff; box-shadow: 0 0 14px rgba(250,204,21,0.35); }
     .duel-choice .odd { background: linear-gradient(180deg, #ef4444, #991b1b); }
@@ -896,7 +900,7 @@
       <div id="duel-res-flavor" style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:8px;"></div>
       <div id="duel-res-msg" style="font-size:13px;color:#f1f5f9;line-height:1.55;white-space:pre-line;margin-bottom:14px;"></div>
       <div id="duel-choice" class="duel-choice" style="display:none;"></div>
-      <button type="button" id="duel-close-btn" class="action" style="width:100%;background:linear-gradient(90deg,#f59e0b,#eab308);color:#1e293b;font-weight:900;font-size:14px;padding:11px;border-radius:10px;border:none;cursor:pointer;">확인 (계속하기)</button>
+      <button type="button" id="duel-close-btn" class="action" style="width:100%;background:linear-gradient(90deg,#f59e0b,#eab308);color:#1e293b;font-weight:900;font-size:14px;padding:11px;border-radius:10px;border:none;cursor:pointer;">확인</button>
     </div>
   </div>
 </div>
@@ -3524,97 +3528,101 @@
     }
   }
 
+  // 👑 대통령 대결: 황금 주사위 1개씩 (1~6 vs 1~6), 주사위 면은 점 눈금. 비긴 판은 "다시 굴리기"
   function showGoldenDiceDuel(data) {
     return new Promise(resolve => {
       const overlay = document.getElementById('dice-duel-overlay');
       overlay.classList.remove('box-mode');
-      restoreDuelDiceFaces(); // 상자 연출 뒤에도 대결 주사위 면이 원래대로
+      overlay.classList.add('duel-mode');
+      restoreDuelDiceFaces();
+      setBoxDiceFaces(1, 1); // 점 눈금 면으로 (닫을 때 원래대로)
       const cubeC = document.getElementById('duel-cube-c');
       const cubeD = document.getElementById('duel-cube-d');
-      const cFront = document.getElementById('duel-c-front');
-      const dFront = document.getElementById('duel-d-front');
-      const scoreC = document.getElementById('duel-score-c');
-      const scoreD = document.getElementById('duel-score-d');
       const wave = document.getElementById('duel-shockwave');
       const crown = document.getElementById('duel-crown-wrap');
       const card = document.getElementById('duel-result-card');
+      const title = document.getElementById('duel-res-title');
+      const sub = document.getElementById('duel-res-flavor');
+      const msg = document.getElementById('duel-res-msg');
+      const btn = document.getElementById('duel-close-btn');
 
-      document.getElementById('duel-challenger-name').textContent = (meData && meData.user && meData.user.nickname) ? `${meData.user.nickname} (나)` : '도전자 (나)';
-      document.getElementById('duel-defender-name').textContent = '현 대통령';
+      const myName = (meData && meData.user && meData.user.nickname) || data.challengerName || '도전자';
+      const defName = data.defenderName || '대통령';
+      document.getElementById('duel-challenger-name').textContent = myName;
+      document.getElementById('duel-defender-name').textContent = defName;
 
-      cFront.textContent = '🎲';
-      dFront.textContent = '🎲';
-      cubeC.classList.add('spinning');
-      cubeD.classList.add('spinning');
-      cubeC.style.transform = '';
-      cubeD.style.transform = '';
-      scoreC.classList.remove('show');
-      scoreD.classList.remove('show');
-      wave.classList.remove('burst');
-      crown.classList.remove('show');
-      card.classList.remove('show');
-      crown.textContent = data.won ? '👑' : '🛡️';
-      document.getElementById('duel-res-flavor').style.display = '';
-      document.getElementById('duel-res-msg').style.display = '';
       overlay.querySelector('.duel-dice-row').style.display = '';
       overlay.querySelector('.duel-vs-badge').textContent = 'VS';
       document.getElementById('duel-choice').style.display = 'none';
-      document.getElementById('duel-close-btn').style.display = '';
-
+      sub.style.display = '';
+      msg.style.display = 'none';
+      btn.style.display = '';
       overlay.classList.add('open');
 
-      const tickTimer = setInterval(() => playSfx('dice'), 140);
+      // 굴릴 판 목록: 비긴 판들 → 마지막 승부
+      const rounds = (Array.isArray(data.ties) ? data.ties : []).map(t => ({ c: t[0], d: t[1], tie: true }));
+      rounds.push({ c: data.cDice, d: data.dDice, tie: false });
+      let idx = 0, ready = false;
 
-      setTimeout(() => {
-        clearInterval(tickTimer);
-        cubeC.classList.remove('spinning');
-        cubeD.classList.remove('spinning');
-        cubeC.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1.08)';
-        cubeD.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1.08)';
-        cFront.textContent = data.cDice;
-        dFront.textContent = data.dDice;
-        scoreC.textContent = `🎲 ${data.cDice}`;
-        scoreD.textContent = `🎲 ${data.dDice}`;
-        scoreC.classList.add('show');
-        scoreD.classList.add('show');
-
-        wave.classList.add('burst');
-        playSfx('slam');
-        spawnDuelSparks(24, Boolean(data.won));
-
+      const roll = () => {
+        const r = rounds[idx];
+        ready = false;
+        card.classList.remove('show');
+        crown.classList.remove('show');
+        wave.classList.remove('burst');
+        [cubeC, cubeD].forEach(c => { c.style.transform = ''; c.classList.add('spinning'); });
+        const tick = setInterval(() => playSfx('dice'), 140);
         setTimeout(() => {
-          crown.classList.add('show');
-          if (data.won) playSfx('fanfare');
-          else playSfx('coin');
+          clearInterval(tick);
+          setBoxDiceFaces(r.c, r.d);
+          [cubeC, cubeD].forEach(c => { c.classList.remove('spinning'); c.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1.08)'; });
+          void wave.offsetWidth; wave.classList.add('burst');
+          playSfx('slam');
+          if (r.tie) {
+            spawnDuelSparks(10, false);
+            crown.textContent = '🤝';
+            title.textContent = '🤝 비겼습니다!';
+            sub.textContent = '다시 굴리기!';
+            btn.textContent = '확인 (다시 굴리기)';
+          } else {
+            spawnDuelSparks(24, Boolean(data.won));
+            crown.textContent = data.won ? '👑' : '🛡️';
+            title.textContent = data.won ? '👑 도전 성공!' : '😢 도전 실패!';
+            sub.textContent = data.won ? '새로운 대통령 탄생!' : `("${defName}" 대통령 방어 성공 !)`;
+            btn.textContent = '확인';
+          }
+          setTimeout(() => {
+            crown.classList.add('show');
+            if (!r.tie) playSfx(data.won ? 'fanfare' : 'coin');
+            card.classList.add('show');
+            ready = true;
+          }, 420);
+        }, 1350);
+      };
 
-          const defLabel = data.defenderName || '상대';
-          document.getElementById('duel-res-title').textContent = data.won
-            ? '👑 도전 성공! 새로운 대통령 탄생!'
-            : `😢 도전 실패! ("${defLabel}" 대통령 방어 성공 !)`;
-          document.getElementById('duel-res-flavor').textContent = data.won
-            ? '황금 주사위의 축복이 내렸습니다! 영토와 도전 비용을 모두 지켜냈습니다.'
-            : `아쉽습니다! "${defLabel}" 대통령의 황금 방패가 도전을 막아냈습니다.`;
-          document.getElementById('duel-res-msg').textContent = data.message || '';
-          card.classList.add('show');
-        }, 420);
-      }, 1350);
-
-      const close = () => {
+      const finish = () => {
         document.removeEventListener('keydown', onKey, true);
         playSfx('click');
-        overlay.classList.remove('open');
+        overlay.classList.remove('open', 'duel-mode');
+        restoreDuelDiceFaces();
+        sub.style.display = ''; msg.style.display = '';
+        btn.textContent = '확인';
         resolve(true);
       };
+      const next = () => {
+        if (!ready) return;
+        if (idx < rounds.length - 1) { playSfx('click'); idx++; roll(); }
+        else finish();
+      };
       const onKey = (e) => {
-        if (!card.classList.contains('show')) return;
+        if (!ready) return;
         if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.key === 'Escape') {
-          e.preventDefault();
-          e.stopPropagation();
-          close();
+          e.preventDefault(); e.stopPropagation(); next();
         }
       };
       document.addEventListener('keydown', onKey, true);
-      document.getElementById('duel-close-btn').onclick = close;
+      btn.onclick = next;
+      roll();
     });
   }
 
@@ -5957,6 +5965,7 @@
     const card = document.getElementById('duel-result-card');
     const choice = document.getElementById('duel-choice');
     const closeBtn = document.getElementById('duel-close-btn');
+    overlay.classList.remove('duel-mode');
     overlay.classList.add('box-mode');
     setBoxDiceFaces(1, 1);
     document.getElementById('duel-shockwave').classList.remove('burst');
