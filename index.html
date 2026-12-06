@@ -804,9 +804,9 @@
 <div id="privacy-modal">
   <div class="privacy-box">
     <div class="privacy-head">
-      <span>🔒 개인정보처리방침</span>
+      <span id="privacy-title">🔒 개인정보처리방침</span>
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn-mini gray" onclick="window.open(PRIVACY_POLICY_URL, '_blank')">새 창으로 열기</button>
+        <button type="button" class="btn-mini gray" onclick="window.open(document.getElementById('privacy-frame').getAttribute('src') || PRIVACY_POLICY_URL, '_blank')">새 창으로 열기</button>
         <button type="button" class="close-btn" onclick="closePrivacyPolicy()" title="닫기">✕</button>
       </div>
     </div>
@@ -862,6 +862,7 @@
     <div class="l-msg" id="auth-msg"></div>
     <div style="margin-top:8px;font-size:11px;color:#64748b;">
       <a href="#" onclick="openPrivacyPolicy();return false;" style="color:#93c5fd;">개인정보 처리방침</a>
+      · <a href="#" onclick="openTermsPolicy();return false;" style="color:#93c5fd;">이용약관</a>
       · 관리자 문의 : 02826k@gmail.com
     </div>
   </div>
@@ -1138,6 +1139,7 @@
     </div>
     <div style="display:flex; gap:8px; margin-top:10px;">
       <button class="action btn-secondary" style="flex:1;" onclick="openPrivacyPolicy()">🔒 개인정보 처리방침</button>
+      <button class="action btn-secondary" style="flex:1;" onclick="openTermsPolicy()">📄 이용약관</button>
       <button class="action btn-secondary" style="flex:1;border:1px solid #ef4444;color:#fca5a5;" onclick="requestAccountDelete()">🗑️ 계정 삭제</button>
     </div>
     <div style="display:flex; gap:8px; margin-top:8px;">
@@ -1408,6 +1410,7 @@
   // 🔒 스토어 등록정보에 넣은 개인정보 처리방침 주소와 같은 주소로 바꿔 주세요
   // 게임 index.html 과 같은 폴더의 privacy.html 사용
   const PRIVACY_POLICY_URL = './privacy.html';
+  const TERMS_URL = './terms.html';
   let COIN_USD = 60000;
   let SPECIAL_COIN_USD = 184100;
   const WORLD_GEOJSON_URL = './countries.geo.json';
@@ -2164,11 +2167,14 @@
   }
 
   // 🔒 개인정보처리방침: 게임 안 팝업(오른쪽 위 ✕ 닫기)으로 표시
-  function openPrivacyPolicy() {
+  function openPrivacyPolicy() { openPolicyPopup(PRIVACY_POLICY_URL, '🔒 개인정보처리방침'); }
+  function openTermsPolicy() { openPolicyPopup(TERMS_URL, '📄 서비스 이용약관'); }
+  function openPolicyPopup(url, title) {
     playSfx('click');
     const modal = document.getElementById('privacy-modal');
     const frame = document.getElementById('privacy-frame');
-    if (frame.getAttribute('src') !== PRIVACY_POLICY_URL) frame.setAttribute('src', PRIVACY_POLICY_URL);
+    const t = document.getElementById('privacy-title'); if (t) t.textContent = title;
+    if (frame.getAttribute('src') !== url) frame.setAttribute('src', url);
     modal.classList.add('open');
   }
 
