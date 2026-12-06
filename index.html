@@ -692,6 +692,11 @@
     .tour-q { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: #64748b; line-height: 1; }
     .tour-card-name { font-size: 11.5px; font-weight: 800; padding: 5px 6px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tour-card:not(.done) .tour-card-name { color: #64748b; }
+    .bgm-ctrl { display: flex; align-items: center; gap: 8px; }
+    .bgm-switch { display: flex; align-items: center; gap: 2px; background: #0f172a; border: 1px solid #334155; border-radius: 999px; padding: 2px; }
+    .bgm-arrow { width: 26px; height: 26px; border: none; border-radius: 50%; background: #1e293b; color: #facc15; font-size: 18px; font-weight: 900; line-height: 1; cursor: pointer; padding: 0; }
+    .bgm-arrow:active { transform: scale(.9); background: #334155; }
+    .bgm-track-name { min-width: 74px; text-align: center; font-size: 11.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
     .tour-search { display: flex; align-items: center; gap: 6px; margin: 10px 0 8px; background: #0f172a; border: 1.5px solid #334155; border-radius: 10px; padding: 0 8px; }
     .tour-search:focus-within { border-color: #facc15; }
     .tour-search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #f1f5f9; font-size: 14px; padding: 9px 2px; }
@@ -1219,7 +1224,14 @@
     </div>
     <div class="toggle-row">
       <span id="txt-bgm-label">🎵 배경음 (BGM)</span>
-      <button class="toggle-btn off" id="btn-bgm-toggle" onclick="toggleBgm()">OFF</button>
+      <div class="bgm-ctrl">
+        <div class="bgm-switch">
+          <button type="button" class="bgm-arrow" onclick="changeBgmTrack(-1)" aria-label="이전 곡">‹</button>
+          <span id="bgm-track-name" class="bgm-track-name">1. 세계여행</span>
+          <button type="button" class="bgm-arrow" onclick="changeBgmTrack(1)" aria-label="다음 곡">›</button>
+        </div>
+        <button class="toggle-btn on" id="btn-bgm-toggle" onclick="toggleBgm()">ON</button>
+      </div>
     </div>
     <div class="toggle-row">
       <span>🖥️ 전체화면</span>
@@ -2116,32 +2128,76 @@
     if (sfxOn) playSfx('click');
   }
 
+  // 🎵 배경음: bgm/ 폴더의 mp3를 Web Audio로 끊김 없이 반복 재생
+  const BGM_TRACKS = [
+    { file: 'bgm/bgm1.mp3', name: '세계여행' },
+    { file: 'bgm/bgm2.mp3', name: '모험의 시작' }
+  ];
+  const BGM_VOLUME = 0.35;
+  let bgmIdx = Math.min(BGM_TRACKS.length - 1, Math.max(0, parseInt(localStorage.getItem('landrich_bgm_track') || '0', 10) || 0));
+  const bgmBuffers = {};
+  let bgmSrc = null, bgmGain = null, bgmPlayToken = 0;
+  bgmOn = localStorage.getItem('landrich_bgm') !== 'false'; // 기본 ON
+
+  async function loadBgmBuffer(i) {
+    if (bgmBuffers[i]) return bgmBuffers[i];
+    const res = await fetch(BGM_TRACKS[i].file);
+    if (!res.ok) throw new Error('bgm ' + res.status);
+    const arr = await res.arrayBuffer();
+    const buf = await new Promise((ok, no) => audioCtx.decodeAudioData(arr, ok, no));
+    bgmBuffers[i] = buf;
+    return buf;
+  }
+  function stopBgm(fade = 0.4) {
+    bgmPlayToken++;
+    if (!bgmSrc) return;
+    const src = bgmSrc, g = bgmGain; bgmSrc = null; bgmGain = null;
+    try {
+      const t = audioCtx.currentTime;
+      g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0, t + fade);
+      src.stop(t + fade + 0.05);
+    } catch (e) { try { src.stop(); } catch (_) {} }
+  }
+  async function startBgm() {
+    if (!bgmOn || document.hidden) return;
+    try { ensureAudio(); } catch (e) { return; }
+    if (audioCtx.state !== 'running') return; // 첫 터치 후 다시 시도
+    stopBgm(0.3);
+    const token = ++bgmPlayToken;
+    let buf;
+    try { buf = await loadBgmBuffer(bgmIdx); } catch (e) { return; }
+    if (token !== bgmPlayToken || !bgmOn || document.hidden) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const g = audioCtx.createGain();
+    const t = audioCtx.currentTime;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BGM_VOLUME, t + 1.2);
+    src.connect(g); g.connect(audioCtx.destination);
+    src.start();
+    bgmSrc = src; bgmGain = g;
+  }
   function toggleBgm() {
     bgmOn = !bgmOn;
+    localStorage.setItem('landrich_bgm', bgmOn);
     updateAudioButtons();
-    if (bgmOn) {
-      ensureAudio();
-      const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
-      let step = 0;
-      const playStep = () => {
-        if (!bgmOn) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = notes[step % notes.length];
-        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.7);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + 0.72);
-        step++;
-      };
-      playStep();
-      bgmInterval = setInterval(playStep, 750);
-    } else if (bgmInterval) {
-      clearInterval(bgmInterval);
-      bgmInterval = null;
-    }
+    if (bgmOn) startBgm(); else stopBgm();
   }
+  function changeBgmTrack(dir) {
+    bgmIdx = (bgmIdx + dir + BGM_TRACKS.length) % BGM_TRACKS.length;
+    localStorage.setItem('landrich_bgm_track', bgmIdx);
+    updateAudioButtons();
+    if (bgmOn) startBgm();
+  }
+  // 브라우저/앱 정책상 첫 터치 후에 소리 재생 가능 → 첫 입력에서 시작
+  ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => {
+    if (bgmOn && !bgmSrc) startBgm();
+  }, { passive: true }));
+  // 앱이 백그라운드로 가면 멈추고, 돌아오면 다시 재생
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopBgm(0.1);
+    else if (bgmOn) startBgm();
+  });
 
   function updateAudioButtons() {
     const sBtn = document.getElementById('btn-sfx-toggle');
@@ -2150,6 +2206,8 @@
     const bBtn = document.getElementById('btn-bgm-toggle');
     bBtn.textContent = bgmOn ? 'ON' : 'OFF';
     bBtn.className = 'toggle-btn ' + (bgmOn ? 'on' : 'off');
+    const tn = document.getElementById('bgm-track-name');
+    if (tn) tn.textContent = (bgmIdx + 1) + '. ' + BGM_TRACKS[bgmIdx].name;
   }
 
   function changeLanguage(lang) {
