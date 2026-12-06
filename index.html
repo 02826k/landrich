@@ -369,6 +369,17 @@
       display: flex; gap: 6px; padding: 7px 8px;
       border-top: 1px solid #334155; background: rgba(15, 23, 42, 0.98);
     }
+    .blocked-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; margin-bottom: 6px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; }
+    .blocked-name { font-size: 13px; font-weight: 800; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .blocked-unblock { flex-shrink: 0; border: 1px solid #22c55e; background: rgba(34,197,94,0.12); color: #86efac; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .online-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; vertical-align: middle; }
+    .online-badge i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .online-badge.on { background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #86efac; }
+    .online-badge.on i { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .online-badge.off { background: rgba(100,116,139,0.15); border: 1px solid #64748b; color: #94a3b8; }
+    .online-badge.off i { background: #64748b; }
+    .chat-sender-link { cursor: pointer; text-decoration: underline dotted rgba(148,163,184,0.7); text-underline-offset: 3px; }
+    .chat-sender-link:hover, .chat-sender-link:active { color: #facc15; }
     #chat-input {
       flex: 1; min-width: 0;
       background: #0f172a; color: #f8fafc;
@@ -1067,13 +1078,13 @@
     </div>
     <div class="top-row">
       <div class="top-card">
-        <button class="btn-mini" style="background:linear-gradient(90deg,#dc2626,#f59e0b);" onclick="openTourModal()" id="btn-tour">🧳 관광</button>
         <button class="btn-mini teal" onclick="goToMyLocation()" id="btn-my-loc">📍 내위치</button>
         <button class="btn-mini" onclick="zoomWorld()" id="btn-world">🌐 세계전도</button>
+        <button class="btn-mini gold" onclick="openRankingModal()" id="btn-ranking">🏆 랭킹</button>
         <button class="btn-mini purple" onclick="openShopModal()" id="btn-shop">🛒 상점</button>
+        <button class="btn-mini" style="background:linear-gradient(90deg,#dc2626,#f59e0b);" onclick="openTourModal()" id="btn-tour">🧳 관광</button>
         <button class="btn-mini teal" onclick="openCoinChartModal()">📈 차트</button>
         <button class="btn-mini" onclick="openChallengeModal()" id="btn-duel-list" title="최근 주사위 대결 기록 보기">🎲 대결 기록</button>
-        <button class="btn-mini gold" onclick="openRankingModal()" id="btn-ranking">🏆 랭킹</button>
         <button class="btn-mini gold" id="btn-daily" onclick="claimDailyIncome()" disabled>정산</button>
       </div>
     </div>
@@ -1107,6 +1118,19 @@
         </form>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- 🚫 채팅 차단 유저 관리 -->
+<div class="modal-bg" id="blocked-modal" style="z-index:2650;">
+  <div class="modal-box" style="max-width:400px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">🚫 채팅 차단 유저 (<span id="blocked-count">0</span>)</h3>
+      <button class="close-btn" onclick="closeModal('blocked-modal')">✕</button>
+    </div>
+    <div style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">차단한 유저의 채팅은 내 화면에서만 보이지 않아요.</div>
+    <div id="blocked-list" style="max-height:50dvh;overflow-y:auto;"></div>
+    <button class="action btn-secondary" style="width:100%;margin-top:10px;" onclick="closeModal('blocked-modal')">닫기</button>
   </div>
 </div>
 
@@ -1156,6 +1180,7 @@
       <button class="action btn-secondary" style="flex:1;" onclick="openTermsPolicy()">📄 이용약관</button>
       <button class="action btn-secondary" style="flex:1;border:1px solid #ef4444;color:#fca5a5;" onclick="requestAccountDelete()">🗑️ 계정 삭제</button>
     </div>
+    <button class="action btn-secondary" style="width:100%;margin-top:8px;" onclick="openBlockedUsersModal()">🚫 채팅 차단 유저 관리</button>
     <div style="display:flex; gap:8px; margin-top:8px;">
       <button class="action btn-secondary" style="flex:1;background:#991b1b;" onclick="logoutUser()" id="btn-logout">로그아웃</button>
       <button class="action btn-claim" style="flex:1" onclick="closeModal('settings-modal')" id="btn-close-set">닫기</button>
@@ -2085,6 +2110,31 @@
     }[m]));
   }
 
+  // 🔐 다른 기기에서 새로 로그인되면(서버 401 + 안내 문구) 이 기기는 알림 후 로그아웃
+  let sessionKicked = false;
+  (function wrapFetchForSession() {
+    const orig = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const res = await orig(...args);
+      try {
+        const url = String(args[0] && args[0].url ? args[0].url : args[0]);
+        if (res.status === 401 && url.indexOf('/api/landrich/') >= 0 && !sessionKicked) {
+          const data = await res.clone().json().catch(() => null);
+          if (data && typeof data.error === 'string' && data.error.indexOf('새로 로그인 되었습니다') >= 0) {
+            sessionKicked = true;
+            if (syncTimer) clearInterval(syncTimer);
+            try { if (chatEventSource) { chatEventSource.close(); chatEventSource = null; } } catch (e) {}
+            try { if (typeof WALK !== 'undefined' && WALK.on) exitWalk(); } catch (e) {}
+            await gameAlert(data.error, '새로 로그인 되었습니다', '🔁');
+            clearToken();
+            location.reload();
+          }
+        }
+      } catch (e) {}
+      return res;
+    };
+  })();
+
   function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
   function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
   function clearToken() { localStorage.removeItem(TOKEN_KEY); }
@@ -2133,8 +2183,21 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ credential: response.credential })
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok || !data.token) {
+      let data = await res.json();
+      if (!data.ok && data.need_force) {
+        // 🔐 다른 기기에서 이미 로그인 중 → 새로 로그인할지 확인 (예: 기존 기기는 로그아웃)
+        msgEl.textContent = '';
+        const yes = await gameConfirm(data.error, '이미 로그인되어 있습니다', '🔐');
+        if (!yes) { msgEl.textContent = '로그인을 취소했습니다.'; return; }
+        msgEl.textContent = '...';
+        const res2 = await fetch(API + '/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential: response.credential, force: true })
+        });
+        data = await res2.json();
+      }
+      if (!data.ok || !data.token) {
         msgEl.textContent = data.error || 'Login failed';
         return;
       }
@@ -2221,6 +2284,8 @@
   }
 
   function logoutUser() {
+    const t = getToken();
+    if (t) { try { fetch(API + '/auth/logout', { method: 'POST', headers: authHeaders(), keepalive: true }); } catch (e) {} }
     clearToken();
     if (syncTimer) clearInterval(syncTimer);
     if (chatEventSource) { chatEventSource.close(); chatEventSource = null; }
@@ -2410,6 +2475,20 @@
     document.getElementById('status-modal-title').textContent = isReadOnly
       ? `👀 ${displayNick}님의 상태창 (구경하기)`
       : '📋 플레이어 상태창';
+    // 🟢 접속 중 / ⚪ 미접속 표시
+    {
+      const titleEl = document.getElementById('status-modal-title');
+      const online = isReadOnly ? Boolean(profile.online) : true;
+      let sub = '';
+      if (!online && profile.lastSeenTs) {
+        const mins = Math.floor((Date.now() - Number(profile.lastSeenTs)) / 60000);
+        sub = mins < 60 ? ` · ${mins}분 전` : mins < 1440 ? ` · ${Math.floor(mins / 60)}시간 전` : ` · ${Math.floor(mins / 1440)}일 전`;
+      }
+      const badge = document.createElement('span');
+      badge.className = 'online-badge ' + (online ? 'on' : 'off');
+      badge.innerHTML = `<i></i>${online ? '접속 중' : '미접속' + sub}`;
+      titleEl.appendChild(badge);
+    }
     document.getElementById('status-avatar-view').innerHTML = buildCharacterSvg(Object.assign({}, u.avatar || {}, { flagColor: u.country_color || undefined }), 150, 164);
     document.getElementById('st-fixed-id').textContent = displayNick;
     const repScore = profile.reputation != null ? Number(profile.reputation) : 0;
@@ -4062,7 +4141,7 @@
         : '';
       return `
         <div class="chat-row ${isMine ? 'mine' : ''}" onclick="toggleChatOriginal(${idx})" title="클릭하면 원문/번역 전환">
-          ${delBtn}${ugcBtns}<span class="chat-sender">${flag} ${escapeHtml(formatDisplayId(m.nickname))}</span>
+          ${delBtn}${ugcBtns}<span class="chat-sender chat-sender-link" onclick="event.stopPropagation(); openPlayerProfileModal(${Number(m.user_id)})" title="눌러서 상태창 보기">${flag} ${escapeHtml(formatDisplayId(m.nickname))}</span>
           <span class="chat-text">${escapeHtml(displayText)}</span>${tag}
         </div>
       `;
@@ -4084,6 +4163,57 @@
     const set = getBlockedChatUsers();
     set.add(Number(userId));
     try { localStorage.setItem(CHAT_BLOCK_KEY, JSON.stringify([...set])); } catch (e) {}
+    const names = getBlockedChatNames(); names[Number(userId)] = nick;
+    try { localStorage.setItem(CHAT_BLOCK_NAME_KEY, JSON.stringify(names)); } catch (e) {}
+    renderChatMessages();
+  }
+
+  // 🚫 채팅 차단 목록 (설정 → 차단 풀기)
+  const CHAT_BLOCK_NAME_KEY = 'landrich_blocked_chat_names';
+  function getBlockedChatNames() {
+    try { return JSON.parse(localStorage.getItem(CHAT_BLOCK_NAME_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function openBlockedUsersModal() {
+    playSfx('click');
+    renderBlockedUsers();
+    document.getElementById('blocked-modal').classList.add('open');
+  }
+  function renderBlockedUsers() {
+    const box = document.getElementById('blocked-list');
+    const ids = [...getBlockedChatUsers()];
+    const names = getBlockedChatNames();
+    document.getElementById('blocked-count').textContent = ids.length;
+    if (!ids.length) {
+      box.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;text-align:center;padding:18px 0;">차단한 유저가 없어요.</div>';
+      return;
+    }
+    box.innerHTML = ids.map(id => `
+      <div class="blocked-row">
+        <span class="blocked-name" id="blocked-name-${id}">🚫 ${escapeHtml(names[id] || ('유저 #' + id))}</span>
+        <button type="button" class="blocked-unblock" onclick="unblockChatUser(${id})">차단 풀기</button>
+      </div>`).join('');
+    // 예전에 차단해서 이름이 저장되지 않은 유저는 서버에서 별명을 불러와 표시
+    ids.filter(id => !names[id]).forEach(async id => {
+      try {
+        const res = await fetch(`${API}/users/${id}/profile`, { headers: authHeaders() });
+        const data = await res.json();
+        const nick = data && data.ok && data.user && data.user.nickname ? formatDisplayId(data.user.nickname) : '';
+        if (!nick) return;
+        const n = getBlockedChatNames(); n[id] = nick;
+        try { localStorage.setItem(CHAT_BLOCK_NAME_KEY, JSON.stringify(n)); } catch (e) {}
+        const el = document.getElementById('blocked-name-' + id); if (el) el.textContent = '🚫 ' + nick;
+      } catch (e) {}
+    });
+  }
+  async function unblockChatUser(id) {
+    const names = getBlockedChatNames();
+    const ok = await gameConfirm(`[${names[id] || ('유저 #' + id)}] 님의 채팅 차단을 풀까요?\n다시 채팅이 보이게 됩니다.`, '차단 풀기', '✅');
+    if (!ok) return;
+    const set = getBlockedChatUsers(); set.delete(Number(id));
+    try { localStorage.setItem(CHAT_BLOCK_KEY, JSON.stringify([...set])); } catch (e) {}
+    delete names[id];
+    try { localStorage.setItem(CHAT_BLOCK_NAME_KEY, JSON.stringify(names)); } catch (e) {}
+    renderBlockedUsers();
     renderChatMessages();
   }
 
