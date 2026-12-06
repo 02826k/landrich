@@ -3991,6 +3991,7 @@
                 ${escapeHtml(formatDisplayId(r.nickname))}
                 ${r.is_ai ? '<span class="badge badge-enemy" style="margin-left:4px;">AI</span>' : ''}
                 ${r.is_me ? '<span class="badge badge-my" style="margin-left:4px;">나</span>' : ''}
+                ${r.is_ai ? '' : rankOnlineBadge(r)}
               </div>
               <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
                 🏛️ 대통령 ${r.owned_count}국 · 🏙️ 투자 ${r.invest_count}곳 · 💵 $${Number(r.total_usd || 0).toLocaleString()}
@@ -4005,6 +4006,18 @@
     } catch (e) {
       sumEl.textContent = '서버 연결 오류';
     }
+  }
+
+  // 🟢 랭킹 접속 표시 (나는 항상 접속 중)
+  function rankOnlineBadge(r) {
+    const online = r.is_me || r.online;
+    if (online) return '<span class="online-badge on" style="margin-left:4px;padding:1px 7px;font-size:10px;"><i></i>접속 중</span>';
+    let sub = '';
+    if (r.last_seen_ts) {
+      const mins = Math.floor((Date.now() - Number(r.last_seen_ts)) / 60000);
+      sub = mins < 60 ? ` · ${mins}분 전` : mins < 1440 ? ` · ${Math.floor(mins / 60)}시간 전` : ` · ${Math.floor(mins / 1440)}일 전`;
+    }
+    return `<span class="online-badge off" style="margin-left:4px;padding:1px 7px;font-size:10px;"><i></i>미접속${sub}</span>`;
   }
 
   async function openChallengeModal() {
