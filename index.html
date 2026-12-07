@@ -5689,7 +5689,7 @@
     WALK.moved += map.project(next, z).distanceTo(p0);
     WALK.pos = next;
     WALK.marker.setLatLng(next);
-    walkCameraFollow(p0, next, z);
+    map.panTo(next, { animate: false }); // 🎥 캐릭터를 화면 가운데에 두고 지도가 움직임
     setWalking(true);
     updateWalkSea(false);
     walkBoxTick(dt);
