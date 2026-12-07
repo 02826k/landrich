@@ -3515,8 +3515,15 @@
       WALK.pos = null; WALK.country = null; WALK.target = null;
       if (typeof removeBoxMarker === 'function') removeBoxMarker(true);
     } catch (e) {}
-    goToMyLocation();
-    // 지도 이동이 끝나면 걷기 모드 확실히 켜기
+    // 확대·축소 없이 지금 단계 그대로 새 나라 수도(캐릭터 위치)로 화면만 이동
+    try {
+      if (!document.getElementById('panel').classList.contains('hidden')) closePanel();
+      const c = countryMap[id];
+      let pos = polygonCenters[id] || (c ? [c.lat, c.lng] : null);
+      const h = walkHomePos(); if (h) pos = [h.lat, h.lng];
+      if (pos) mapPanKeepZoom(pos);
+    } catch (e) {}
+    // 지도 이동이 끝나면 (5단계 이상이면) 걷기 모드 확실히 켜기
     let done = false;
     const kick = () => { if (done) return; done = true; if (!WALK.on && map.getZoom() >= WALK_ZOOM) tryEnterWalkHere(); };
     map.once('moveend', () => setTimeout(kick, 50));
