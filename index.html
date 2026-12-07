@@ -6205,8 +6205,11 @@
     const norm = t => String(t || '').toLowerCase().replace(/\s+/g, '');
     const byC = {};
     TOUR_SPOTS.forEach(s => { (byC[s.c] = byC[s.c] || []).push(s); });
-    let countriesList = Object.keys(byC).map(c => ({ c, name: tourCountryName(c), spots: byC[c], done: byC[c].filter(s => tourVisited[s.id]).length }));
-    countriesList.sort((a, b) => ((b.done > 0) - (a.done > 0)) || a.name.localeCompare(b.name, 'ko'));
+    // 📸 최근에 찾은 순 정렬: 가장 최근에 관광지를 찾은 나라가 맨 위, 나라 안에서도 최근에 찾은 곳부터 / 못 찾은 나라는 가나다순
+    const vt = id => Number(tourVisited[id]) || 0;
+    Object.keys(byC).forEach(c => byC[c].sort((a, b) => (vt(b.id) - vt(a.id))));
+    let countriesList = Object.keys(byC).map(c => ({ c, name: tourCountryName(c), spots: byC[c], done: byC[c].filter(s => tourVisited[s.id]).length, last: Math.max(0, ...byC[c].map(s => vt(s.id))) }));
+    countriesList.sort((a, b) => (b.last - a.last) || a.name.localeCompare(b.name, 'ko'));
     if (q) {
       countriesList = countriesList.map(x => {
         const ko = countryMap[x.c] ? countryMap[x.c].name_ko : '';
