@@ -3504,7 +3504,7 @@
     playTravelArcAnimation(fromIdBefore, id, transportLabel);
     await gameAlert(`[${countryName}]에 ${transportLabel}(으)로 도착 완료! (-${data.cost} 코인)`, '방문 시작', transportIcon);
     await refreshAll();
-    selectCountry(id);
+    goToMyLocation(); // 도착하면 '내위치'와 같은 효과: 새 나라의 내 캐릭터 위치로 5단계 이동
   }
 
   async function claimCountry(id) {
