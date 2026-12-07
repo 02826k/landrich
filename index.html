@@ -3504,7 +3504,23 @@
     playTravelArcAnimation(fromIdBefore, id, transportLabel);
     await gameAlert(`[${countryName}]에 ${transportLabel}(으)로 도착 완료! (-${data.cost} 코인)`, '방문 시작', transportIcon);
     await refreshAll();
-    goToMyLocation(); // 도착하면 '내위치'와 같은 효과: 새 나라의 내 캐릭터 위치로 5단계 이동
+    arriveAtCountry(id);
+  }
+  // 🚗✈️ 이동수단으로 도착: 캐릭터를 새 나라 수도에 확실히 세우고 '내위치'처럼 5단계로 이동 → 바로 걷기
+  function arriveAtCountry(id) {
+    try {
+      if (meData && meData.user) meData.user.current_city_id = id; // 서버 응답이 늦어도 새 나라 기준
+      if (WALK.on) exitWalk();
+      localStorage.removeItem(walkPosKey());                        // 예전 위치 기억 삭제 → 수도에서 시작
+      WALK.pos = null; WALK.country = null; WALK.target = null;
+      if (typeof removeBoxMarker === 'function') removeBoxMarker(true);
+    } catch (e) {}
+    goToMyLocation();
+    // 지도 이동이 끝나면 걷기 모드 확실히 켜기
+    let done = false;
+    const kick = () => { if (done) return; done = true; if (!WALK.on && map.getZoom() >= WALK_ZOOM) tryEnterWalkHere(); };
+    map.once('moveend', () => setTimeout(kick, 50));
+    setTimeout(kick, 1400);
   }
 
   async function claimCountry(id) {
