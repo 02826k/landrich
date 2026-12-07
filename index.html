@@ -2605,8 +2605,8 @@
     map.on('moveend', () => { clearTimeout(moveDeclutterT); moveDeclutterT = setTimeout(declutterMapLabels, 400); });
     map.on('moveend', () => {
       if (map.getZoom() < WALK_ZOOM) return;
-      if (!WALK.on) tryEnterWalkHere(true);                   // 지도를 옮겨 캐릭터가 보이면 걷기 시작
-      else if (!walkHomeInView()) exitWalk();                  // 다른 곳으로 옮겨져 캐릭터가 화면 밖이면 걷기 끔
+      if (!WALK.on) tryEnterWalkHere();                        // 내 나라로 옮겨지면 걷기 시작
+      else if (!walkViewOk()) exitWalk();                      // 다른 나라로 옮겨지면 걷기 끔
     });
     bindWalkPointer();
 
@@ -2689,7 +2689,7 @@
     try { const h = walkHomePos(); if (h) pos = [h.lat, h.lng]; } catch (e) {} // 내 캐릭터가 있는 곳으로
     // 메뉴(국가 정보창)는 열지 않고 지도만 내 위치로 이동
     if (!document.getElementById('panel').classList.contains('hidden')) closePanel();
-    mapPanKeepZoom(pos); // 확대·축소 없이 지금 단계 그대로 내 캐릭터 위치로
+    map.flyTo(pos, WALK_ZOOM, { duration: 0.9 }); // 내 캐릭터 위치로 5단계
   }
 
   async function refreshAll() {
@@ -3101,7 +3101,7 @@
         : (c.owner_id ? (c.owner_color || '#ea580c') : '');
       const myLabelStyle = labelBg ? ` style="background:${labelBg};"` : '';
       const pennant = c.owner_id ? lrPennantSvg(c.is_mine ? '#ffffff' : '#fde047') : '';
-      const showStandAvatar = isHereCountry && !WALK.on;
+      const showStandAvatar = false; // 캐릭터는 걷기(5단계 이상)에서만 표시
       const labelHtml = showStandAvatar
         ? `<div class="map-player-wrap"><div class="map-avatar-stand">${buildCharacterSvg(Object.assign({}, meData.user.avatar || {}, { flagColor: meData.user.country_color || undefined }), 50, 55)}</div><div class="${cls}"${myLabelStyle}>${pennant}${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div></div>`
         : `<div class="${cls}"${myLabelStyle}>${pennant}${escapeHtml(localName)}${ownerTag}${stockTag}${disTag}</div>`;
@@ -5605,16 +5605,18 @@
     const pt = map.latLngToContainerPoint(pos), sz = map.getSize();
     return pt.x >= 10 && pt.y >= 10 && pt.x <= sz.x - 10 && pt.y <= sz.y - 10;
   }
-  // 5단계 이상: 확대한 그 자리에서 그대로 확대 (화면을 캐릭터로 끌고 가지 않음)
-  //  → 캐릭터가 화면 안에 있을 때만 걷기 시작
-  let walkOffToastAt = 0;
-  function tryEnterWalkHere(silent) {
+  // 지금 화면이 걸을 수 있는 내 나라(같은 대통령·내 땅 묶음)를 보고 있는지
+  function walkViewInMyLand() {
+    if (!walkCanStart()) return false;
+    if (!WALK.on) buildWalkArea(meData.user.current_city_id);
+    return !!walkCountryAt(map.getCenter());
+  }
+  // 5단계 이상: 확대한 그 자리에서 그대로 (화면을 캐릭터로 끌고 가지 않음)
+  //  → 캐릭터가 화면에 보이거나, 내 나라를 보고 있으면 걷기 모드 (캐릭터가 화면 밖이어도 누른 쪽으로 걸어감)
+  function walkViewOk() { return walkHomeInView() || walkViewInMyLand(); }
+  function tryEnterWalkHere() {
     if (WALK.on || map.getZoom() < WALK_ZOOM) return;
-    if (walkHomeInView()) { enterWalk(); return; }
-    if (!silent && Date.now() - walkOffToastAt > 6000) {
-      walkOffToastAt = Date.now();
-      walkToast('🚶 캐릭터가 화면 밖에 있어요 · 📍내위치를 누르면 캐릭터에게 가요');
-    }
+    if (walkViewOk()) enterWalk();
   }
   function onTourZoomEnd() {
     if (map.getZoom() >= WALK_ZOOM) {
@@ -5684,12 +5686,28 @@
     WALK.moved += map.project(next, z).distanceTo(p0);
     WALK.pos = next;
     WALK.marker.setLatLng(next);
-    map.panTo(next, { animate: false });
+    walkCameraFollow(p0, next, z);
     setWalking(true);
     updateWalkSea(false);
     walkBoxTick(dt);
     saveWalkPos(false);
     checkTourNearby(z);
+  }
+  // 🎥 카메라: 캐릭터가 화면 안에 있을 때만 따라감 (가운데 구역을 벗어날 때만 살짝 밀어줌, 화면 밖이면 안 따라감)
+  function walkCameraFollow(prevWorldPt, next, z) {
+    try {
+      const sz = map.getSize();
+      const prev = map.latLngToContainerPoint(map.unproject(prevWorldPt, z));
+      if (prev.x < 0 || prev.y < 0 || prev.x > sz.x || prev.y > sz.y) return; // 화면 밖에서 걸어오는 중
+      const pt = map.latLngToContainerPoint(next);
+      const x0 = sz.x * 0.3, x1 = sz.x * 0.7, y0 = sz.y * 0.32, y1 = sz.y * 0.68;
+      let dx = 0, dy = 0;
+      if (pt.x < x0) dx = pt.x - x0; else if (pt.x > x1) dx = pt.x - x1;
+      if (pt.y < y0) dy = pt.y - y0; else if (pt.y > y1) dy = pt.y - y1;
+      if (!dx && !dy) return;
+      if (typeof map.panBy === 'function') map.panBy([dx, dy], { animate: false });
+      else map.panTo(map.containerPointToLatLng(L.point(sz.x / 2 + dx, sz.y / 2 + dy)), { animate: false });
+    } catch (e) {}
   }
   function setWalking(on) {
     const el = WALK.marker && WALK.marker.getElement && WALK.marker.getElement();
