@@ -27,7 +27,7 @@ button{display:none;margin-top:16px;padding:10px 22px;border:0;border-radius:10p
 (async function(){
   var KEY = "LandRich2026";
   try {
-    var res = await fetch("./game.dat?v=20261227dicecrown1", {cache:"no-cache"});
+    var res = await fetch("./game.dat?v=20261227optlogin1", {cache:"no-cache"});
     if (!res.ok) throw new Error("game.dat " + res.status);
     var buf = new Uint8Array(await res.arrayBuffer());
     for (var i=0;i<buf.length;i++) buf[i] ^= KEY.charCodeAt(i % KEY.length);
