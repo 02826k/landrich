@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>LandRich - Global Strategy</title>
 <link rel="icon" type="image/png" href="./icon.png">
@@ -27,7 +28,7 @@ button{display:none;margin-top:16px;padding:10px 22px;border:0;border-radius:10p
 (async function(){
   var KEY = "LandRich2026";
   try {
-    var res = await fetch("./game.dat?v=20261227payold1", {cache:"no-cache"});
+    var res = await fetch("./game.dat?v=20261227payerror2", {cache:"no-cache"});
     if (!res.ok) throw new Error("game.dat " + res.status);
     var buf = new Uint8Array(await res.arrayBuffer());
     for (var i=0;i<buf.length;i++) buf[i] ^= KEY.charCodeAt(i % KEY.length);
