@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="./icon.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;background:linear-gradient(rgba(2,6,23,0.18),rgba(2,6,23,0.38)),url('./bg_login.webp') center/cover no-repeat,#0b192c;color:#e2e8f0;height:100dvh;display:flex;align-items:center;justify-content:center}
+body{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;background:linear-gradient(rgba(2,6,23,0.18),rgba(2,6,23,0.38)),url('./bg_login.png') center/cover no-repeat,#0b192c;color:#e2e8f0;height:100dvh;display:flex;align-items:center;justify-content:center}
 .box{text-align:center;padding:24px}
 .logo{font-size:34px;font-weight:900;color:#38bdf8;margin-bottom:14px}
 .msg{font-size:14px;color:#94a3b8}
@@ -28,7 +28,7 @@ button{display:none;margin-top:16px;padding:10px 22px;border:0;border-radius:10p
 (async function(){
   var KEY = "LandRich2026";
   try {
-    var res = await fetch("./game.dat?v=20261227char3&t=" + Date.now(), {cache:"no-store"});
+    var res = await fetch("./game.dat?v=20261227loginfix6&t=" + Date.now(), {cache:"no-store"});
     if (!res.ok) throw new Error("game.dat " + res.status);
     var buf = new Uint8Array(await res.arrayBuffer());
     for (var i=0;i<buf.length;i++) buf[i] ^= KEY.charCodeAt(i % KEY.length);
